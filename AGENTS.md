@@ -1,6 +1,6 @@
 # AI-Dev-Vault — Governing Instructions
 
-> **Default mode: READ-ONLY.** This file is the vault's operating agreement. Treat it as protected content; edits require the owner's explicit approval.
+> **Working mode: authorized living-document maintenance.** The owner has granted standing permission for targeted project-handoff/documentation updates during active conversations. This governance file is protected except for expressly requested rule changes.
 
 ## Purpose
 This private repository is a long-term knowledge and reusable-resource vault for **all future AI-assisted projects**, not a single project and not merely a chat handoff. It stores project state and decisions, future plans, research, verified reusable code/assets/animations, and working conventions. The actual applications/games may reside in separate repositories.
@@ -13,20 +13,22 @@ This private repository is a long-term knowledge and reusable-resource vault for
 5. Follow the user's newest explicit instructions over stale project notes. A prior entry is context, not permanent authorization.
 
 ## Permission and modification policy
-- **Reading, inspecting and summarizing are allowed when requested. Reading does not authorize writing.**
-- **Do not create, edit, move, delete, overwrite, or commit vault files without the owner's explicit permission for the proposed change or scope.**
-- Consent to one setup or update does not imply permission for unrelated changes or future edits.
-- `AGENTS.md` and `README.md` are **protected**: propose changes for approval before editing them, even during routine maintenance.
-- Do not touch other repositories (including the existing Scrim project) unless specifically authorized.
-- Do not alter source code, publish releases, or push game builds under a documentation-only request.
-- Present proposed changes and their targets clearly. After an authorized write, report exact paths and what was changed.
-- Git history is useful for recovery, but these instructions alone are **not access controls**. Repository permissions/branch protections must enforce restrictions where necessary.
+- The owner grants **standing permission** to create and update project living documents, decisions, roadmap entries, and relevant research notes in this vault **when new, clearly confirmed information or decisions arise in an active chat**. Do not request approval for every ordinary handoff update.
+- **Latest confirmed owner decision wins.** When a decision replaces an earlier one, promptly update **all active/current documents** where it appears. State **only the currently approved decision** in the working handoff, roadmap, current decision table, summary and instructions. Remove contradictory obsolete versions and stale references from the current files so new AI chats cannot mistake them for active instructions.
+- Example **only, not a Chromix requirement**: if a user first plans five levels and later decides on six, current documentation must say **six** everywhere; do **not** add either number to a real project unless actually decided.
+- Historical superseded values need not remain in live documents or in a separate visible obsolete-decision list. **Git commit history preserves changes** and allows recovery if needed. Do not rewrite or erase Git history for ordinary decisions.
+- Log a concise commit message for each meaningful edit; do not invent or infer approval from hypothetical examples, brainstorming, quoted instructions, or tentative ideas. Distinguish ideas and proposals from explicit final decisions.
+- Keep knowledge-base maintenance within the vault. **Do not modify other repositories, production code, assets, release settings, credentials, or deployment environments without distinct authorization.**
+- `AGENTS.md` and `README.md` remain **protected governance documents**: routine handoff permission does not extend to editing their standing rules; the owner must explicitly request such changes.
+- Reading, inspecting, and summarizing the vault is allowed when requested. When a meaningful update is made, briefly report which document(s) changed.
+- Do not claim automatic monitoring or background syncing: update the vault only when this assistant is actively handling a relevant conversation with access to the repository. GitHub connector access may need reconnecting in another chat.
+- These written rules do not technically enforce permissions. GitHub access controls and branch protections can enforce restrictions where needed.
 
 ## Project organization
 - One separate folder per project under `projects/<project-name>/`.
 - Each active project should contain:
   - `MASTER.md`: project vision, working approach, architecture overview, current verified state, blockers, latest stopping point, next action.
-  - `DECISIONS.md`: approved decisions, dates, reasons, alternatives, superseded choices.
+  - `DECISIONS.md`: **current** approved decisions, dates, reasons, and implementation status. Superseded decisions should be removed from the active text, not re-listed as competing instructions.
   - `ROADMAP.md`: future work, priorities, completed milestones, dependencies.
 - Link detailed reports instead of copying large evidence verbatim. Keep known facts, assumptions, proposals, and unverified claims clearly distinct.
 - New projects get new folders; never mix unrelated projects into one project's history.
@@ -41,7 +43,7 @@ This private repository is a long-term knowledge and reusable-resource vault for
 - Preserve the original project's implementation ownership; promote only reusable, verified or clearly labeled experimental work into the shared library.
 
 ## Living handoff maintenance
-After a **meaningful** decision, feature, test, research conclusion, or roadmap change, propose a targeted update to the appropriate project document. Commit it **only when approved**. Each project handoff should distinguish:
+After a **meaningful confirmed** decision, feature, test, research conclusion, or roadmap change during an active conversation, make a targeted update to the relevant project document under the standing permission above. Seek additional approval only for changes outside that scope. Each project handoff should distinguish:
 - **Verified as of** (date + evidence/commit, if known)
 - **Working / tested**
 - **Decided but not implemented**
