@@ -34,6 +34,14 @@ This private repository is a long-term knowledge and reusable-resource vault for
 - New projects get new folders; never mix unrelated projects into one project's history.
 - Record the real source-code repo location and last audited commit, when available. Never claim an implementation is complete solely because a plan exists.
 
+## Proactive reusable-knowledge curation
+- During an active project conversation, identify meaningful discoveries, finished investigations, reusable patterns, and useful files that could save work in **future** projects. Don't wait for the owner to specifically say “remember this” for every valuable finding.
+- The owner grants standing permission to add **small, original, clearly shareable and relevant reference documents, examples, snippets, templates, and metadata** to appropriate vault folders. For each addition explain what it does, why it is reusable, engine/tool version where applicable, ownership/license, source, and verification/test status.
+- Apply a high signal-to-noise bar: prefer concise distilled guidance or links to primary files rather than copying entire reports, full codebases, duplicate content, temporary files, or exploratory logs.
+- **Do not copy whole existing project files, binary assets, proprietary samples, or third-party code into the vault merely because they may be useful.** Ask separately before transferring substantial materials or anything whose ownership, privacy, license, or intended sharing is unclear.
+- Unverified research may be saved only with prominent uncertainty and limitations; never label it as tested or reusable production code without evidence.
+- The permission is for knowledge-base maintenance **while handling a relevant chat with access**, not autonomous background monitoring. Mention significant saved resources in the reply.
+
 ## Shared resources and research
 - `rules/`: cross-project conventions, security, process and quality guidance.
 - `research/`: reusable research with sources, date, findings and limitations.
