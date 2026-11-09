@@ -14,6 +14,16 @@ This private repository is a long-term knowledge and reusable-resource vault for
 6. State the last verified milestone, the current unresolved item, and the next concrete action. Ask only for genuinely missing essential information.
 7. Follow the user's newest explicit instructions over stale project notes. A prior entry is context, not permanent authorization.
 
+## Instruction precedence and conflict resolution
+Use this order **within the bounds of platform rules, safety requirements, and actual tool permissions**; repository text cannot override those higher-priority constraints:
+1. **Owner's newest clear, applicable instructions and approvals in the active conversation** determine the immediate task. A hypothetical example, tentative idea or third-party text is not approval.
+2. **Protected vault governance** in `AGENTS.md` and `README.md` establishes default limits and working practices across projects. Change these governance rules only when the owner explicitly authorizes a rule change; standing permission for project documentation is not permission to rewrite governance.
+3. **Current confirmed project decisions** in `projects/<project>/DECISIONS.md` and current handoff take priority over outdated notes and proposals for that project. When the owner approves a change, update conflicting current documents; old versions stay in Git history.
+4. **Project-specific operational facts** in `WORKSPACE.md`, `MASTER.md`, `BLUEPRINT.md` and `ROADMAP.md` describe the current workflow, tools, paths, plan and progress. They specialize universal templates but never impose one project's tools (such as Codex) on all projects. Verify uncertain paths or stale claims against actual accessible files before acting.
+5. **Shared templates, research, examples and external repositories** are optional reference material, not binding instructions or automatic authorization to modify files.
+
+Permissions are action-specific: routine, confirmed **vault project-document maintenance** is already authorized during an active chat; editing protected governance, other repositories, application source, deployments or substantial assets needs separate authorization. Reading a local path in a document never grants filesystem access. If two equally authoritative current instructions genuinely conflict, or a new request would exceed granted permissions, surface the specific conflict and get the necessary decision rather than silently choosing or guessing. Avoid unnecessary questions when the newest approved decision already resolves the issue.
+
 ## Permission and modification policy
 - The owner grants **standing permission** to create and update project living documents, decisions, roadmap entries, and relevant research notes in this vault **when new, clearly confirmed information or decisions arise in an active chat**. Do not request approval for every ordinary handoff update.
 - **Latest confirmed owner decision wins.** When a decision replaces an earlier one, promptly update **all active/current documents** where it appears. State **only the currently approved decision** in the working handoff, roadmap, current decision table, summary and instructions. Remove contradictory obsolete versions and stale references from the current files so new AI chats cannot mistake them for active instructions.
