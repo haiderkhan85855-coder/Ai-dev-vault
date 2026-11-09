@@ -8,10 +8,11 @@ This private repository is a long-term knowledge and reusable-resource vault for
 ## Start-of-session protocol
 1. Read `README.md` and **this file** first.
 2. Identify which project the user is discussing. Read that project's `MASTER.md`, `DECISIONS.md`, `ROADMAP.md`, and any relevant research before giving project-specific advice.
-3. For each substantial project, read its `BLUEPRINT.md` (when present) and the cross-project [visual blueprint workflow](rules/PROJECT-BLUEPRINT-WORKFLOW.md). Before major new work, understand the full project documentation and structure, then inspect relevant code/configuration deeply; do not pretend to have read files you did not inspect. Keep the living visual roadmap synchronized with confirmed decisions, progress, and dependencies.
-4. Check the current source repository/files when code accuracy matters. The vault is a handoff and reference system, not proof that the current code matches a written summary.
-5. State the last verified milestone, the current unresolved item, and the next concrete action. Ask only for genuinely missing essential information.
-6. Follow the user's newest explicit instructions over stale project notes. A prior entry is context, not permanent authorization.
+3. Read the project's `WORKSPACE.md` (when present) before recommending tooling or referring to assets. It records the active engine, IDE, AI assistants, verified or owner-reported paths, key assets, build commands and local-access limitations. Never infer access to local disks from documented paths; verify files when connected, and update changed workflow details during authorized living-document maintenance.
+4. For each substantial project, read its `BLUEPRINT.md` (when present) and the cross-project [visual blueprint workflow](rules/PROJECT-BLUEPRINT-WORKFLOW.md). Before major new work, understand the full project documentation and structure, then inspect relevant code/configuration deeply; do not pretend to have read files you did not inspect. Keep the living visual roadmap synchronized with confirmed decisions, progress, and dependencies.
+5. Check the current source repository/files when code accuracy matters. The vault is a handoff and reference system, not proof that the current code matches a written summary.
+6. State the last verified milestone, the current unresolved item, and the next concrete action. Ask only for genuinely missing essential information.
+7. Follow the user's newest explicit instructions over stale project notes. A prior entry is context, not permanent authorization.
 
 ## Permission and modification policy
 - The owner grants **standing permission** to create and update project living documents, decisions, roadmap entries, and relevant research notes in this vault **when new, clearly confirmed information or decisions arise in an active chat**. Do not request approval for every ordinary handoff update.
@@ -46,6 +47,7 @@ This private repository is a long-term knowledge and reusable-resource vault for
   - `DECISIONS.md`: **current** approved decisions, dates, reasons, and implementation status. Superseded decisions should be removed from the active text, not re-listed as competing instructions.
   - `ROADMAP.md`: future work, priorities, completed milestones, dependencies.
   - `BLUEPRINT.md`: an editable Mermaid diagram plus end-to-end phases, dependencies, evidence-based progress and next action; see `rules/PROJECT-BLUEPRINT-WORKFLOW.md`.
+  - `WORKSPACE.md`: tools, versions, editor/AI roles, local and repository locations, key asset paths, test/build workflow and verification status; start from `shared-resources/templates/PROJECT-WORKSPACE-TEMPLATE.md`.
 - Link detailed reports instead of copying large evidence verbatim. Keep known facts, assumptions, proposals, and unverified claims clearly distinct.
 - New projects get new folders; never mix unrelated projects into one project's history.
 - Record the real source-code repo location and last audited commit, when available. Never claim an implementation is complete solely because a plan exists.
