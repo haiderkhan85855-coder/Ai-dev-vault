@@ -52,6 +52,7 @@ States: Proposed / Approved / In progress / Blocked / Implemented (not tested) /
 - [One small actionable task with completion check]
 
 ## Related documents
-- [MASTER.md](MASTER.md)
-- [DECISIONS.md](DECISIONS.md)
-- [ROADMAP.md](ROADMAP.md)
+- `MASTER.md` — project-specific file; link this after copying the template
+- `DECISIONS.md` — project-specific file; link this after copying the template
+- `ROADMAP.md` — project-specific file; link this after copying the template
+- `WORKSPACE.md` — tools and asset paths; link this after copying the template
