@@ -20,5 +20,12 @@ Ask: **“Read `AGENTS.md` and `projects/Chromix/MASTER.md` in my private `Ai-de
 
 For another project, substitute its folder name. Connected access must be available in that chat; reading these files is not automatic.
 
+## Ongoing AI maintenance and useful-file curation
+When collaborating in an active chat, **update this repository after meaningful, confirmed milestones**: new decisions, changed plans, tested implementations, research conclusions, blockers, or project handoff progress. Routine project-document updates do not need a fresh permission request. Ensure the current documents consistently express **only the latest approved decision**; earlier values remain recoverable in Git history.
+
+AI collaborators should also **notice material worth preserving for future projects**—for example, original reusable systems, tested snippets, templates, effective animations/UI patterns, security notes, or well-supported research. When suitable, create concise, clearly documented resources in `research/`, `rules/` or `shared-resources/` under the owner's standing authorization. Include source, license/ownership, applicability, version, and validation status. Prefer distilling or linking to material over copying full projects or duplicating large files. Get separate approval before transferring major source files, binary assets or content with unclear rights.
+
+This is **not** automatic background syncing: make these updates only while actively working in a chat with an accessible GitHub connection. After material changes, briefly state which vault documents were updated.
+
 ## Maintenance
 Project documents are *living handoffs*, maintained under the owner's standing authorization after confirmed meaningful milestones. Replace outdated decisions in active docs rather than keeping conflicting old values. Store actual source code in its project repository unless a small, reusable and licensed component is intentionally promoted here. Never commit credentials or unlicensed third-party assets.
