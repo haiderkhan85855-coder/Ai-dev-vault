@@ -2,7 +2,7 @@
 
 A **private, reusable development knowledge base** for multiple AI-assisted projects: living project handoffs, approved decisions, research, practical rules, and reusable assets, code, and animations.
 
-**AI assistants and collaborators: read [AGENTS.md](AGENTS.md) first.** The vault is read-only by default. Never change its contents without explicit owner approval. `README.md` and `AGENTS.md` are protected governance documents, not routine handoff notes.
+**AI assistants and collaborators: read [AGENTS.md](AGENTS.md) first.** The owner authorizes targeted updates to living project documents when confirmed decisions or progress arise during an active chat. **The newest confirmed decision replaces obsolete versions in all current documents; Git history retains prior versions.** `README.md` and `AGENTS.md` remain protected governance documents.
 
 ## Directory map
 
@@ -16,9 +16,9 @@ A **private, reusable development knowledge base** for multiple AI-assisted proj
 - **Scrim** — Separate existing repository; no Scrim content has been copied or changed here.
 
 ## Use in a new AI chat
-Ask: **“Read `AGENTS.md` and `projects/Chromix/MASTER.md` in my private `Ai-dev-vault` GitHub repository, then continue from the recorded next step. Read only; don't change files unless I approve.”**
+Ask: **“Read `AGENTS.md` and `projects/Chromix/MASTER.md` in my private `Ai-dev-vault` GitHub repository, then continue from the recorded next step. Keep the living project documents synchronized with any new confirmed decisions we make, but don't change source code or protected governance rules without my separate approval.”**
 
 For another project, substitute its folder name. Connected access must be available in that chat; reading these files is not automatic.
 
 ## Maintenance
-Project documents are *living handoffs*, maintained through explicitly authorized edits/commits after meaningful milestones. Store actual source code in its project repository unless a small, reusable and licensed component is intentionally promoted here. Never commit credentials or unlicensed third-party assets.
+Project documents are *living handoffs*, maintained under the owner's standing authorization after confirmed meaningful milestones. Replace outdated decisions in active docs rather than keeping conflicting old values. Store actual source code in its project repository unless a small, reusable and licensed component is intentionally promoted here. Never commit credentials or unlicensed third-party assets.
