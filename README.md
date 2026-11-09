@@ -12,11 +12,11 @@ A **private, reusable development knowledge base** for multiple AI-assisted proj
 - [`shared-resources/`](shared-resources/README.md) — Reusable code, art and animation resources with provenance and testing notes, plus [visual blueprint](shared-resources/templates/PROJECT-BLUEPRINT-TEMPLATE.md) and [portable workspace](shared-resources/templates/PROJECT-WORKSPACE-TEMPLATE.md) templates.
 
 ### Current project
-- [Chromix](projects/Chromix/MASTER.md) — Godot water-sort game; initial context handoff , [visual blueprint](projects/Chromix/BLUEPRINT.md) and [tools/asset map](projects/Chromix/WORKSPACE.md), to be verified against the actual project.
+- [Chromix](projects/Chromix/MASTER.md) — Godot water-sort game; initial context handoff, [visual blueprint](projects/Chromix/BLUEPRINT.md) and [tools/asset map](projects/Chromix/WORKSPACE.md), to be verified against the actual project.
 - **Scrim** — Separate existing repository; no Scrim content has been copied or changed here.
 
 ## Use in a new AI chat
-Ask: **“Read `AGENTS.md` and `projects/Chromix/MASTER.md` in my private `Ai-dev-vault` GitHub repository, then continue from the recorded next step. Keep the living project documents synchronized with any new confirmed decisions we make, but don't change source code or protected governance rules without my separate approval.”**
+Ask: **“Read `README.md` and `AGENTS.md` from my private `Ai-dev-vault` GitHub repository. For Chromix, read the current `MASTER.md`, `DECISIONS.md`, `ROADMAP.md`, `BLUEPRINT.md`, and `WORKSPACE.md`; inspect relevant research and accessible source files before making technical claims. Continue from the last verified next step. Synchronize project handoffs after confirmed decisions and verified progress, but don't change code, other repositories or protected governance rules without my separate approval.”**
 
 For another project, substitute its folder name. Connected access must be available in that chat; reading these files is not automatic.
 
