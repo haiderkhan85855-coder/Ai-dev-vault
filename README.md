@@ -9,10 +9,10 @@ A **private, reusable development knowledge base** for multiple AI-assisted proj
 - [`projects/`](projects/README.md) — Separate folder per project; current state, decisions and roadmap.
 - [`rules/`](rules/README.md) — Cross-project workflow, engineering and security practices; includes [project blueprint workflow](rules/PROJECT-BLUEPRINT-WORKFLOW.md).
 - [`research/`](research/README.md) — Sourced findings and investigations usable beyond one project.
-- [`shared-resources/`](shared-resources/README.md) — Reusable code, art and animation resources with provenance and testing notes, plus a [visual project blueprint template](shared-resources/templates/PROJECT-BLUEPRINT-TEMPLATE.md).
+- [`shared-resources/`](shared-resources/README.md) — Reusable code, art and animation resources with provenance and testing notes, plus [visual blueprint](shared-resources/templates/PROJECT-BLUEPRINT-TEMPLATE.md) and [portable workspace](shared-resources/templates/PROJECT-WORKSPACE-TEMPLATE.md) templates.
 
 ### Current project
-- [Chromix](projects/Chromix/MASTER.md) — Godot water-sort game; initial context handoff and [visual blueprint](projects/Chromix/BLUEPRINT.md), to be verified against the actual project.
+- [Chromix](projects/Chromix/MASTER.md) — Godot water-sort game; initial context handoff , [visual blueprint](projects/Chromix/BLUEPRINT.md) and [tools/asset map](projects/Chromix/WORKSPACE.md), to be verified against the actual project.
 - **Scrim** — Separate existing repository; no Scrim content has been copied or changed here.
 
 ## Use in a new AI chat
@@ -22,6 +22,9 @@ For another project, substitute its folder name. Connected access must be availa
 
 ## First understand, then plan visually
 Before significant work on a project, read the relevant project handoff, decisions and blueprint, understand its entire documented scope and source structure, and inspect the code/configuration relevant to the task. Use a living `BLUEPRINT.md` with an editable Mermaid diagram and milestone tracker for each substantial project. Update it when confirmed decisions, dependencies or verified progress change. Read [the workflow](rules/PROJECT-BLUEPRINT-WORKFLOW.md); do not pretend to have audited all code without doing so, and do not turn unapproved proposals into requirements.
+
+## Portable tools and asset handoff
+Each substantial project should have a `WORKSPACE.md` listing tools and versions, AI/editor roles, source and local paths, key assets and how to inspect/test/run work. Read it when moving between AI assistants or opening a project in a new chat. Mark unverified locations clearly; a path in GitHub does **not** give an AI assistant access to the owner's computer. Keep the file synchronized with confirmed environment or asset changes and never include credentials.
 
 ## Ongoing AI maintenance and useful-file curation
 When collaborating in an active chat, **update this repository after meaningful, confirmed milestones**: new decisions, changed plans, tested implementations, research conclusions, blockers, or project handoff progress. Routine project-document updates do not need a fresh permission request. Ensure the current documents consistently express **only the latest approved decision**; earlier values remain recoverable in Git history.
