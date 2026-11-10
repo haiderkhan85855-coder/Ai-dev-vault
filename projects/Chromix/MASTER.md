@@ -44,14 +44,16 @@ Developer reports only `scripts/tube_view.gd` changed: cropping recalibrated for
 
 **2026-11-10 boundary correction (developer-reported, not independently inspected):** In `scripts/tube_view.gd`, only `CAVITY_BOTTOM` changed `1192.0` → `1254.0` and `CAVITY_CURVE_HEIGHT` changed `160.0` → `173.0`. Developer reports water now follows inner rounded glass bottom with no leaks; gameplay scene exit `0`, all five level tests `3, 7, 10, 11, 14`, no script/compile/asset path errors, ANGLE Compatibility renderer successful, preexisting Windows certificate-store warning only.
 
+**2026-11-10 developer-reported visual milestone (not independently inspected):** Only `scripts/tube_view.gd` was changed to add subtle per-layer vertical gradients, soft highlights clipped to the cavity sides, and a shallow curved meniscus on the topmost exposed layer. Existing mask, glass sprite, boundaries, puzzle rules, input, and instantaneous (not animated) pouring were reportedly preserved. Gameplay scene rendered; all five verifier minima still **3, 7, 10, 11, 14**; no script/compile/asset path errors; ANGLE Compatibility rendering passed; existing Windows certificate warning only. Visual quality still needs an owner screenshot/review.
+
 ## Verification status
 The report supports a promising milestone, not independently verified implementation. Confirm source diff and repeat test commands when source access is available. The owner subsequently reports a successful manual gameplay check of tube selection, valid and invalid pours, partial pours, and win detection (2026-11-10). This is **owner-confirmed functional behavior**, not an independent source/code audit.
 
 ## Current stopping point
-Latest report: water-cavity bottom geometry was aligned to the new glass using two `tube_view.gd` constants; glass/water clipping and tests reportedly pass. Shared puzzle rules and manually checked gameplay remain unchanged. Next visual milestone: premium liquid appearance.
+Latest report: water-cavity bottom geometry was aligned to the new glass using two `tube_view.gd` constants; glass/water clipping and tests reportedly pass. Shared puzzle rules and manually checked gameplay remain unchanged. Next milestone: visually review the new gradient/meniscus rendering, then consider animated pouring.
 
 ## Next concrete step
-Next requested implementation task: design and implement premium-looking **2D liquid rendering** within the existing glass (rounded meniscus, subtle gloss/reflections and smooth pour movement), while retaining discrete puzzle layer semantics, readability, performance and current rules. Change visuals incrementally, test across the five existing levels, and avoid a full 3D fluid simulation. Source verification of prior reports remains pending.
+Next immediate action: obtain an in-game screenshot of the updated water and confirm readability and the meniscus before starting **pour animation** as a separate visual task. Keep puzzle rules and source verification separate.
 
 ## Update protocol
 For each meaningful approved update, write a dated change: what changed, evidence or commit tested, pending work, and the immediate next step. Do not guess or mark incomplete work as completed.
