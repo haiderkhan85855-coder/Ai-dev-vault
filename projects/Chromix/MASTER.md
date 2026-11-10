@@ -28,7 +28,7 @@ Reported investigation documents in the local project include `docs/deep-engine-
 These are research observations about another game, **not** specifications to copy. Read the underlying reports before relying on details.
 
 ## Visual work
-A transparent glass-tube PNG was reported saved locally at `E:\WaterSort-Studio\game\assets\glass tube.png` and imported by Godot; integration into gameplay was **not confirmed**.
+A transparent glass-tube PNG is reported at `E:\WaterSort-Studio\game\assets\glass tube.png`. On 2026-11-10 the owner selected a premium replacement PNG; after a first in-game display problem, the developer reported a targeted `scripts/tube_view.gd` visual-only correction. The PNG is reported as **887×1774**, with corrected crop, visible rim/walls/highlights/rounded base, water clipped to a rounded-bottom cavity behind the overlay. No direct local source/image inspection was performed here.
 
 ## Latest reported implementation and tests — 2026-11-10
 **User-supplied development report; independently unverified in this vault chat.**
@@ -39,14 +39,17 @@ A transparent glass-tube PNG was reported saved locally at `E:\WaterSort-Studio\
 - Godot reportedly emitted a certificate-store warning but tests/load succeeded. Two attempted independent solver launches failed from PowerShell quoting before execution; a successful temporary-file rerun followed and the file was removed.
 - Report explicitly says no UI/visual, reference, or audit-report edits were made. Source diff, test logs, solver implementation, and current commit were **not independently checked**.
 
+### Latest glass rendering checkpoint — 2026-11-10
+Developer reports only `scripts/tube_view.gd` changed: cropping recalibrated for the new 887×1774 glass PNG; outline and highlights visible; rounded-bottom water clipping; water behind glass. Reported Godot Compatibility renderer scene success, zero script errors and all five level-verification tests passed (minima **3, 7, 10, 11, 14**); only a preexisting Windows certificate-store warning. Visual result and code are not independently inspected in this chat. This fixes reported alignment, **not** premium liquid appearance.
+
 ## Verification status
 The report supports a promising milestone, not independently verified implementation. Confirm source diff and repeat test commands when source access is available. The owner subsequently reports a successful manual gameplay check of tube selection, valid and invalid pours, partial pours, and win detection (2026-11-10). This is **owner-confirmed functional behavior**, not an independent source/code audit.
 
 ## Current stopping point
-Latest report: shared puzzle-rule module integrated into gameplay, level catalog and verification with reported passing headless and independent BFS checks. Vault records this without modifying local game files.
+Latest report: the premium glass PNG rendering was corrected in `scripts/tube_view.gd`, with tests reportedly passing. Shared puzzle rules and manually checked gameplay remain unchanged. Next visual milestone: premium liquid appearance.
 
 ## Next concrete step
-When source access is available, inspect the four changed files and actual test commands/results, then select **one** next implementation task with the owner; manual gameplay checks were reported passing.
+Next requested implementation task: design and implement premium-looking **2D liquid rendering** within the existing glass (rounded meniscus, subtle gloss/reflections and smooth pour movement), while retaining discrete puzzle layer semantics, readability, performance and current rules. Change visuals incrementally, test across the five existing levels, and avoid a full 3D fluid simulation. Source verification of prior reports remains pending.
 
 ## Update protocol
 For each meaningful approved update, write a dated change: what changed, evidence or commit tested, pending work, and the immediate next step. Do not guess or mark incomplete work as completed.
