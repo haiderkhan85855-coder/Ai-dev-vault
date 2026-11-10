@@ -30,14 +30,23 @@ These are research observations about another game, **not** specifications to co
 ## Visual work
 A transparent glass-tube PNG was reported saved locally at `E:\WaterSort-Studio\game\assets\glass tube.png` and imported by Godot; integration into gameplay was **not confirmed**.
 
-## Verified implementation / tests
-**None newly verified by this vault setup.** Previous discussion reported ongoing Codex/Godot work, but current files, execution, tests, performance and game state remain to be audited when the user requests.
+## Latest reported implementation and tests — 2026-11-10
+**User-supplied development report; independently unverified in this vault chat.**
+- Added `scripts/puzzle_rules.gd`: shared capacity, move legality, transfer amount, move application, and win detection.
+- Refactored `scripts/gameplay.gd` to delegate rules while reportedly preserving UI/gameplay; `scripts/level_catalog.gd` shares capacity; `tests/verify_levels.gd` uses shared rules and tests edge cases, symmetry pruning and exact minima.
+- Reported Godot headless verifier exit `0` and gameplay scene headless load exit `0`. Edge cases: invalid indices, same tube, empty source, full destination, mismatched colors, partial pours, move application, win detection.
+- Reported minimum-move sequence **3, 7, 10, 11, 14**, matching an independent labeled-state BFS including full-source-to-empty moves.
+- Godot reportedly emitted a certificate-store warning but tests/load succeeded. Two attempted independent solver launches failed from PowerShell quoting before execution; a successful temporary-file rerun followed and the file was removed.
+- Report explicitly says no UI/visual, reference, or audit-report edits were made. Source diff, test logs, solver implementation, and current commit were **not independently checked**.
+
+## Verification status
+The report supports a promising milestone, not independently verified implementation. Confirm source diff and repeat test commands when source access is available. A passing headless scene load does not establish interactive UI behavior.
 
 ## Current stopping point
-The user chose to establish a **separate private AI-Dev-Vault knowledge base** so new chats can continue from documented state. This setup does **not** modify the Chromix game itself.
+Latest report: shared puzzle-rule module integrated into gameplay, level catalog and verification with reported passing headless and independent BFS checks. Vault records this without modifying local game files.
 
 ## Next concrete step
-When authorized, compare this handoff with the current local `E:\WaterSort-Studio\game` source/reports and update only incorrect or missing status statements. Then select the next game implementation task with the user.
+When source access is available, inspect the four changed files and actual test commands/results, then check that interactive pouring and win behavior remain correct; select **one** next implementation task with the owner.
 
 ## Update protocol
 For each meaningful approved update, write a dated change: what changed, evidence or commit tested, pending work, and the immediate next step. Do not guess or mark incomplete work as completed.
