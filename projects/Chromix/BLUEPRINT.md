@@ -23,13 +23,13 @@ flowchart TD
 ```
 
 ## Working phase
-**Independent source and behavior verification is next.** Shared puzzle rules and test results are reported by the developer, not independently inspected here. The diagram is a plan, not proof of completion.
+**Independent source verification is next; the owner reported all five manual gameplay checks passing.** Shared puzzle rules and test results are reported by the developer, not independently inspected here. The diagram is a plan, not proof of completion.
 
 | Phase | Intended outcome | State/evidence |
 |---|---|---|
 | Current-project audit | Check source tree, commit, implementation, tests | Not verified |
 | Architecture and decisions | Confirm approved scope and constraints | Documented plans; source unverified |
-| Shared puzzle rules | `puzzle_rules.gd` integrated; reported edge-case checks and BFS minima 3, 7, 10, 11, 14 | Reported passing; independent inspection pending |
+| Shared puzzle rules | `puzzle_rules.gd` integrated; reported edge-case checks and BFS minima 3, 7, 10, 11, 14 | Reported automated checks and owner-confirmed manual gameplay checks; independent source inspection pending |
 | Level system | Deterministic level generation and solver validation | Further source verification still needed |
 | Visuals and input | Original tube assets, pouring animation and input | Planned verification |
 | Quality | UX, progression, performance, regression checks | Planned verification |
@@ -39,5 +39,5 @@ flowchart TD
 ## Handoff and dependencies
 - Read [MASTER.md](MASTER.md), [DECISIONS.md](DECISIONS.md) and [ROADMAP.md](ROADMAP.md) first.
 - Source code and implementation have **not** been independently checked in this vault session.
-- **Next action:** inspect shared rules, the three refactored consumers and test evidence when source is accessible; verify interactive behavior separately.
+- **Next action:** inspect shared rules, the three refactored consumers and test evidence when source is accessible; manual gameplay checks were owner-confirmed passing.
 - After confirmed decisions or verification, synchronize this blueprint and the existing living documents; preserve only the newest active owner decisions.
