@@ -33,12 +33,14 @@ flowchart TD
 | Architecture and decisions | Confirm approved scope and constraints | Documented plans; source unverified |
 | Shared puzzle rules | `puzzle_rules.gd` integrated; reported edge-case checks and BFS minima 3, 7, 10, 11, 14 | Reported automated checks and owner-confirmed manual gameplay checks; independent source inspection pending |
 | Level system | Deterministic level generation and solver validation | Further source verification still needed |
-| Glass rendering | New 887×1774 PNG; crop, rim, rounded cavity, overlay layering | Developer-reported fix and scene/test pass; visual source inspection pending |
+| Glass rendering | New PNG aligned; cavity constants adjusted to fit rounded inner bottom | Developer reports no leaks and passing scene/5 tests; independent source inspection pending |
 | Water and pouring | Premium 2D meniscus, gloss, liquid clipping and motion | Next implementation; retain discrete puzzle rules |
 | UI/screens | Five-level polish, menus, settings, pause, win and progression | Planned after water visuals |
 | Quality | UX, progression, performance, regression checks | Planned verification |
 | Monetization | Optional rewarded help without blocking core play | Planned; not approved as implemented |
 | Release | Mobile build and QA | Future; owner approval required |
+
+**2026-11-10 boundary correction (developer-reported, not independently inspected):** In `scripts/tube_view.gd`, only `CAVITY_BOTTOM` changed `1192.0` → `1254.0` and `CAVITY_CURVE_HEIGHT` changed `160.0` → `173.0`. Developer reports water now follows inner rounded glass bottom with no leaks; gameplay scene exit `0`, all five level tests `3, 7, 10, 11, 14`, no script/compile/asset path errors, ANGLE Compatibility renderer successful, preexisting Windows certificate-store warning only.
 
 ## Handoff and dependencies
 - Read [MASTER.md](MASTER.md), [DECISIONS.md](DECISIONS.md) and [ROADMAP.md](ROADMAP.md) first.
