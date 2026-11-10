@@ -40,13 +40,13 @@ A transparent glass-tube PNG was reported saved locally at `E:\WaterSort-Studio\
 - Report explicitly says no UI/visual, reference, or audit-report edits were made. Source diff, test logs, solver implementation, and current commit were **not independently checked**.
 
 ## Verification status
-The report supports a promising milestone, not independently verified implementation. Confirm source diff and repeat test commands when source access is available. A passing headless scene load does not establish interactive UI behavior.
+The report supports a promising milestone, not independently verified implementation. Confirm source diff and repeat test commands when source access is available. The owner subsequently reports a successful manual gameplay check of tube selection, valid and invalid pours, partial pours, and win detection (2026-11-10). This is **owner-confirmed functional behavior**, not an independent source/code audit.
 
 ## Current stopping point
 Latest report: shared puzzle-rule module integrated into gameplay, level catalog and verification with reported passing headless and independent BFS checks. Vault records this without modifying local game files.
 
 ## Next concrete step
-When source access is available, inspect the four changed files and actual test commands/results, then check that interactive pouring and win behavior remain correct; select **one** next implementation task with the owner.
+When source access is available, inspect the four changed files and actual test commands/results, then select **one** next implementation task with the owner; manual gameplay checks were reported passing.
 
 ## Update protocol
 For each meaningful approved update, write a dated change: what changed, evidence or commit tested, pending work, and the immediate next step. Do not guess or mark incomplete work as completed.
