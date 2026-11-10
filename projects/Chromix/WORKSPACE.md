@@ -1,7 +1,7 @@
 # Chromix — Workspace, Tools & Asset Map
 
 **Recorded:** 2026-11-10 (Asia/Karachi)  
-**Evidence:** Prior conversation and existing vault MASTER.md only; **no fresh access to the user's local E: drive, IDE, asset files, or actual Godot project**. Treat path and tool details as user-reported until verified.
+**Evidence:** Prior conversation, vault MASTER.md, and a 2026-11-10 developer implementation/test report; **no fresh access to the user's local E: drive, IDE, asset files, or actual Godot project**. Treat path and tool details as user-reported until verified.
 
 ## Tools and assistant roles
 | Tool | Reported use | Verification |
@@ -19,8 +19,16 @@
 | Local working project | `E:\WaterSort-Studio\game` | In existing MASTER.md; not inspected |
 | Transparent glass tube image | `E:\WaterSort-Studio\game\assets\glass tube.png` | Reported saved/imported; actual filename, existence and scene integration not rechecked |
 | Investigation reports | `E:\WaterSort-Studio\game\docs\deep-engine-investigation.md`, `docs\generator-source-audit.md`, `docs\validator-source-audit.md` | Reported; verify against source |
-| Reported scripts | `gameplay.gd`, `level_catalog.gd`, `tube_view.gd`, `tests/verify_levels.gd` | Reported names; full relative paths/content unverified |
+| Reported scripts | `scripts/puzzle_rules.gd`, `scripts/gameplay.gd`, `scripts/level_catalog.gd`, `tests/verify_levels.gd`; earlier also `tube_view.gd` | Four changed paths explicitly reported by developer; not independently inspected; `tube_view.gd` path unverified |
 | Remote source-code repo | Unknown | **Do not assume vault is the game's source repository** |
+
+## Latest reported test workflow (2026-11-10)
+- Godot headless level verifier: reported exit `0` (exact command/version/log not supplied).
+- Godot headless gameplay scene load: reported exit `0`; this alone does **not** test interactive UI behavior.
+- Reported edge-case coverage includes invalid indices, same tube, empty/full tubes, mismatched colors, partial pours, move application, and win detection.
+- Godot solver minima and independently labeled-state BFS (including full-source-to-empty moves) both reported **3, 7, 10, 11, 14**.
+- Initial PowerShell quoting problems prevented two BFS launches; successful rerun used a temporary file removed afterward. Nonfatal certificate-store warning reported.
+- **Do not invent the actual test command or claim the checks were independently reproduced here.** Obtain source/commands when needed.
 
 ## Practical handoff to any new AI assistant
 1. First read [MASTER.md](MASTER.md), [DECISIONS.md](DECISIONS.md), [ROADMAP.md](ROADMAP.md), [BLUEPRINT.md](BLUEPRINT.md) and this file.
