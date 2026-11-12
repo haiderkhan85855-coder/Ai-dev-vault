@@ -16,6 +16,7 @@ This log records **how we approached meaningful tasks, failures, and fixes**. Hi
 | [PP-007](#pp-007-fbx-animation-import-tool-blocker) | External FBX import unavailable | Workaround identified, not same FBX clips | Work confirmed tool limitation |
 | [PP-008](#pp-008-native-r15-clips-and-awkward-arm-poses) | Barista-specific arms + reversed torso-local shoulder X | Measured mismatch; corrective Studio trial **not yet performed** | Work-reported transforms; animations/visual QA incomplete |
 | [PP-009](#pp-009-hq-west-pickup-curved-counter) | West Pickup counter design | Script prepared; install unverified | No execution report |
+| [PP-010](#pp-010-barista-faces-opposite-the-rig-forward-axis) | Barista visual face +Z vs rig forward −Z | Mismatch identified, fix **blocked by GUI** | Work-reported orientation audit, no correction tested |
 
 ## PP-001: World geometry and scoped build work
 - **Goal / symptom:** Build a very large Roblox island with accessible facilities without scripts drifting into wrong areas or ruining existing structures.
@@ -100,6 +101,16 @@ This log records **how we approached meaningful tasks, failures, and fixes**. Hi
 - **Next:** Confirm actual script file access; install/test only as an approved bounded HQ change.
 - **Lesson:** Planning + script creation is **not** deployment.
 - **Status:** Prepared, unverified implementation.
+
+
+## PP-010: Barista faces opposite the rig forward axis
+- **Problem:** Rthro walk/run clips make barista arms swing unnaturally behind back while standard R15 dummy behaves more naturally.
+- **New evidence:** Her left and right arms are **anatomically labelled correctly**, and the face points **torso-local +Z**, while the torso/root's forward vectors point **−Z**—a **180-degree mismatch**. Previously observed reversed X signs at shoulder joints do **not** prove left/right arm swap.
+- **Interpretation:** An incorrect visual-forward/reference orientation is a strong candidate for the animation retargeting mismatch, **not a proven sole cause**. Joint names, connected parts and attachment names matched standard R15; neutral attachment rotations also reported. `InitialPoses` exists, no `HumanoidRigDescription` observed; absence alone was not established as fault.
+- **Attempt/blocker:** Work was asked to correct alignment in Studio but background connection **could not access Adaptive Animation joint-mapping or T-pose GUI tools**. No correction or repeat animation test was executed; rigs and main game unchanged.
+- **Next practical route:** Keep original source and current functional rig untouched. On a **separate candidate** in the private test place, use Roblox Avatar Setup's **Manually Align Front** UI if user can perform brief manual interaction, then run Auto Setup/retest the existing R15 clips. Studio tooling docs explicitly say face detection can fail and support manually aligning front. If the Studio GUI route is inaccessible, consider **Blender on the friend's PC** to orient the source GLB and export a corrected copy, then auto-rig and compare. Do not blindly swap shoulder joints or edit only root orientation.
+- **Verification state:** Investigation only; proposed correction not tested. Full jump/fall visual quality and fine skin deformation remain unknown.
+- **Lesson:** Separate **visual anatomy facing** from **rig axis facing**. Mirrored joint coordinates may arise from opposite local forward orientation; fix source/reference alignment and revalidate before rewriting animation logic.
 
 ## Maintenance
 - Add a new ID for each significant task/incident. Update an existing entry for later outcomes on the same problem, preserving the brief sequence of failed/successful attempts.
