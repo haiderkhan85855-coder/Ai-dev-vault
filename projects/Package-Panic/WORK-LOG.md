@@ -16,7 +16,8 @@ This log records **how we approached meaningful tasks, failures, and fixes**. Hi
 | [PP-007](#pp-007-fbx-animation-import-tool-blocker) | External FBX import unavailable | Workaround identified, not same FBX clips | Work confirmed tool limitation |
 | [PP-008](#pp-008-native-r15-clips-and-awkward-arm-poses) | Barista-specific arms + reversed torso-local shoulder X | Measured mismatch; corrective Studio trial **not yet performed** | Work-reported transforms; animations/visual QA incomplete |
 | [PP-009](#pp-009-hq-west-pickup-curved-counter) | West Pickup counter design | Script prepared; install unverified | No execution report |
-| [PP-010](#pp-010-barista-faces-opposite-the-rig-forward-axis) | Source orientation and front-alignment | **New R15 rig and motion tests passed**; visual QA outstanding | Work-reported face/joint metrics and movement |
+| [PP-010](#pp-010-barista-faces-opposite-the-rig-forward-axis) | Source orientation and front-alignment | Corrected R15 rig passes functional tests; visual QA outstanding | Work-reported joint metrics and movement |
+| [PP-011](#pp-011-barista-as-playable-startercharacter) | StarterCharacter player spawn | Playtest passed; **Studio change not yet saved/published** | Work runtime test; owner visual QA pending |
 
 ## PP-001: World geometry and scoped build work
 - **Goal / symptom:** Build a very large Roblox island with accessible facilities without scripts drifting into wrong areas or ruining existing structures.
@@ -115,6 +116,13 @@ This log records **how we approached meaningful tasks, failures, and fixes**. Hi
 - **Latest successful attempt:** 2026-11-12 Work-reported corrected R15 result: `Workspace.Barista_FrontCorrected_autosetup` generated on first attempt in PRIVATE Studio test experience. Face attachment WORLD −Z; left/right shoulders follow R15 convention. Walk, run, jump movement and landing passed. Matched shoulder transforms differed 6.96–7.23° from standard R15 (prior ~54°); elbow 3.98–11.55° (prior ~32–88°). **Visual naturalness/mesh deformation still unverified**. Two asset-hash permission errors logged, connection to rig unknown. Original rigs and main game unchanged, stopped Edit mode. **Next:** owner inspect natural-looking motion in actual Studio viewport since Work captures blank; no Blender/promotion until visual acceptance.
 - **Verification state:** Corrected R15 auto-setup, facing attachment, joint metrics and movement tested by Work. Visual quality and asset-hash errors remain unresolved.
 - **Lesson:** Separate **visual anatomy facing** from **rig axis facing**. Mirrored joint coordinates may arise from opposite local forward orientation; fix source/reference alignment and revalidate before rewriting animation logic.
+
+## PP-011: Barista as playable StarterCharacter
+- **Problem:** Pressing Play spawned a generic Roblox avatar although the corrected R15 barista existed in Workspace.
+- **Approach:** Roblox spawns player characters using StarterPlayer's `StarterCharacter` custom model. Test the corrected rig as a **copy** in the private place, preserving original source and prototype.
+- **Action/result:** **2026-11-12 Work-reported playable barista checkpoint:** In the PRIVATE test place, copied `Workspace.Barista_FrontCorrected_autosetup` into `StarterPlayer` as `StarterCharacter`. Copy has `Humanoid`, `HumanoidRootPart`, **15 R15 joints**, and runtime animation script. Player actually **spawned as the barista**, not generic avatar; walk, run, jump and landing passed playtest. Original corrected rig preserved; Studio stopped in Edit mode; **main Package Panic game unchanged**. **IMPORTANT: StarterCharacter is an UNSAVED/UNPUBLISHED Studio edit**; save (or publish to existing PRIVATE test experience with owner's authorization) before closing, do not claim retained until confirmed. **Visual naturalness/mesh deformation not yet owner-approved**, and two earlier asset-hash permission errors have no known relation to rig. Next action: preserve test place edits, then owner visually review motion; no main-game integration yet.
+- **Lesson:** Successful R15 setup in Workspace does **not** automatically make the model the player's avatar. Check the actual player spawn and runtime animation script; preserve unpublished Studio edits promptly.
+- **Status:** Functional private-place player test passed; **unsaved and visually unapproved**.
 
 ## Maintenance
 - Add a new ID for each significant task/incident. Update an existing entry for later outcomes on the same problem, preserving the brief sequence of failed/successful attempts.
