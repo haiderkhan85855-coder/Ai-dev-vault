@@ -26,6 +26,6 @@ Package Panic is an original Roblox delivery/racing island project. This folder 
 - Only vault documentation has standing authorization for maintenance during active chats; source-game edits and major asset transfers require specific authorization.
 
 ## Latest checkpoint
-**Barista test failed without producing a rig** in an unsaved separate Studio place: `Place universe not found` plus `importFromAvatarAutoSetupJobAsync: HTTP error Timedout status 200`. This does **not** prove the mesh is defective. Recommended next action is to retry once in a separate **private published** test experience (not yet performed). Meanwhile the HQ West Pickup curved L-counter V1 script remains **not reported installed**.
+**Barista R15 setup now succeeded** in a separate verified private test experience after an earlier unsaved-place timeout. `Workspace.Barista_R15_Source_autosetup` passed functional idle, walk, run, jump and upright landing tests, with all 15 joints articulating per Work. **Natural visual deformation is still unverified**; owner says jump looks T-Rex-like. Next action: diagnose jump pose against standard R15 without touching main game. HQ West Pickup curved L-counter V1 remains **not reported installed**.
 
 For future updates, reconcile this README's checkpoint and the five core project documents with confirmed new reports. Do not autonomously change game source.
