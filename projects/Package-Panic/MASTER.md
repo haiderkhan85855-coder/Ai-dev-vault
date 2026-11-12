@@ -2,6 +2,8 @@
 
 **Snapshot:** 2026-11-12 (Asia/Karachi). **Evidence:** owner conversation, Roblox Studio screenshots, and user-pasted ChatGPT Work reports; **not** a direct audit of the live Roblox place or its scripts. **Source repository / place ID / current Studio file:** not supplied or independently inspected. Do not infer a GitHub source-code repository.
 
+**How earlier difficulties were approached:** [WORK-LOG.md](WORK-LOG.md) captures meaningful attempted solutions, failures, verification and lessons. Consult it before repeating old trials; use this MASTER and DECISIONS for latest current state.
+
 ## Vision and status
 Package Panic is an original Roblox delivery/racing game set on a large island, with playable districts, public buildings, logistics facilities, interactive spaces, and future parcel-delivery gameplay. The project is presently in **world-building and interior/character prototyping**, not a validated gameplay MVP or released game.
 
