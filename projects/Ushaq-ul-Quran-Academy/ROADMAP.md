@@ -1,6 +1,6 @@
 # Ushaq ul Quran Online Academy — Roadmap
 
-**Last reviewed:** 2026-11-12
+**Last reviewed:** 2026-11-13
 
 ## Completed
 - [x] Establish logo-derived emerald, gold, ivory, and black direction.
@@ -11,6 +11,7 @@
 - [x] Add honest contact placeholders and disconnected-form messaging.
 - [x] Pass JavaScript syntax, static quality, and local HTTP asset checks.
 - [x] Create living project handoff in Ai-dev-vault.
+- [x] Add a self-contained local-running source copy under `local-site/`.
 
 ## Next
 - [ ] Obtain explicit approval to upload source to the private ChatGPT Sites repository.

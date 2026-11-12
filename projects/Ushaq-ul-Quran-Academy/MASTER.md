@@ -1,6 +1,6 @@
 # Ushaq ul Quran Online Academy — Master Handoff
 
-**Verified as of:** 2026-11-12  
+**Verified as of:** 2026-11-13  
 **Current phase:** Local MVP implemented; visual QA and deployment pending.  
 **Project goal:** Publish a polished, bilingual website that presents the academy, explains its proposed courses, and gives families a clear enrollment contact path.
 
@@ -24,6 +24,7 @@
 - Hallmark static sweep passed: 0 failures and 0 open warnings.
 - Local HTTP checks returned 200 for all three pages, CSS, JavaScript, logo, and three hero assets.
 - Browser screenshot tooling was unavailable; fold balance, final Urdu font rendering, collision behavior, and visual polish remain unverified.
+- A self-contained local-running source copy is stored in `local-site/` in this project folder.
 - Production deployment is not complete.
 
 ## Current blockers

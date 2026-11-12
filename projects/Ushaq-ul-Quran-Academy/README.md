@@ -16,4 +16,4 @@ A bilingual, Urdu-first website project for an online Quran academy.
 5. [WORKSPACE.md](WORKSPACE.md)
 6. [WORK-LOG.md](WORK-LOG.md)
 
-The application source and generated binary assets are not copied into this knowledge vault. Their verified locations and deployment state are recorded in WORKSPACE.md.
+A self-contained local-running source copy is stored under [local-site/](local-site/). Its PNGs are web-optimized copies; high-resolution originals and deployment state are recorded in WORKSPACE.md.

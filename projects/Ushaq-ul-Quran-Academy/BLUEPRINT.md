@@ -1,6 +1,6 @@
 # Ushaq ul Quran Online Academy — Living Project Blueprint
 
-**Last reviewed:** 2026-11-12 — **Source snapshot:** local workspace, no published commit  
+**Last reviewed:** 2026-11-13 — **Source snapshot:** local workspace plus `local-site/` on Ai-dev-vault `main`  
 **Project goal:** Publish a bilingual online Quran academy website.  
 **Target audience and platform:** Families and learners on responsive web browsers.  
 **Success criteria:** Urdu and English both work, all three pages load, contact details are accurate, responsive QA passes, and a production URL is verified.  
@@ -29,7 +29,7 @@ flowchart TD
 |---|---|---|---|---|
 | Discovery | Brand, audience, language, and page scope | None | Verified complete | Owner supplied logo and explicit UX decisions |
 | Asset direction | Three respectful transparent hero portraits | Discovery | Verified complete | PNG alpha channels inspected; content reviewed in chat |
-| MVP | Home, Courses, Contact with bilingual behavior | Asset direction | Implemented (not visually tested) | Source exists locally; JavaScript syntax passed |
+| MVP | Home, Courses, Contact with bilingual behavior | Asset direction | Implemented (not visually tested) | Source exists locally and under `local-site/`; JavaScript syntax passed |
 | Static validation | Files and routes respond; quality sweep clean | MVP | Verified complete | 0 static failures/warnings; HTTP 200 checks |
 | Visual validation | Desktop, tablet, phone screenshots and interaction review | MVP | Blocked | Browser screenshot tooling unavailable |
 | Deployment | Private Sites production URL | Static validation + owner approval | Blocked | Windows credential failure and external approval gate |

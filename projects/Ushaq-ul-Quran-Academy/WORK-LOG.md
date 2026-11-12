@@ -8,6 +8,7 @@
 | UQ-002 | 2026-11-12 | Build bilingual three-page MVP | Partial | Static and HTTP checks passed; visual QA unavailable | [UQ-002](#uq-002-bilingual-site-mvp) |
 | UQ-003 | 2026-11-12 | Publish to ChatGPT Sites | Blocked | Exact credential error recorded | [UQ-003](#uq-003-sites-publication) |
 | UQ-004 | 2026-11-12 | Add vault project handoff | Solved | GitHub project folder committed | [UQ-004](#uq-004-vault-handoff) |
+| UQ-005 | 2026-11-13 | Add local-running source mirror | Solved | Source and web assets committed | [UQ-005](#uq-005-local-source-mirror) |
 
 ## UQ-001 — Hero assets
 - **Goal:** Create boy, girl, and teacher visuals without visible laptop screens, open Quran pages, or generated scripture.
@@ -35,3 +36,12 @@
 - **Action:** Created a dedicated project folder with master handoff, current decisions, roadmap, blueprint, workspace map, and work log.
 - **Result:** Documentation added without changing protected root governance or unrelated project files.
 - **Verification:** GitHub commit and folder links recorded in the active conversation.
+
+
+## UQ-005 — Local source mirror
+- **Goal:** Make the full website runnable after cloning Ai-dev-vault.
+- **Authorization:** Owner explicitly requested a separate folder containing all local-running files on 2026-11-13.
+- **Action:** Added `local-site/` with the three pages, CSS, JavaScript, hosting manifest, dependency-free Node server, logo, and three web-optimized transparent hero assets.
+- **Result:** The site can run with `node serve.mjs` and no package installation.
+- **Verification:** Text source and binary assets were committed through the connected GitHub integration; branch update succeeded.
+- **Lesson:** Keep high-resolution generation masters outside the knowledge vault while storing practical web-optimized runtime assets with the reproducible source.

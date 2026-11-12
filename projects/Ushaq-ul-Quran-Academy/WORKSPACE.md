@@ -1,6 +1,6 @@
 # Ushaq ul Quran Online Academy — Workspace, Tools & Asset Map
 
-**Last verified:** 2026-11-12 by Codex through local file and HTTP checks  
+**Last verified:** 2026-11-13 by Codex through local file, HTTP, and GitHub source-upload checks  
 **Verification status:** Local source verified; browser render and production deployment unverified.
 
 ## Environment and collaboration
@@ -22,6 +22,7 @@
 | Static web root | `dist/` under local project root | Website source package | Verified |
 | Source package | `C:\Users\Admin\Documents\Codex\2026-11-12\br\outputs\ushaq-ul-quran-site-source.zip` | Re-create from local project | Verified in current session |
 | Documentation | `projects/Ushaq-ul-Quran-Academy/` | This GitHub folder | Verified after commit |
+| Vault source mirror | `projects/Ushaq-ul-Quran-Academy/local-site/` | Clone Ai-dev-vault and run `node serve.mjs` | Verified after commit |
 | Sites project ID | `appgprj_6af60421882481918a5f865524e9e961` | Keep in `.openai/hosting.json` | Verified |
 | Expected Sites URL | `https://ushaq-ul-quran-academy.haiderkhan85855.chatgpt.site` | Not proof of publication | Unverified / unpublished |
 
@@ -35,7 +36,7 @@
 | Teacher hero | `dist/assets/hero-teacher.png` | Project-generated transparent PNG | Alpha checked; used in carousel |
 
 ## How to reproduce
-1. Open the local project root and serve `dist/` from a static HTTP server.
+1. Clone Ai-dev-vault, enter `projects/Ushaq-ul-Quran-Academy/local-site/`, and run `node serve.mjs`.
 2. Check `index.html`, `courses.html`, and `contact.html`.
 3. Run `node --check dist/site.js`.
 4. Run the Hallmark static sweep against all three HTML files when the skill tooling is available.

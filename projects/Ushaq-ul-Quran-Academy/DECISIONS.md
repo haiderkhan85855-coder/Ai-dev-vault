@@ -1,6 +1,6 @@
 # Ushaq ul Quran Online Academy — Current Decisions
 
-**Last updated:** 2026-11-12
+**Last updated:** 2026-11-13
 
 | Decision | Status | Reason / evidence |
 |---|---|---|
@@ -14,7 +14,7 @@
 | Contact form must not claim submission until an endpoint exists | Implemented locally | No backend or contact endpoint has been supplied |
 | Keep unknown contact data as visible missing-fact slots | Implemented locally | Avoid inventing WhatsApp or email details |
 | Store the project handoff in its own Ai-dev-vault project folder | Implemented | Explicit owner instruction on 2026-11-12 |
-| Do not copy the full application or large binary assets into the knowledge vault | Current | Vault governance; source remains in its project workspace / hosting repository |
+| Store a self-contained local-running copy under `local-site/` | Implemented | Explicit owner authorization on 2026-11-13; web-optimized assets keep the vault copy practical |
 
 ## Not yet decided
 - Final WhatsApp number and email.
