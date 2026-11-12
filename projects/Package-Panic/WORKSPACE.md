@@ -48,7 +48,7 @@
 3. For architecture, obtain precise building-local measurements, identify shared Parts and walkways, plan before scripting. Prefer producing code here and Work executing it, rather than asking Work to invent design from a vague sentence.
 4. For assets, check source/license and executable scripts; remove unwanted imported scripts; inspect mesh scale, material, pivots and orientation.
 5. Verify with player-scale walkthrough and screenshots; avoid calling a blank screenshot visually inspected. Preserve original setup or rollback newly added model if test fails.
-6. For character work, **reuse the existing private test experience and rig `Workspace.Barista_R15_Source_autosetup`**. Rigging succeeded on the second setup attempt; functional idle/walk/run/jump passed. Diagnose owner-reported T-Rex jump visually against a standard R15 reference (same animation) before rig/animation modifications. Leave original GLB and main game unchanged.
+6. For character work, use the **private test experience**. Preserve `Workspace.Barista_R15_Source_autosetup`; Work created `Workspace.Barista_MotionPrototype` for experimentation. Background Studio cannot access GUI Animation Editor FBX import or retarget controls; no Quaternius FBX clips or graph installed. Preferred no-GUI step is script-loading published R15 Roblox animation IDs via Animator on the duplicate for visual jump comparison. Main game and GLB unchanged.
 7. Only update vault docs on a meaningful confirmed change; do not silently mutate unrelated files or production code.
 
 ## Unverified / missing
