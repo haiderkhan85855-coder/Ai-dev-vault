@@ -3,7 +3,7 @@
 **Snapshot:** 2026-11-12. **Source:** owner + ChatGPT Work reports and occasional owner screenshots; no direct Roblox place/source audit in this chat.
 **Goal:** a visually polished original Roblox delivery/racing island with playable parcels, districts, accessible buildings and a reusable character system.
 **Current phase:** major world/building shell exists; furnishing and 3D playable-character feasibility testing in progress.
-**Next action:** owner visually inspect successful `Workspace.Barista_FrontCorrected_autosetup` in private Studio test place. Corrected −Z-facing rig passed walk/run/jump; shoulder/elbow transform deltas sharply improved. Visual naturalness and fine mesh deformation unverified; two asset-hash permission errors not linked to rig.
+**Next action:** SAVE the PRIVATE Studio test place containing copied `StarterPlayer.StarterCharacter`. Work reported that player spawned as barista and passed walk/run/jump/landing; visual quality still pending owner's check. Not published, not integrated into main game.
 **Acceptance rule:** only call a phase verified complete if appropriate evidence exists (working source/build, valid avatar/gameplay test, and visual check when relevant).
 
 ## Visual roadmap
@@ -32,7 +32,9 @@ flowchart TD
     UI --> SIDE["180° source rotation made FrontCorrected face world +X"]
     SIDE --> BLANK["Additional rotation numerically maps +X to -Z; Studio screenshots blank"]
     BLANK --> SUCCESS["Corrected R15 auto-setup succeeded; improved joint transforms"]
-    SUCCESS --> FIXJ["Owner visually checks walk/run/jump and mesh deformation"]
+    SUCCESS --> PLAYER["StarterCharacter copy made; player spawns as barista, moves/jumps"]
+    PLAYER --> SAVE["Save unpublished PRIVATE test place"]
+    SAVE --> FIXJ["Owner visually checks movement and mesh deformation"]
     FIXJ --> D{"Natural motion acceptable?"}
     D -- "Yes" --> TEMP["Temporary player-character prototype"]
     D -- "No" --> ALT["Targeted animation or skinning correction"]
@@ -74,7 +76,7 @@ flowchart TD
 Owner reports West Pickup/Returns surveyed and L-counter Luau V1 prepared (no install report). The original Higgsfield Tripo GLB was subsequently auto-rigged in a private test experience as `Workspace.Barista_R15_Source_autosetup`. Work reports idle/walk/run/jump and 15 joints functionally passed, but owner reports T-Rex-looking jump and visual deformation is unverified. Main game's source/place IDs remain unknown.
 
 ## Immediate next action
-**2026-11-12 corrected R15 Work milestone:** `Workspace.Barista_FrontCorrected_autosetup` was generated in private test place on one attempt. Face attachment points world −Z; shoulder sides follow standard R15. Walk, run, jump and landing passed functional tests. Shoulder transform difference vs standard R15 fell from ~54° to **6.96–7.23°**, elbow from ~32–88° to **3.98–11.55°** at matched animation moments. **Visual animation/mesh quality has not been verified.** Studio logged permission errors for two asset hashes; their relation to the rig is unknown. Original models and Package Panic main game untouched. Owner should inspect live motion in Studio, as Work screenshots were blank, before any integration or Blender work.
+**2026-11-12 Work-reported playable barista checkpoint:** In the PRIVATE test place, copied `Workspace.Barista_FrontCorrected_autosetup` into `StarterPlayer` as `StarterCharacter`. Copy has `Humanoid`, `HumanoidRootPart`, **15 R15 joints**, and runtime animation script. Player actually **spawned as the barista**, not generic avatar; walk, run, jump and landing passed playtest. Original corrected rig preserved; Studio stopped in Edit mode; **main Package Panic game unchanged**. **IMPORTANT: StarterCharacter is an UNSAVED/UNPUBLISHED Studio edit**; save (or publish to existing PRIVATE test experience with owner's authorization) before closing, do not claim retained until confirmed. **Visual naturalness/mesh deformation not yet owner-approved**, and two earlier asset-hash permission errors have no known relation to rig. Next action: preserve test place edits, then owner visually review motion; no main-game integration yet.
 
 ## Related
 [MASTER](MASTER.md) · [DECISIONS](DECISIONS.md) · [ROADMAP](ROADMAP.md) · [WORKSPACE](WORKSPACE.md) · [GEOMETRY](GEOMETRY.md) · [HQ build details](GRAND-PARCEL-EXCHANGE.md) · [Assets/characters](ASSETS-AND-CHARACTERS.md).
