@@ -3,7 +3,7 @@
 **Snapshot:** 2026-11-12. **Scope:** approved direction + outstanding work inferred from owner/Work reports, not a signed-off feature backlog. The owner's newest priorities supersede this plan.
 
 ## Current next action
-**Receive and evaluate the separate-place Roblox Avatar Setup test on the already-generated Higgsfield barista GLB.** A Work prompt was sent to import it, attempt Development Avatar/Body rigging and test movement. No success/failure response has yet been provided. Do not spend Higgsfield credits for follow-on rigs or characters without quote and explicit approval.
+**Resolve first barista Avatar Setup test's environment error.** In an **unsaved** separate place, Work got `importFromAvatarAutoSetupJobAsync: HTTP error Timedout status 200` and `Place universe not found`; no rig and no movement tests. Recommended next attempt: a separately **published private** test experience with an actual universe/place ID, reusing the same GLB, then one retry. Not performed yet. No Higgsfield spending without owner approval.
 
 A second near-term task waiting in the build queue: **execute/test custom West Pickup curved L-counter V1** in the HQ using measured local geometry. The file was authored in chat but no successful installation is reported; do not mark as built.
 
@@ -24,7 +24,7 @@ A second near-term task waiting in the build queue: **execute/test custom West P
 | HQ Floor 3 rooms | Control room, meeting room and manager's office furnished | Inspect final visual details only where user sees a real issue |
 | Floor 3 terrace | Materials only; open | Later appropriate outdoor uses, not a reason to block gameplay |
 | Detached 320-stud tower | 48×48 relocated intact, ground→Floor3 switchbacks | Choose permanent site before terrain, doors or upper ascent |
-| Playable custom barista prototype | Textured GLB generated, not rigged | Evaluate Work Avatar Setup result; no paid generation |
+| Playable custom barista prototype | Textured GLB generated, **first Avatar Setup cloud attempt failed**; no rig | Unsaved test place reported `Place universe not found` and HTTP `Timedout status 200`; retry only in separate private published test place, no paid generation |
 | Reusable player avatar system | Future direction: one rigged base + modular appearance | Evaluate Roblox-compatible templates, licenses and performance after basic rig test |
 | Actual parcel delivery/racing mechanics | Not established/tested by this documentation | Product/design spec, prototype, checkpoints, race loop, UI, data and economy design require owner approval |
 | QA/performance/release | No verified place release or load/performance tests | Later milestone after playable core loop |
@@ -43,7 +43,7 @@ A second near-term task waiting in the build queue: **execute/test custom West P
 - Tower: relocate permanently only after owner reviews site, then establish above-floor3 access and potential observation experience. Lower-than-grade entry and disconnected upper landing are expected at temporary location.
 
 ## Player character prototyping
-1. Use existing unrigged Tripo barista GLB in a separate Studio test place; check Avatar Setup results.
+1. First unsaved-place Avatar Setup attempt failed due to place/universe and timeout errors; **no judgment of mesh compatibility is possible yet**. Establish a separate **private published** Studio experience and retry once with existing GLB.
 2. If viable, verify skeletal deformation and walk/run/jump, imports and performance. Use as temporary prototype only with owner approval.
 3. Research/validate one neutral appropriately covered base body with modular wardrobe, hair and skin color options. Avoid recreating entire mesh for each costume.
 4. Only create or buy new art/rigging after preview, rights check, cost estimate and explicit authorization.
