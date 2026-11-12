@@ -1,0 +1,46 @@
+# Package Panic — Assets, Luau and Player-Character Research
+
+**As of 2026-11-12.** Owner-reported and chat-generated assets are listed for provenance and to prevent repeated purchases/work. This is **not** a binary storage folder or proof that files are accessible in a later chat.
+
+## Script/design ledger
+| Label | Purpose | Latest state | Where to get actual bytes |
+|---|---|---|---|
+| Grand Parcel Exchange sign | Custom PNG face and separate sign mounting script | Owner uploaded PNG; Work reported sign installed at HQ main public entrance | Original conversation artifact, not copied here. Roblox image asset ID not recorded. |
+| GPE_Reception_Queue_Refined.luau | Replacement reception queue v1 | **Failed** cylinder orientation; new model deleted | Original chat attachment only; do not deploy |
+| GPE_Reception_Queue_Refined_V2.luau | Corrected queue with upright cylindrical posts/bases | **Installed**; Work-reported avatar flow passed; previous queue removed | Original chat attachment; source bytes not imported into vault |
+| GPE_WestPickup_Layout_Preview.png | Layout concept adapted from owner's L-counter sketch | Preview supplied, owner intended this direction | Original conversation attachment only |
+| GPE_West_Pickup_Curved_Counter_V1.luau | Custom curved L-shaped West Pickup counter | **Prepared only**; no success/install report | Original conversation attachment only |
+| PackagePanic_ParcelCafe_Barista_R15.luau | Early scripted R15 café figure | Installed, screenshot rejected as blocky/low quality | Original conversation attachment only, not the approved visual solution |
+| Creator Store chair imports | Floor2 café 8 chairs with curved cream upholstery and bronze legs | Work-reported replaced primitive chairs; imported scripts removed | Exact asset IDs unrecorded |
+| House Creator Store import | Large suburban house asset **104309576924248** | Reported used for five homes in Mailbox Meadow | Creator Store asset ID; imported fan scripts deliberately disabled |
+
+**Note:** Earlier assistant messages linked chat sandbox filenames. A named file here is a historical reference, **not** a verified path, SHA or permission to copy binary assets. Before reuse, obtain the real file/Roblox asset.
+
+## Higgsfield 3D barista mesh
+- Generation platform: Higgsfield / Tripo text-to-3D; model **tripo_3d**.
+- Generation job **c79e4c5e-30c7-4f24-9d3e-d75c7ffcdea5** (created Nov 10, 2026). The service reported **completed GLB**; smooth stylized semi-realistic male with cream shirt, dark trousers, teal apron and short dark hair. Textured and PBR requested, geometry quality detailed.
+- **12.5 Higgsfield credits** were actually consumed before the owner had explicitly approved spending, which they objected to. That is a retrospective error and a **current binding workflow safeguard**: quote and get owner approval before new paid generations, rigs, or animations.
+- This GLB is **unrigged visual geometry**. It is **NOT** already a playable Roblox avatar, skinned R15 or animation-ready Roblox rig. Converting Tripo-generated clothing-baked geometry to a truly modular avatar may be harder than starting from a known-compatible base.
+- The owner floated using the existing barista as a **temporary main player-character model**, provided it can be rigged successfully. No proven successful conversion yet. The earlier café Part-based avatar and this Higgsfield 3D mesh are different assets.
+- Work was instructed to test **Roblox Avatar Setup → Development Avatar → Body** in a **separate Studio place**, import GLB and attempt auto-rig/skin, then test walk/run/jump. **Result still pending**, not a completed character implementation.
+
+## Future reusable player design
+- Desired direction: **one stable, original, correctly rigged base humanoid** with natural rounded proportions. Dress and style through modular clothes/costumes, hair/accessories, skin tone and possibly body variants.
+- Prefer Roblox-compatible R15/Avatar Setup, HumanoidDescription and accessories/layered clothing when appropriate; test rig weights, attachment compatibility, collision, animations and frame cost. Some non-R15 custom rigs may work as NPCs but not as full Roblox player avatars without additional setup.
+- Neutral base bodies should be suitably covered and compatible with chosen game style.
+- Do not assume generating each outfit as a complete clothed mesh will support easy mix-and-match later.
+- Future sources to evaluate: Roblox official Avatar resources and templates, Roblox official simple Avatar Editor demo, and properly licensed third-party stylized characters such as Quaternius Universal Base Characters. Verify current terms, file rig structure and game suitability before using; no third-party art was transferred into the vault by this document.
+
+## Reusable engineering lessons
+1. **Roblox cylinder orientation:** Cylinder Part length follows its local **X-axis**; an earlier queue script incorrectly used Y sizing and produced sideways posts/bases. V2 corrected this and was Work-tested. Always verify Part orientation in world after applying transforms.
+2. **Imported mesh quality:** Avoid claiming an R15 skeleton automatically yields realistic anatomy. Asset style depends on meshes/textures/accessories.
+3. **Creator Store imports:** Search and disable/remove unsafe or irrelevant scripts. Keep parts anchored or physics-configured based on intended behavior; do not blindly unanchor entire assemblies.
+4. **Physics furniture:** Work reported 12 wheeled chairs were made rigid, pushable, damped and stable. Inspect multiplayer replication and collision performance before generalizing.
+5. **Rotated HQ:** Reusing a coordinate table without current building pivot may place scripts on wrong sides. Transform local→world using actual Model CFrame.
+6. **Work reports vs proof:** ChatGPT Work avatar/path tests are useful, but screenshots were often blank. Mark their visual claims as unverified until actual owner-supplied captures or direct Studio inspection.
+
+## Rights, costs and security
+- Do not copy third-party game models/code/animations without license/permission; prefer official templates or properly permitted assets.
+- Do not paste proprietary binary models into GitHub just to have a vault entry. Document provenance and source ID instead.
+- No new Higgsfield generation of any kind without explicit approval and a cost quote, even if a design sounds promising.
+- Keep actual source assets in the game source/asset library when authorized and clearly name their import IDs and current version.
