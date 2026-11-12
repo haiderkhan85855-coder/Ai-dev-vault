@@ -1,0 +1,69 @@
+# Package Panic — Living Visual Blueprint
+
+**Snapshot:** 2026-11-12. **Source:** owner + ChatGPT Work reports and occasional owner screenshots; no direct Roblox place/source audit in this chat.
+**Goal:** a visually polished original Roblox delivery/racing island with playable parcels, districts, accessible buildings and a reusable character system.
+**Current phase:** major world/building shell exists; furnishing and 3D playable-character feasibility testing in progress.
+**Next action:** review result of separate-place existing-barista R15 Avatar Setup test; no paid generation.
+**Acceptance rule:** only call a phase verified complete if appropriate evidence exists (working source/build, valid avatar/gameplay test, and visual check when relevant).
+
+## Visual roadmap
+```mermaid
+flowchart TD
+    A["Island V3 and district foundations: reported built"] --> B["Grand Parcel Exchange structural shell: reported built"]
+    A --> M["Mailbox Meadow / Grand Arena: reported built"]
+    B --> C["Public HQ interiors: reception reported; pickup/dropoff/sorting not done"]
+    B --> U["Upper HQ rooms: furnished per Work; visual QA ongoing"]
+    B --> T["Detached tower: temporary, switchback stairs only to Floor 3"]
+    C --> P["Functional parcel-handling locations and routes"]
+    P --> G["Core delivery / racing gameplay prototype: future"]
+    G --> QA{"Gameplay and performance pass?"}
+    QA -- "No" --> FIX["Iterate safely against measured failures"]
+    FIX --> QA
+    QA -- "Yes" --> REL["Release prep and owner approval"]
+    M --> G
+    R["Existing barista GLB: completed mesh"] --> V["Separate-place Roblox Avatar Setup test: result pending"]
+    V --> D{"R15 rig/animation usable?"}
+    D -- "Yes" --> TEMP["Temporary player-character prototype"]
+    D -- "No" --> ALT["Evaluate no-credit Roblox-compatible alternatives"]
+    TEMP --> G
+    ALT --> G
+    T --> L["Permanent tower site approval"]
+    L --> TOP["Tower terrain/access and upper ascent"]
+    TOP --> G
+```
+
+## Phase and dependency tracker
+| Milestone | State | Evidence / remaining check |
+|---|---|---|
+| V3 terrain/district boundary | Reported built | Owner/Work conversation, no live scene audit |
+| Meadow Arena architecture + residential core | Reported built | Prior screenshots/owner descriptions; unfinished district |
+| HQ shell/floors/roofs/atrium and façade | Reported built, repeatedly tested | Work avatar geometry passes and owner screenshots; visual defects were corrected iteratively |
+| HQ upper shared room finishes | Work-reported installed | Some shared slabs deliberately not painted due room overlap |
+| HQ upper room furnishings | Work-reported installed | Some owner screenshots; 12 pushable chairs reported avatar-tested |
+| HQ reception | Work-reported installed/tested | V2 queue passed geometry and avatar tests, final owner image still desired |
+| HQ West Pickup curved counter | Approved concept/file prepared, **not reported installed** | Measured, script V1 untested |
+| HQ East Drop-off and sorting fixtures | Not yet implemented | Require measured design and parcel circulation plan |
+| Tower detached and main façade repaired | Work-reported complete | 516 parts moved, former HQ connection repaired |
+| Tower permanent location/access | Undecided | Do not terrain-fix or extend until site approved |
+| 3D GLB source model | Generated | Higgsfield generation artifact exists, no rig |
+| Playable barista prototype | Test requested; result missing | Avatar Setup/R15/animation not established |
+| Modular character customization | Concept approved direction only | Needs asset rigging, clothing tests, and game spec |
+| Parcel game mechanics, QA, release | Not documented as implemented | Begin after owner confirms gameplay scope and architecture |
+
+## Current constraints
+- **Game/world editing is not the same as vault-document maintenance.** Do not edit Roblox code/assets or other repositories without a scoped instruction.
+- Avoid using cheap primitives where detailed furniture/characters are expected.
+- Use building-local axes for HQ scripts; honor circulation and protected shared geometry.
+- Preserve separately moved clock tower and trimmed foundation geometry.
+- Preserve V1/V2 islands and existing approved V3 work.
+- No Higgsfield credit spending without explicit approval and quoted cost.
+- Design and verify in bounded tasks; an assistant's reports alone do not prove visual quality.
+
+## Last evidence-backed checkpoint
+Owner reports that West Pickup/Returns was measured and curved L-counter Luau V1 prepared; no install/test report. Higgsfield Tripo produced an unrigged textured GLB; a Roblox Avatar Setup test prompt was sent to Work with no outcome yet. Source and current place IDs remain unknown.
+
+## Immediate next action
+Wait for/inspect **actual result of the already requested separate-place Roblox Avatar Setup test**. If it passes, test temporary-character locomotion; if it fails, record the precise blockers and compare free Roblox-compatible alternatives. Do not incur any new generation charges without approval.
+
+## Related
+[MASTER](MASTER.md) · [DECISIONS](DECISIONS.md) · [ROADMAP](ROADMAP.md) · [WORKSPACE](WORKSPACE.md) · [GEOMETRY](GEOMETRY.md) · [HQ build details](GRAND-PARCEL-EXCHANGE.md) · [Assets/characters](ASSETS-AND-CHARACTERS.md).
