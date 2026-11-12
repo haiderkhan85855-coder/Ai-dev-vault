@@ -3,7 +3,7 @@
 **Snapshot:** 2026-11-12. **Source:** owner + ChatGPT Work reports and occasional owner screenshots; no direct Roblox place/source audit in this chat.
 **Goal:** a visually polished original Roblox delivery/racing island with playable parcels, districts, accessible buildings and a reusable character system.
 **Current phase:** major world/building shell exists; furnishing and 3D playable-character feasibility testing in progress.
-**Next action:** further rotation numerically maps prior +X toward −Z, but **blank Studio capture blocks visual verification**. Numeric world-transform check then a single Development Avatar auto-rig attempt on the corrected copy, followed by numerical R15 motion comparison if successful; visually unverified until owner checks. No new rig yet.
+**Next action:** owner visually inspect successful `Workspace.Barista_FrontCorrected_autosetup` in private Studio test place. Corrected −Z-facing rig passed walk/run/jump; shoulder/elbow transform deltas sharply improved. Visual naturalness and fine mesh deformation unverified; two asset-hash permission errors not linked to rig.
 **Acceptance rule:** only call a phase verified complete if appropriate evidence exists (working source/build, valid avatar/gameplay test, and visual check when relevant).
 
 ## Visual roadmap
@@ -31,7 +31,8 @@ flowchart TD
     FACE --> UI["FrontAlignment_Input copied; GUI manual alignment blocked"]
     UI --> SIDE["180° source rotation made FrontCorrected face world +X"]
     SIDE --> BLANK["Additional rotation numerically maps +X to -Z; Studio screenshots blank"]
-    BLANK --> FIXJ["Check numeric transform; one auto-rig attempt on copy; inspect motions"]
+    BLANK --> SUCCESS["Corrected R15 auto-setup succeeded; improved joint transforms"]
+    SUCCESS --> FIXJ["Owner visually checks walk/run/jump and mesh deformation"]
     FIXJ --> D{"Natural motion acceptable?"}
     D -- "Yes" --> TEMP["Temporary player-character prototype"]
     D -- "No" --> ALT["Targeted animation or skinning correction"]
@@ -56,7 +57,7 @@ flowchart TD
 | Tower detached and main façade repaired | Work-reported complete | 516 parts moved, former HQ connection repaired |
 | Tower permanent location/access | Undecided | Do not terrain-fix or extend until site approved |
 | 3D GLB source model | Generated | Higgsfield generation artifact exists, no rig |
-| Playable barista prototype | **R15 rig functional; four native Rthro clips play on duplicate** | Walk/run/jump/fall joints animate and limbs remain attached in sampled poses; arms behind during locomotion, hands strongly forward while airborne. Visual quality over full timeline unverified; FBX UI unavailable |
+| Playable barista prototype | **New front-corrected R15 functional** | `Workspace.Barista_FrontCorrected_autosetup` points −Z; shoulder delta 6.96–7.23° (was ~54°), elbow 3.98–11.55° (was ~32–88°). **Visual QA pending**, unknown asset-hash permission errors |
 | Modular character customization | Concept approved direction only | Needs asset rigging, clothing tests, and game spec |
 | Parcel game mechanics, QA, release | Not documented as implemented | Begin after owner confirms gameplay scope and architecture |
 
@@ -73,7 +74,7 @@ flowchart TD
 Owner reports West Pickup/Returns surveyed and L-counter Luau V1 prepared (no install report). The original Higgsfield Tripo GLB was subsequently auto-rigged in a private test experience as `Workspace.Barista_R15_Source_autosetup`. Work reports idle/walk/run/jump and 15 joints functionally passed, but owner reports T-Rex-looking jump and visual deformation is unverified. Main game's source/place IDs remain unknown.
 
 ## Immediate next action
-**Walk/run comparison completed:** barista-specific hands-behind-back pose, stock R15 arms closer to normal. New read-only inspection found barista left/right shoulders at torso X +0.196/−0.188 vs stock −0.999/+0.999. Follow-up confirmed anatomically labelled arms are correct, but the face points local +Z, opposite torso/root forward −Z. Work cannot operate Adaptive Animation GUI. Work copied unrigged source as `Workspace.Barista_FrontAlignment_Input`; **manual alignment failed because background tool needs world −Z and cannot use GUI**. Work created `Workspace.Barista_FrontCorrected` and rotated 180°; the visible face pointed **approximately +X**, exposing a mistaken original orientation assumption. Further rotation mathematically maps the previously seen +X-facing model to −Z, but **blank captures make visual confirmation unavailable**. Next proposed numeric validation followed by **one** auto-rig on copied model, no rig/test yet. Do not blindly mirror offsets. Jump/fall and fine mesh deformation are **not visually verified**. Preserve original and main game, no paid tools.
+**2026-11-12 corrected R15 Work milestone:** `Workspace.Barista_FrontCorrected_autosetup` was generated in private test place on one attempt. Face attachment points world −Z; shoulder sides follow standard R15. Walk, run, jump and landing passed functional tests. Shoulder transform difference vs standard R15 fell from ~54° to **6.96–7.23°**, elbow from ~32–88° to **3.98–11.55°** at matched animation moments. **Visual animation/mesh quality has not been verified.** Studio logged permission errors for two asset hashes; their relation to the rig is unknown. Original models and Package Panic main game untouched. Owner should inspect live motion in Studio, as Work screenshots were blank, before any integration or Blender work.
 
 ## Related
 [MASTER](MASTER.md) · [DECISIONS](DECISIONS.md) · [ROADMAP](ROADMAP.md) · [WORKSPACE](WORKSPACE.md) · [GEOMETRY](GEOMETRY.md) · [HQ build details](GRAND-PARCEL-EXCHANGE.md) · [Assets/characters](ASSETS-AND-CHARACTERS.md).
