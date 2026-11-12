@@ -11,7 +11,7 @@
 | Astra / advanced Work | Occasional complex design | Use sparingly; no standing permission to spend credits |
 | Higgsfield Tripo 3D | Generates textured GLB geometry | Existing barista artifact generated; 12.5 credits spent in previous discussion |
 | Higgsfield Meshy rigging | Possible future skeletal rigging | Not used/approved for any new paid job |
-| Roblox Avatar Setup | Attempt to turn a suitable imported raw body into Development Avatar/R15 | Test requested; results pending |
+| Roblox Avatar Setup | Attempt to turn a suitable imported raw body into Development Avatar/R15 | First unsaved-place attempt failed with `Place universe not found` and `Timedout status 200`; no rig generated |
 | Roblox Creator Store | Polished furniture/houses, imported mesh assets | Model and script safety review required |
 | Blender (optional) | Mesh rig/weight cleanup when needed | Not confirmed installed in owner environment |
 | This GitHub vault | Persistent decisions, measurements, asset provenance and project roadmap | Connected, readable/writeable for authorized docs only |
@@ -48,7 +48,7 @@
 3. For architecture, obtain precise building-local measurements, identify shared Parts and walkways, plan before scripting. Prefer producing code here and Work executing it, rather than asking Work to invent design from a vague sentence.
 4. For assets, check source/license and executable scripts; remove unwanted imported scripts; inspect mesh scale, material, pivots and orientation.
 5. Verify with player-scale walkthrough and screenshots; avoid calling a blank screenshot visually inspected. Preserve original setup or rollback newly added model if test fails.
-6. For character rigging, use a **separate test place** first. Import existing GLB, attempt Avatar Setup with no paid generation, test actual skeletal animation/controls. Report precise pass/failure.
+6. For character rigging, use a **separate, private, published test experience** with a valid place/universe ID. First attempt from an unsaved place failed at the cloud/setup stage. Import existing GLB, retry Avatar Setup once at no Higgsfield cost, then test actual skeleton/animations if a rig is created. Report the exact result. Do not publish or modify main Package Panic.
 7. Only update vault docs on a meaningful confirmed change; do not silently mutate unrelated files or production code.
 
 ## Unverified / missing
@@ -56,6 +56,6 @@
 - Whether scripted office automatic doors and movable chairs behave identically in multiplayer.
 - Which exact imported furniture models and licenses are used across HQ.
 - The current visual state of updated reception V2 after Work's blank capture problems.
-- Whether the barista Avatar Setup test succeeded and whether the mannequin is still in the café.
+- Whether a **retry from a private published test experience** will successfully produce an R15 rig; previous unsaved-place attempt timed out and lacked a universe ID. Whether the old mannequin is still in the café.
 - Current file access paths for past Luau/PNG attachments and whether West Pickup counter was actually deployed.
 - Avatar rigging/asset-body compatibility, client performance and final main-character customization requirements.
