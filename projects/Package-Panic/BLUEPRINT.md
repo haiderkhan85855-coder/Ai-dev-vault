@@ -3,7 +3,7 @@
 **Snapshot:** 2026-11-12. **Source:** owner + ChatGPT Work reports and occasional owner screenshots; no direct Roblox place/source audit in this chat.
 **Goal:** a visually polished original Roblox delivery/racing island with playable parcels, districts, accessible buildings and a reusable character system.
 **Current phase:** major world/building shell exists; furnishing and 3D playable-character feasibility testing in progress.
-**Next action:** read-only inspect barista-specific shoulder/elbow joint mapping and reference pose after matched walk/run comparison isolated abnormal arms to the barista; jump/fall visual comparison still unavailable. No paid generation.
+**Next action:** attempt **one reversible fix on barista duplicate** after confirming torso facing and shoulder mapping/rest pose. Barista shoulders occupy opposite torso-local X signs to stock R15; cause not yet proven. No paid generation.
 **Acceptance rule:** only call a phase verified complete if appropriate evidence exists (working source/build, valid avatar/gameplay test, and visual check when relevant).
 
 ## Visual roadmap
@@ -26,7 +26,8 @@ flowchart TD
     JUMP --> FBX["Quaternius FBX import blocked by background Studio GUI"]
     FBX --> TEST["Four Rthro clips loaded; limbs attached; awkward arm poses"]
     TEST --> COMP["Walk/run comparison: stock arms normal; barista hands behind back"]
-    COMP --> FIXJ["Inspect barista shoulder/elbow joint mapping and rest pose, read-only"]
+    COMP --> MEASURE["Shoulders reversed in torso-local X vs stock R15"]
+    MEASURE --> FIXJ["Confirm facing/mapping; reversible Studio T-pose fix on duplicate"]
     FIXJ --> D{"Natural motion acceptable?"}
     D -- "Yes" --> TEMP["Temporary player-character prototype"]
     D -- "No" --> ALT["Targeted animation or skinning correction"]
@@ -68,7 +69,7 @@ flowchart TD
 Owner reports West Pickup/Returns surveyed and L-counter Luau V1 prepared (no install report). The original Higgsfield Tripo GLB was subsequently auto-rigged in a private test experience as `Workspace.Barista_R15_Source_autosetup`. Work reports idle/walk/run/jump and 15 joints functionally passed, but owner reports T-Rex-looking jump and visual deformation is unverified. Main game's source/place IDs remain unknown.
 
 ## Immediate next action
-**Walk/run comparison completed:** barista-specific hands-behind-back pose, stock R15 arms closer to normal. Examine the barista duplicate's shoulder/elbow joint mapping, rest pose and retargeting metadata read-only; report any exact mismatch before changing rig. Jump/fall and fine mesh deformation are **not visually verified**. Preserve original and main game, no paid tools.
+**Walk/run comparison completed:** barista-specific hands-behind-back pose, stock R15 arms closer to normal. New read-only inspection found barista left/right shoulders at torso X +0.196/−0.188 vs stock −0.999/+0.999. Next try a **single, reversible, confirmed joint-map/T-pose correction on duplicate in Studio**; compare arm animation afterwards. Do not blindly mirror offsets. Jump/fall and fine mesh deformation are **not visually verified**. Preserve original and main game, no paid tools.
 
 ## Related
 [MASTER](MASTER.md) · [DECISIONS](DECISIONS.md) · [ROADMAP](ROADMAP.md) · [WORKSPACE](WORKSPACE.md) · [GEOMETRY](GEOMETRY.md) · [HQ build details](GRAND-PARCEL-EXCHANGE.md) · [Assets/characters](ASSETS-AND-CHARACTERS.md).
