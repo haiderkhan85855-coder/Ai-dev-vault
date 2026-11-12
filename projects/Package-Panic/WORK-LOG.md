@@ -17,7 +17,7 @@ This log records **how we approached meaningful tasks, failures, and fixes**. Hi
 | [PP-008](#pp-008-native-r15-clips-and-awkward-arm-poses) | Rthro clips animate but look odd | Functional playback; visual QA open | Work-reported sampled poses |
 | [PP-009](#pp-009-hq-west-pickup-curved-counter) | West Pickup counter design | Script prepared; install unverified | No execution report |
 
-## PP-001 — World geometry and scoped build work
+## PP-001: World geometry and scoped build work
 - **Goal / symptom:** Build a very large Roblox island with accessible facilities without scripts drifting into wrong areas or ruining existing structures.
 - **Approach:** Preserve older islands; build V3 in separate coordinates; do read-only local-room surveys first; use **building-local +X/+Z** for the rotated Grand Parcel Exchange rather than assuming world axes; protect walking routes, shared slabs and openings.
 - **Actions:** Owner approved V3 centered near world X16000/Z0, Meadow Arena, and Grand Parcel Exchange 330×210 around world X16000/Z1100. Work surveyed rooms and repeatedly tested circulation as building work progressed.
@@ -26,7 +26,7 @@ This log records **how we approached meaningful tasks, failures, and fixes**. Hi
 - **Lesson:** When a model is rotated, script with the actual model pivot/CFrame; survey before placing and preserve protected geometry.
 - **Status:** Ongoing; inspect current place before future edits.
 
-## PP-002 — Imported house scripts
+## PP-002: Imported house scripts
 - **Goal / problem:** Creator Store houses introduced unknown preexisting scripts.
 - **Approach / action:** The owner and Work used Creator Store house asset `104309576924248`, then disabled the imported fan/rotation scripts while retaining usable geometry and working entrances.
 - **Result:** Five differently recolored large homes and hinge-based door work reported in Mailbox Meadow.
@@ -34,7 +34,7 @@ This log records **how we approached meaningful tasks, failures, and fixes**. Hi
 - **Lesson:** Imported models are not automatically safe. Check executable contents; disable/remove functionality that is unneeded rather than blindly running it.
 - **Status:** Reported addressed for these imports; other imported assets still require inspection.
 
-## PP-003 — Reception queue cylinder orientation
+## PP-003: Reception queue cylinder orientation
 - **Goal / symptom:** Replace an awkward reception queue with refined barriers.
 - **First attempt:** Custom `GPE_Reception_Queue_Refined.luau` generated cylinder posts and bases that appeared **sideways**.
 - **Diagnosis / approach:** The Roblox Cylinder Part's length follows its **local X axis**, not Y. Instead of rebuilding the whole lobby, remove the failed queue model and correct orientation.
@@ -44,7 +44,7 @@ This log records **how we approached meaningful tasks, failures, and fixes**. Hi
 - **Lesson:** Transform/part-axis assumptions are high-risk for procedural props; test orientation and collisions immediately.
 - **Status:** Functionally reported resolved; visual sign-off open.
 
-## PP-004 — Detached clock tower
+## PP-004: Detached clock tower
 - **Goal / problem:** The headquarters tower became oversized/cumbersome attached to the building; the owner directed that it be separate.
 - **Approach:** Keep the completed tower assembly intact, relocate rather than regenerate, preserve its four faces, roof, and six switchback stair flights, repair former attachment without replacing trimmed foundations.
 - **Action / reported result:** **516 parts** moved as one assembly to **temporary** world X15800.736/Z938.139, 48×48 footprint and 320-stud tower height. Ground→Floor3 switchback avatar tests reported passed. HQ façade repaired.
@@ -53,7 +53,7 @@ This log records **how we approached meaningful tasks, failures, and fixes**. Hi
 - **Lesson:** A successful relocation can intentionally leave later site-access work unresolved; don't claim the entire tower complete.
 - **Status:** Partial (temporary position achieved; final siting/access open).
 
-## PP-005 — Higgsfield credit spend
+## PP-005: Higgsfield credit spend
 - **Goal / problem:** Generate a realistic/stylized Roblox-ready character; a barista GLB was generated **before explicit consent to spend credits**.
 - **Action / confirmed cost:** Tripo 3D generation ID `c79e4c5e-30c7-4f24-9d3e-d75c7ffcdea5`; reported balance 106 → 93.5 (**12.5 credits consumed**). User objected to unauthorized charge.
 - **Resolution / decision:** Reuse existing barista for a **temporary prototype only if compatible**; **never initiate future paid Higgsfield generation/rigging without quoted cost and explicit approval**.
@@ -61,7 +61,7 @@ This log records **how we approached meaningful tasks, failures, and fixes**. Hi
 - **Lesson:** Access to a creative tool doesn't imply spending authorization.
 - **Status:** Safeguard active; paid generation already happened.
 
-## PP-006 — R15 Avatar Setup universe error
+## PP-006: R15 Avatar Setup universe error
 - **Goal:** Convert generated, unrigged barista GLB to playable R15 without using Higgsfield credits or touching the main game.
 - **First attempt / symptom:** Roblox Avatar Setup in an **unsaved** test place failed: `importFromAvatarAutoSetupJobAsync: HTTP error Timedout status 200` and `Place universe not found`. No rig or movement tests; **not evidence of bad GLB**.
 - **Approach:** Save/publish a **separate private test experience** with valid Place/Universe ID, then retry same asset once.
@@ -70,7 +70,7 @@ This log records **how we approached meaningful tasks, failures, and fixes**. Hi
 - **Lesson:** Treat cloud and missing-universe errors as environment candidates before declaring the model defective; retry under valid server-side conditions.
 - **Status:** Functional rigging resolved; visual polish open.
 
-## PP-007 — FBX animation import tool blocker
+## PP-007: FBX animation import tool blocker
 - **Goal:** Reuse better ready-made motion (Quaternius Universal Animation Library) and Roblox Animation Graph reference without hand-authoring a controller.
 - **Approach:** Preserve original R15 and duplicate into **`Workspace.Barista_MotionPrototype`** in private test experience.
 - **Attempt / blocker:** Work could consult reference docs, but its **background Studio connection did not expose Animation Editor FBX import/skeleton-retargeting controls**.
@@ -79,7 +79,7 @@ This log records **how we approached meaningful tasks, failures, and fixes**. Hi
 - **Lesson:** When GUI controls aren't accessible to an automation agent, seek supported script APIs and low-cost assets before forcing a more complex external editor.
 - **Status:** External FBX route blocked via this automation interface, not globally ruled out.
 
-## PP-008 — Native R15 clips and awkward arm poses
+## PP-008: Native R15 clips and awkward arm poses
 - **Goal:** Determine whether quality problems persist beyond the default T-Rex-like jump, without Blender/FBX.
 - **Action:** Work loaded native Rthro R15 animations on **`Workspace.Barista_MotionPrototype`**: walk `2510202577`, run `2510198475`, jump `2510197830`, fall `2510195892`.
 - **Result:** All four loaded and moved joints. Walk/run moved the rig; jump lifted and landed; **limbs stayed attached in sampled views**. Arms were noticeably **behind body during walk/run**, while jump/fall moved hands **strongly forward**.
@@ -89,7 +89,7 @@ This log records **how we approached meaningful tasks, failures, and fixes**. Hi
 - **Lesson:** An animation can load and pass basic movement tests while looking wrong. Test **visual quality separately**.
 - **Status:** Functional animation integration passed; visual issue open.
 
-## PP-009 — HQ West Pickup curved counter
+## PP-009: HQ West Pickup curved counter
 - **Goal:** Follow owner's sketch for a long L-shaped curved counter fitting West Pickup/Returns, without blocking storage or stairs.
 - **Approach:** Read-only survey main service strip **local X-164..-66 / Z29.75..57.87**; plan around Storage doorway, staff aisle, cross-aisle and stair route. Prepare a targeted Luau/preview for a curved left return.
 - **Action:** `GPE_West_Pickup_Curved_Counter_V1.luau` and a layout preview were reported prepared in a prior chat.
