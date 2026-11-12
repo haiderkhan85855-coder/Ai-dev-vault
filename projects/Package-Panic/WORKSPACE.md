@@ -11,7 +11,7 @@
 | Astra / advanced Work | Occasional complex design | Use sparingly; no standing permission to spend credits |
 | Higgsfield Tripo 3D | Generates textured GLB geometry | Existing barista artifact generated; 12.5 credits spent in previous discussion |
 | Higgsfield Meshy rigging | Possible future skeletal rigging | Not used/approved for any new paid job |
-| Roblox Avatar Setup | Attempt to turn a suitable imported raw body into Development Avatar/R15 | First unsaved-place attempt failed with `Place universe not found` and `Timedout status 200`; no rig generated |
+| Roblox Avatar Setup | Attempt to turn a suitable imported raw body into Development Avatar/R15 | **Success** on second test in a verified private experience; functional R15 animation passed, visual jump quality not yet acceptable |
 | Roblox Creator Store | Polished furniture/houses, imported mesh assets | Model and script safety review required |
 | Blender (optional) | Mesh rig/weight cleanup when needed | Not confirmed installed in owner environment |
 | This GitHub vault | Persistent decisions, measurements, asset provenance and project roadmap | Connected, readable/writeable for authorized docs only |
@@ -36,7 +36,7 @@
 | HQ reception queue | GPE_Reception_Queue_Refined_V2.luau | Work reported V2 executed, upright cylinders + avatar route passed; prior queue removed |
 | West Pickup curved service counter | GPE_West_Pickup_Curved_Counter_V1.luau, with layout preview PNG | Prepared in chat; **not proven executed**; no verified persistent path in this repo |
 | Café R15 barista from primitive rig | PackagePanic_ParcelCafe_Barista_R15.luau | Installed per Work, screenshot owner judged blocky; do not reuse as approved character look. Removal not independently verified |
-| Higgsfield barista textured GLB | Generation c79e4c5e-30c7-4f24-9d3e-d75c7ffcdea5 (Tripo 3D) | **Generated asset, unrigged**; no playable Roblox controls yet |
+| Higgsfield barista textured GLB | Generation c79e4c5e-30c7-4f24-9d3e-d75c7ffcdea5 (Tripo 3D) | Original mesh preserved; generated test-place rig at **`Workspace.Barista_R15_Source_autosetup`**, functionality passed; not in main game |
 | Third-party mesh furniture | Creator Store imports for chairs/sofas/desks/plants | Numerous reported placements; exact asset IDs/license details not all recorded |
 | Meadow Grand Arena court/shop materials | Luau-built architecture, shops QuickStop/Rush Café/Victory Gear | Owner/Work reported; no complete source manifest here |
 
@@ -48,7 +48,7 @@
 3. For architecture, obtain precise building-local measurements, identify shared Parts and walkways, plan before scripting. Prefer producing code here and Work executing it, rather than asking Work to invent design from a vague sentence.
 4. For assets, check source/license and executable scripts; remove unwanted imported scripts; inspect mesh scale, material, pivots and orientation.
 5. Verify with player-scale walkthrough and screenshots; avoid calling a blank screenshot visually inspected. Preserve original setup or rollback newly added model if test fails.
-6. For character rigging, use a **separate, private, published test experience** with a valid place/universe ID. First attempt from an unsaved place failed at the cloud/setup stage. Import existing GLB, retry Avatar Setup once at no Higgsfield cost, then test actual skeleton/animations if a rig is created. Report the exact result. Do not publish or modify main Package Panic.
+6. For character work, **reuse the existing private test experience and rig `Workspace.Barista_R15_Source_autosetup`**. Rigging succeeded on the second setup attempt; functional idle/walk/run/jump passed. Diagnose owner-reported T-Rex jump visually against a standard R15 reference (same animation) before rig/animation modifications. Leave original GLB and main game unchanged.
 7. Only update vault docs on a meaningful confirmed change; do not silently mutate unrelated files or production code.
 
 ## Unverified / missing
@@ -56,6 +56,6 @@
 - Whether scripted office automatic doors and movable chairs behave identically in multiplayer.
 - Which exact imported furniture models and licenses are used across HQ.
 - The current visual state of updated reception V2 after Work's blank capture problems.
-- Whether a **retry from a private published test experience** will successfully produce an R15 rig; previous unsaved-place attempt timed out and lacked a universe ID. Whether the old mannequin is still in the café.
+- Why the successful auto-rig jumps with T-Rex-like arm/leg posture (animation track vs joint orientation vs skinning). Whether the old mannequin remains in the café.
 - Current file access paths for past Luau/PNG attachments and whether West Pickup counter was actually deployed.
 - Avatar rigging/asset-body compatibility, client performance and final main-character customization requirements.
