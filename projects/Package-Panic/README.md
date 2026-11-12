@@ -29,7 +29,7 @@ Package Panic is an original Roblox delivery/racing island project. This folder 
 ## Latest checkpoint
 **2026-11-12 private test-place save (Work report):** Saved **Package Panic — Barista R15 Test** to Roblox as **version 15**. Verified `StarterPlayer.StarterCharacter` exists with corrected R15 rig and **enabled animation script**. The test experience remains **private**; no public release. Earlier functional player tests passed (barista spawn, walk, run, jump, land). The original rigs and main Package Panic game remain untouched. **Still open:** owner visual approval of arm swing, jumping and fine mesh deformation, plus relevance of two earlier asset-hash permission errors. **Next:** owner manually playtest and visually inspect the saved private version; do not duplicate setup, resave or promote the barista to the main game without a new need/approval.
 
-HQ West Pickup curved counter V1 still has no confirmed installation.
+**Current animation priority:** Third-party Quaternius-style natural locomotion and Roblox Animation Graph transitions; Rthro clips are *temporary rig tests only*. FBX import/retargeting through background Studio previously blocked; actual external clips not installed. See [ASSETS-AND-CHARACTERS.md](ASSETS-AND-CHARACTERS.md) and [ROADMAP.md](ROADMAP.md). HQ West Pickup curved counter V1 still has no confirmed installation.
 
 For future updates, reconcile this README's checkpoint and the five core project documents with confirmed new reports. Do not autonomously change game source.
 
