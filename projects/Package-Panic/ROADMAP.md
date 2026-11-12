@@ -3,7 +3,7 @@
 **Snapshot:** 2026-11-12. **Scope:** approved direction + outstanding work inferred from owner/Work reports, not a signed-off feature backlog. The owner's newest priorities supersede this plan.
 
 ## Current next action
-**Attempt the smallest reversible Studio fix on the existing barista duplicate.** New Work finding: torso-local shoulder X differs in sign from standard R15 (barista left +0.196/right −0.188 versus stock left −0.999/right +0.999); joint names and attachments matched. Facing axis, joint mapping and rest pose remain competing explanations. Owner wants action, not repeated read-only checks. Correct only after confirming cause with Studio Adaptive Animation mapping/T-pose; test walk/run and preserve rollback. Blender on friend's PC only if Studio cannot correct. No paid generation or main-game edit.
+**Align the barista's face with the rig forward axis in a fresh candidate, then retest.** Work confirmed anatomically correctly labelled arms and a **180° facing/reference mismatch**: visible face local +Z vs torso/root forward −Z. Prior reversed shoulder X alone did not show arm swap. Background Work **cannot access Adaptive Animation GUI**, so no correction was applied or motion retested. Owner can manually use Studio Avatar Setup **Manually Align Front** on a copied source (or friend's Blender PC fallback), then re-auto-rig and retest. Do not overwrite original or main game; no paid tools.
 
 A second near-term task waiting in the build queue: **execute/test custom West Pickup curved L-counter V1** in the HQ using measured local geometry. The file was authored in chat but no successful installation is reported; do not mark as built.
 
@@ -44,7 +44,7 @@ A second near-term task waiting in the build queue: **execute/test custom West P
 
 ## Player character prototyping
 1. **Completed functional test:** after initial unsaved-place timeout, verified private test experience successfully generated the R15 rig. Work reports idle/walk/run/jump and all 15 joints functional; **jump appearance is unnatural per owner**.
-2. Work created `Workspace.Barista_MotionPrototype`, and native Rthro walk/run/jump/fall **all loaded/moved joints**. Sampled poses have attached limbs but unusual arm motion; full quality unverified. **Comparison completed for walk/run:** unnatural hands-behind-back appears on barista only; **next controlled duplicate-only correction** after checking facing/joint mapping and baseline pose; jump/fall visual comparisons still blocked by blank captures. GUI FBX/graph path remains blocked. Temporary gameplay adoption still requires owner approval.
+2. Work created `Workspace.Barista_MotionPrototype`, and native Rthro walk/run/jump/fall **all loaded/moved joints**. Sampled poses have attached limbs but unusual arm motion; full quality unverified. **Comparison completed for walk/run:** unnatural hands-behind-back appears on barista only; **next manual front-alignment on copied test candidate**, then re-auto-rig and test; Work GUI blocked; jump/fall visual comparisons still blocked by blank captures. GUI FBX/graph path remains blocked. Temporary gameplay adoption still requires owner approval.
 3. Research/validate one neutral appropriately covered base body with modular wardrobe, hair and skin color options. Avoid recreating entire mesh for each costume.
 4. Only create or buy new art/rigging after preview, rights check, cost estimate and explicit authorization.
 
