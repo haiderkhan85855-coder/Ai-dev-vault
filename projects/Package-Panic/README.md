@@ -26,6 +26,6 @@ Package Panic is an original Roblox delivery/racing island project. This folder 
 - Only vault documentation has standing authorization for maintenance during active chats; source-game edits and major asset transfers require specific authorization.
 
 ## Latest checkpoint
-A Work Avatar Setup test for a **previously generated unrigged barista GLB** was requested in a separate test place; **its result is not known**. In parallel the HQ West Pickup curved L-counter V1 script has been drafted from a measured floorplan, **not yet reported installed**.
+**Barista test failed without producing a rig** in an unsaved separate Studio place: `Place universe not found` plus `importFromAvatarAutoSetupJobAsync: HTTP error Timedout status 200`. This does **not** prove the mesh is defective. Recommended next action is to retry once in a separate **private published** test experience (not yet performed). Meanwhile the HQ West Pickup curved L-counter V1 script remains **not reported installed**.
 
 For future updates, reconcile this README's checkpoint and the five core project documents with confirmed new reports. Do not autonomously change game source.
