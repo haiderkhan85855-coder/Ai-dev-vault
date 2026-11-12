@@ -3,7 +3,7 @@
 **Snapshot:** 2026-11-12. **Scope:** approved direction + outstanding work inferred from owner/Work reports, not a signed-off feature backlog. The owner's newest priorities supersede this plan.
 
 ## Current next action
-**Identify whether odd arm poses are in the source clips or barista retargeting.** All four official Rthro clips **loaded and animated** `Workspace.Barista_MotionPrototype`; sampled poses kept limbs attached but showed **arms behind in walk/run**, **hands forward in jump/fall**. Next suggested minimal comparison: same clips on a standard R15 dummy with matched front/side angles in private test place. Preserve original and main game; no paid generation.
+**Audit barista's shoulder/elbow setup read-only.** Same Rthro walk/run compared on the barista duplicate and stock R15 dummy: barista's hands clustered behind its back, stock arms swung nearer expected positions. This narrows the arm defect to the barista or its adaptation, but does not establish a specific bone/weight cause. Fine stretching unknown; **jump/fall comparison blocked by blank Studio captures**. Next check joint mapping/rest-T-pose/shoulder orientation, no edits, no Blender or paid work.
 
 A second near-term task waiting in the build queue: **execute/test custom West Pickup curved L-counter V1** in the HQ using measured local geometry. The file was authored in chat but no successful installation is reported; do not mark as built.
 
@@ -44,7 +44,7 @@ A second near-term task waiting in the build queue: **execute/test custom West P
 
 ## Player character prototyping
 1. **Completed functional test:** after initial unsaved-place timeout, verified private test experience successfully generated the R15 rig. Work reports idle/walk/run/jump and all 15 joints functional; **jump appearance is unnatural per owner**.
-2. Work created `Workspace.Barista_MotionPrototype`, and native Rthro walk/run/jump/fall **all loaded/moved joints**. Sampled poses have attached limbs but unusual arm motion; full quality unverified. **Next suggested test:** compare the same clips at synchronized timestamps on stock R15 dummy and barista to distinguish source styling from joint/retarget issue. GUI FBX/graph path remains blocked. Temporary gameplay adoption still requires owner approval.
+2. Work created `Workspace.Barista_MotionPrototype`, and native Rthro walk/run/jump/fall **all loaded/moved joints**. Sampled poses have attached limbs but unusual arm motion; full quality unverified. **Comparison completed for walk/run:** unnatural hands-behind-back appears on barista only; **next read-only check** shoulder/elbow joint mapping and baseline pose; jump/fall visual comparisons still blocked by blank captures. GUI FBX/graph path remains blocked. Temporary gameplay adoption still requires owner approval.
 3. Research/validate one neutral appropriately covered base body with modular wardrobe, hair and skin color options. Avoid recreating entire mesh for each costume.
 4. Only create or buy new art/rigging after preview, rights check, cost estimate and explicit authorization.
 
