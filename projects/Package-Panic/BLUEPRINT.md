@@ -3,7 +3,7 @@
 **Snapshot:** 2026-11-12. **Source:** owner + ChatGPT Work reports and occasional owner screenshots; no direct Roblox place/source audit in this chat.
 **Goal:** a visually polished original Roblox delivery/racing island with playable parcels, districts, accessible buildings and a reusable character system.
 **Current phase:** major world/building shell exists; furnishing and 3D playable-character feasibility testing in progress.
-**Next action:** review result of separate-place existing-barista R15 Avatar Setup test; no paid generation.
+**Next action:** resolve unsaved test-place universe error, then retry existing-barista Avatar Setup **once** in a separate **private published** experience; no paid generation.
 **Acceptance rule:** only call a phase verified complete if appropriate evidence exists (working source/build, valid avatar/gameplay test, and visual check when relevant).
 
 ## Visual roadmap
@@ -21,8 +21,9 @@ flowchart TD
     FIX --> QA
     QA -- "Yes" --> REL["Release prep and owner approval"]
     M --> G
-    R["Existing barista GLB: completed mesh"] --> V["Separate-place Roblox Avatar Setup test: result pending"]
-    V --> D{"R15 rig/animation usable?"}
+    R["Existing barista GLB: completed mesh"] --> V["Unsaved-place Avatar Setup: timeout and missing universe; no rig"]
+    V --> PV["Set up a separate private published experience; retry once"]
+    PV --> D{"R15 rig/animation usable?"}
     D -- "Yes" --> TEMP["Temporary player-character prototype"]
     D -- "No" --> ALT["Evaluate no-credit Roblox-compatible alternatives"]
     TEMP --> G
@@ -46,7 +47,7 @@ flowchart TD
 | Tower detached and main façade repaired | Work-reported complete | 516 parts moved, former HQ connection repaired |
 | Tower permanent location/access | Undecided | Do not terrain-fix or extend until site approved |
 | 3D GLB source model | Generated | Higgsfield generation artifact exists, no rig |
-| Playable barista prototype | Test requested; result missing | Avatar Setup/R15/animation not established |
+| Playable barista prototype | First test failed on Studio/cloud setup | Unsaved place: `Place universe not found` and HTTP `Timedout status 200`; no rig, so animations and mesh compatibility untested |
 | Modular character customization | Concept approved direction only | Needs asset rigging, clothing tests, and game spec |
 | Parcel game mechanics, QA, release | Not documented as implemented | Begin after owner confirms gameplay scope and architecture |
 
@@ -60,10 +61,10 @@ flowchart TD
 - Design and verify in bounded tasks; an assistant's reports alone do not prove visual quality.
 
 ## Last evidence-backed checkpoint
-Owner reports that West Pickup/Returns was measured and curved L-counter Luau V1 prepared; no install/test report. Higgsfield Tripo produced an unrigged textured GLB; a Roblox Avatar Setup test prompt was sent to Work with no outcome yet. Source and current place IDs remain unknown.
+Owner reports that West Pickup/Returns was measured and curved L-counter Luau V1 prepared; no install/test report. Higgsfield Tripo produced an unrigged textured GLB; first Avatar Setup attempt in unsaved separate place returned `Place universe not found` and `importFromAvatarAutoSetupJobAsync: HTTP error Timedout status 200`, with no rig produced or movement tests. Source and current place IDs remain unknown.
 
 ## Immediate next action
-Wait for/inspect **actual result of the already requested separate-place Roblox Avatar Setup test**. If it passes, test temporary-character locomotion; if it fails, record the precise blockers and compare free Roblox-compatible alternatives. Do not incur any new generation charges without approval.
+With owner approval, use a separate **private published Roblox experience**, retry setup once with the existing barista GLB and record the exact result before changing model approach. Do not incur any new generation charges without approval.
 
 ## Related
 [MASTER](MASTER.md) · [DECISIONS](DECISIONS.md) · [ROADMAP](ROADMAP.md) · [WORKSPACE](WORKSPACE.md) · [GEOMETRY](GEOMETRY.md) · [HQ build details](GRAND-PARCEL-EXCHANGE.md) · [Assets/characters](ASSETS-AND-CHARACTERS.md).
