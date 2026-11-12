@@ -14,7 +14,7 @@ This log records **how we approached meaningful tasks, failures, and fixes**. Hi
 | [PP-005](#pp-005-higgsfield-credit-spend) | Unexpected Higgsfield credit use | Safeguard established; not reversible | Owner-confirmed cost |
 | [PP-006](#pp-006-r15-avatar-setup-universe-error) | R15 setup timeout in unsaved place | Resolved by private test experience | Work-reported successful rerun |
 | [PP-007](#pp-007-fbx-animation-import-tool-blocker) | External FBX import unavailable | Workaround identified, not same FBX clips | Work confirmed tool limitation |
-| [PP-008](#pp-008-native-r15-clips-and-awkward-arm-poses) | Rthro clips animate but look odd | Functional playback; visual QA open | Work-reported sampled poses |
+| [PP-008](#pp-008-native-r15-clips-and-awkward-arm-poses) | Rthro arm pose abnormal on barista vs stock R15 | Likely barista-specific alignment issue; cause unknown | Work-reported side-by-side walk/run; jump/fall not visually checked |
 | [PP-009](#pp-009-hq-west-pickup-curved-counter) | West Pickup counter design | Script prepared; install unverified | No execution report |
 
 ## PP-001: World geometry and scoped build work
@@ -85,9 +85,11 @@ This log records **how we approached meaningful tasks, failures, and fixes**. Hi
 - **Result:** All four loaded and moved joints. Walk/run moved the rig; jump lifted and landed; **limbs stayed attached in sampled views**. Arms were noticeably **behind body during walk/run**, while jump/fall moved hands **strongly forward**.
 - **Verification:** Work-reported sampled-pose views only; natural full-frame deformation, animation transitions, game-playability and cause of odd arms remain unverified. Main game and source rig unchanged.
 - **Hypotheses, not findings:** Rthro pose style, avatar joint/retarget mapping, rest-pose mismatch, or skinning can all contribute; do not blame Blender absence or a particular joint yet.
-- **Next:** Compare **same clips at matching timestamps and front/side views** on a standard Roblox R15 dummy beside the barista duplicate, then determine whether issue follows clip or custom rig.
+- **Follow-up test (2026-11-12):** Work compared the barista duplicate with a stock R15 dummy **at matched walk/run animation moments**. **Barista hands clustered behind the back**, whereas the stock dummy's arms stayed near expected swing positions. Both legs moved; proportions differ. No obvious detached limbs at sampled scale; **fine mesh stretching unverified**. Captures became blank before jump/fall comparison, so those visual results are **unverified**. Playtest stopped; original rig and main game unchanged.
+- **Inference (not proven cause):** Walk/run arm problem appears **barista-specific**, narrowing suspicion to shoulder/elbow setup, arm axes, reference T-pose or retargeting; cannot yet distinguish joint configuration from skin weights. The Rthro clip alone is unlikely to explain the difference.
+- **Next:** Read-only inspect the barista duplicate's shoulder/elbow joint names, mapping, rest orientation/T-pose and any relevant HumanoidRigDescription versus standard R15. Do **not** alter rig or invoke Blender until a concrete discrepancy is identified.
 - **Lesson:** An animation can load and pass basic movement tests while looking wrong. Test **visual quality separately**.
-- **Status:** Functional animation integration passed; visual issue open.
+- **Status:** Functional animation integration passed; barista-specific walk/run arm-pose defect **partially isolated**, root cause not yet identified; jump/fall and fine skin deformation visually unverified.
 
 ## PP-009: HQ West Pickup curved counter
 - **Goal:** Follow owner's sketch for a long L-shaped curved counter fitting West Pickup/Returns, without blocking storage or stairs.
