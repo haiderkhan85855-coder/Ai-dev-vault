@@ -1,6 +1,7 @@
 # Chromix — Living Project Handoff
 
 **State:** Initial summary from prior discussions; **NOT independently verified against the current local Godot repository**.
+**Problem-solving history:** [WORK-LOG.md](WORK-LOG.md) records reported obstacles, attempts, tests and reusable lessons. It does not replace this current-state handoff.
 **Last handoff written:** 2026-11-10 (Asia/Karachi).
 **Source project location reported:** `E:\WaterSort-Studio\game` (Windows/local, inaccessible from this repository).
 **Source commit:** Unknown — verify when source is connected or provided.
