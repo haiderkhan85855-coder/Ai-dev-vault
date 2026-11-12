@@ -33,6 +33,7 @@
 - Use custom PNG wall signage/decorative graphics when appropriate; HQ sign reportedly uploaded and installed. The image can persist as a Roblox asset independently of its original local PNG after successful upload/approval.
 - Use **existing textured Tripo barista mesh as a temporary player-character prototype if Roblox conversion succeeds**, not as an established final default. A future **reusable, rigged base body with modular hair, costumes/clothing and skin tones** is the favored direction, still requiring technical/visual validation.
 - Do not assume a standalone GLB is already a player-ready Roblox R15 character. Rigging, skinning, Humanoid setup and animation tests must pass.
+- **Movement style:** The owner's target is polished external humanoid locomotion (Quaternius Universal Animation Library as the previously researched preferred source) and smooth Roblox Animation Graph transitions; **native Rthro clips were compatibility tests only, NOT the chosen final movement**. RBXMonkey/Blender is a possible import/retarget bridge, not the animation source. **Actual import/retarget not yet done; individual source clips not yet approved.**
 - **Explicit advance authorization required for ANY Higgsfield credit spending**, including 3D generation or paid rigging. Quote cost first. No new speculative generation.
 
 ## Workflow and safety
