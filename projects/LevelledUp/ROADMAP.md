@@ -1,0 +1,27 @@
+# LevelledUp — Roadmap
+
+## 0 — Governance (active)
+- [x] Vault handoff and decision structure.
+- [ ] Private application source repository.
+
+## 1 — Source foundation
+- [ ] Clean initial source commit; exclude `storage/`, `dist/` if generated, secrets, zips, logs, backups.
+- [ ] GitHub Actions on Linux with PHP 8.3+ and Node.
+- [ ] Re-run all tests against the exact commit.
+
+## 2 — Gaming verification
+- [ ] Visual/routing audit of every gaming page and shared shell.
+- [ ] Runtime test account/profile/settings and XP/ranking protections.
+- [ ] Firebase emulator test for rule fragments.
+
+## 3 — Content/SEO
+- [ ] Complete bounded category batches.
+- [ ] Verify game metadata, canonical URLs, sitemap and crawl quality.
+- [ ] Decide WordPress publication adapter; avoid mass thin/duplicate content.
+
+## 4 — Staging then production
+- [ ] Reversible staging deployment and evidence.
+- [ ] Owner approval.
+- [ ] Deliberate production deployment, rules replacement, monitoring and rollback.
+
+A task is not complete until code review, appropriate runtime evidence, security review, and recorded deployment result exist.
