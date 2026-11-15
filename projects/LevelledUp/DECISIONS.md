@@ -15,3 +15,11 @@
 | Game classification | Active | One primary category; a secondary only when strongly justified. |
 
 Open: host/staging topology, final blog canonical routing, cache/sync frequency after measurement, and production policy/consent requirements.
+
+## Scope correction — 2026-11-15
+
+**Confirmed:** WordPress remains the active blogging/content system. Gaming blogs and gaming blog posts remain in the active public-site scope and are a potential revenue channel; health, finance, and AI/tech remain separate editorial tracks, not deleted.
+
+**Frozen, not deleted:** gaming leaderboard, community, DMs/friends, public gaming profile, gaming settings, public gaming login/account UI, XP/ranking frontend, seasons, coins/store, and developer portal. Their existing code/pages stay intact but receive no new feature work or public launch treatment until the security foundation is proven.
+
+**Active gaming public surface:** existing home, games directory, existing game-play route, existing gaming blog archive/post routes via WordPress, about, contact, privacy, terms, real error handling, sitemap, and robots. No new page type is required for this scope correction.
