@@ -31,3 +31,9 @@ WordPress blogging, including gaming blog archive/posts, remains active and in s
 **Status:** Read-only source audit; no page code or route changed.
 
 The kept public gaming surface is not deploy-ready unchanged. Primary blockers are homepage promotion of frozen ranking/login/community systems, JavaScript-only WordPress blog wrapper content/metadata/sitemap gaps, and XP/login plus unrestricted HTTPS embeds on game pages. Full matrix: [PUBLIC-GAMING-PAGE-AUDIT-2026-11-15.md](PUBLIC-GAMING-PAGE-AUDIT-2026-11-15.md).
+
+
+## 2026-11-15 — WordPress architecture and deployment roadmap decided
+**Status:** Architecture decision/documentation only; no code, WordPress, Hostinger, Firebase or deployment changed.
+
+WordPress remains the CMS and niche-site owner; PHP will server-render canonical gaming-guide routes from a server-side WordPress adapter with cache, sanitizer and signed invalidation bridge. Client-side article loading is rejected for the final indexable implementation. Full decision and staged roadmap: [WORDPRESS-ARCHITECTURE-AND-DEPLOYMENT-ROADMAP.md](WORDPRESS-ARCHITECTURE-AND-DEPLOYMENT-ROADMAP.md).
