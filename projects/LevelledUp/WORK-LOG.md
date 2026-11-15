@@ -19,3 +19,9 @@ Confirmed locally implemented shared gaming layouts, routed PHP gaming pages, ac
 **Status:** Documentation/backlog update only; no production or source-code behavior changed.
 
 Created the local repo-ready `docs/SECURITY_FOUNDATION_BACKLOG.md`. It marks cheat-proof ranking, Firebase emulator testing, current patched PHP, CSP rollout, base-path-safe navigation, CI and staging verification as unfinished release gates. It also records the October 2026 PHP critical RCE advisory: production must use the current vendor-patched PHP release (PHP 8.3.36+ was the official fixed 8.3 release at review time), not merely PHP 8.1+.
+
+
+## 2026-11-15 — Corrected public scope
+**Status:** Decision recorded; no page or route changed.
+
+WordPress blogging, including gaming blog archive/posts, remains active and in scope. The project will not remove pages. It freezes feature work and public promotion only for unfinished gaming-app areas: leaderboard, community, account/login/profile/settings, XP/ranking frontend, seasons, coins/store and developer portal. The active public surface remains the existing home, games, game-play, gaming blogs, about, contact, legal, error, sitemap and robots routes.
