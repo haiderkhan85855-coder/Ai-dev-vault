@@ -24,3 +24,6 @@ node --check public/assets/gaming/xp-session.js
 node --check public/assets/gaming/leaderboard.js
 ```
 Use isolated temp ranking storage. With sync disabled, verify it refuses before contacting Firebase. Never put production credentials in CI.
+
+## 2026-11-15 audit update
+Node syntax checks across the public JS tree passed and all 31 statically referenced gaming view assets plus shared shell assets exist. PHP remains unavailable locally, so no PHP test/lint result exists for this revision. The ranking implementation prevents simple replay, sequence-gap and duplicate-tab abuse, but the browser still supplies the `eligible` activity signal; it must not be described as cheat-proof. Full evidence and staging blockers: [AUDIT-2026-11-15.md](AUDIT-2026-11-15.md).
