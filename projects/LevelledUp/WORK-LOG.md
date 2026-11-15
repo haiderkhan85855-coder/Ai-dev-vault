@@ -14,3 +14,8 @@ Local rebuild work includes gaming shell/account/ranking-related areas and Fireb
 **Status:** Read-only audit complete; no application changes.
 
 Confirmed locally implemented shared gaming layouts, routed PHP gaming pages, account provisioning/rename backend, XP/ranking/cache foundation, catalogue detail cache, and Firebase rule fragments. Node syntax checks completed successfully; 31 view assets and all shared assets resolve. PHP is not available locally, therefore PHP lint/tests remain unverified. Ranking is server-stored with anti-replay controls but is not cheat-proof because browser activity eligibility can be forged by a determined user. Full record: [AUDIT-2026-11-15.md](AUDIT-2026-11-15.md).
+
+## 2026-11-15 — Security foundation requirements recorded
+**Status:** Documentation/backlog update only; no production or source-code behavior changed.
+
+Created the local repo-ready `docs/SECURITY_FOUNDATION_BACKLOG.md`. It marks cheat-proof ranking, Firebase emulator testing, current patched PHP, CSP rollout, base-path-safe navigation, CI and staging verification as unfinished release gates. It also records the October 2026 PHP critical RCE advisory: production must use the current vendor-patched PHP release (PHP 8.3.36+ was the official fixed 8.3 release at review time), not merely PHP 8.1+.
