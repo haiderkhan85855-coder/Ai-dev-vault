@@ -39,3 +39,13 @@ A task is not complete until code review, appropriate runtime evidence, security
 - [ ] Freeze—not delete—leaderboard, community, account/login/profile/settings, XP/ranking frontend, seasons, coins/store and developer portal.
 - [ ] Before public release, central navigation must not promote frozen gaming-app routes; retain source/routes for later rather than deleting them.
 - [ ] Keep WordPress blogging active; prioritize genuinely useful gaming guides, troubleshooting, game curation and hardware/performance pages over generic scaled posts.
+
+## Content-first release architecture — confirmed 2026-11-15
+
+- [ ] Create source repository and CI before implementation.
+- [ ] Implement the server-side WordPress Gaming-guide adapter, strict HTML sanitization, cache and signed invalidation bridge.
+- [ ] Route and canonicalize gaming guide URLs through PHP; preserve WordPress niche sections.
+- [ ] Simplify active public gaming pages and disable frozen app routes/endpoints.
+- [ ] Stage, validate crawler-visible article HTML, redirects/sitemaps/metadata, game providers, contact and PHP/runtime security before production.
+
+Detailed phases: [WORDPRESS-ARCHITECTURE-AND-DEPLOYMENT-ROADMAP.md](WORDPRESS-ARCHITECTURE-AND-DEPLOYMENT-ROADMAP.md).
