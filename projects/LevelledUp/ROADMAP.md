@@ -25,3 +25,9 @@
 - [ ] Deliberate production deployment, rules replacement, monitoring and rollback.
 
 A task is not complete until code review, appropriate runtime evidence, security review, and recorded deployment result exist.
+
+## Security foundation gate — added 2026-11-15
+- [ ] Choose a trusted-event model before calling third-party-embed ranking cheat-proof or enabling competitive/prize rewards.
+- [ ] Assemble and Firebase-emulator-test the real ruleset.
+- [ ] Require a current vendor-patched PHP runtime in CI/staging/production; record SAPI and PHP INI.
+- [ ] Design CSP in report-only mode, fix base-path navigation, then enforce after staging evidence.
