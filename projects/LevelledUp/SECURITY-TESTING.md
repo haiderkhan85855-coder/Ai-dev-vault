@@ -27,3 +27,6 @@ Use isolated temp ranking storage. With sync disabled, verify it refuses before 
 
 ## 2026-11-15 audit update
 Node syntax checks across the public JS tree passed and all 31 statically referenced gaming view assets plus shared shell assets exist. PHP remains unavailable locally, so no PHP test/lint result exists for this revision. The ranking implementation prevents simple replay, sequence-gap and duplicate-tab abuse, but the browser still supplies the `eligible` activity signal; it must not be described as cheat-proof. Full evidence and staging blockers: [AUDIT-2026-11-15.md](AUDIT-2026-11-15.md).
+
+## Foundation hardening decision — 2026-11-15
+Ranking is explicitly **not complete**. The current server-held session/sequence/lock controls resist casual replay and duplicate-session abuse, but a determined browser can forge its own eligibility heartbeat. Before public competitive ranking, the project must choose a trusted game-event source (first-party signed events or independently verifiable provider events), or classify third-party embed XP as non-competitive and capped. Firebase rules require an assembled staging ruleset plus emulator tests. PHP, Firebase CLI, Composer, and Docker are unavailable locally; Linux CI/staging must supply real validation. The local source now contains `docs/SECURITY_FOUNDATION_BACKLOG.md` as the release gate.
