@@ -25,3 +25,9 @@ Created the local repo-ready `docs/SECURITY_FOUNDATION_BACKLOG.md`. It marks che
 **Status:** Decision recorded; no page or route changed.
 
 WordPress blogging, including gaming blog archive/posts, remains active and in scope. The project will not remove pages. It freezes feature work and public promotion only for unfinished gaming-app areas: leaderboard, community, account/login/profile/settings, XP/ranking frontend, seasons, coins/store and developer portal. The active public surface remains the existing home, games, game-play, gaming blogs, about, contact, legal, error, sitemap and robots routes.
+
+
+## 2026-11-15 — Public gaming-page deploy-readiness audit
+**Status:** Read-only source audit; no page code or route changed.
+
+The kept public gaming surface is not deploy-ready unchanged. Primary blockers are homepage promotion of frozen ranking/login/community systems, JavaScript-only WordPress blog wrapper content/metadata/sitemap gaps, and XP/login plus unrestricted HTTPS embeds on game pages. Full matrix: [PUBLIC-GAMING-PAGE-AUDIT-2026-11-15.md](PUBLIC-GAMING-PAGE-AUDIT-2026-11-15.md).
