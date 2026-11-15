@@ -23,3 +23,7 @@ Open: host/staging topology, final blog canonical routing, cache/sync frequency 
 **Frozen, not deleted:** gaming leaderboard, community, DMs/friends, public gaming profile, gaming settings, public gaming login/account UI, XP/ranking frontend, seasons, coins/store, and developer portal. Their existing code/pages stay intact but receive no new feature work or public launch treatment until the security foundation is proven.
 
 **Active gaming public surface:** existing home, games directory, existing game-play route, existing gaming blog archive/post routes via WordPress, about, contact, privacy, terms, real error handling, sitemap, and robots. No new page type is required for this scope correction.
+
+## WordPress rendering and public-launch architecture — 2026-11-15
+
+**Confirmed:** WordPress remains editorial CMS and serves the niche sections. PHP owns the public gaming routes and server-renders eligible WordPress Gaming posts at /games/blogs/{slug}/. Browser REST fetching is not the article rendering strategy. Each qualifying gaming guide has one PHP canonical URL, server-rendered HTML/meta/schema, one sitemap entry, and permanent redirects from native WordPress duplicates. A signed WordPress must-use bridge invalidates the PHP content cache on publication changes. Full design: [WORDPRESS-ARCHITECTURE-AND-DEPLOYMENT-ROADMAP.md](WORDPRESS-ARCHITECTURE-AND-DEPLOYMENT-ROADMAP.md).
