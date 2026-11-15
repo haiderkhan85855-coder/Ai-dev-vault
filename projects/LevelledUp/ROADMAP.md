@@ -31,3 +31,11 @@ A task is not complete until code review, appropriate runtime evidence, security
 - [ ] Assemble and Firebase-emulator-test the real ruleset.
 - [ ] Require a current vendor-patched PHP runtime in CI/staging/production; record SAPI and PHP INI.
 - [ ] Design CSP in report-only mode, fix base-path navigation, then enforce after staging evidence.
+
+
+## Public-content-first scope — confirmed 2026-11-15
+
+- [ ] Keep existing gaming home, games directory, game-play pages, gaming blog archive/posts, about, contact, privacy, terms, error handling, sitemap and robots in the active public-content scope.
+- [ ] Freeze—not delete—leaderboard, community, account/login/profile/settings, XP/ranking frontend, seasons, coins/store and developer portal.
+- [ ] Before public release, central navigation must not promote frozen gaming-app routes; retain source/routes for later rather than deleting them.
+- [ ] Keep WordPress blogging active; prioritize genuinely useful gaming guides, troubleshooting, game curation and hardware/performance pages over generic scaled posts.
