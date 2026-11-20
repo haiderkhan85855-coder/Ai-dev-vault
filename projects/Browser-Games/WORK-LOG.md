@@ -227,3 +227,16 @@ Records key problem → approach → actions → result → verification → les
 * **Result:** Eliminated all 2D flat clip-art appearance in favor of a rich, 3D-rendered CGI casual game world map.
 * **Verification:** Executed rendering in 8s across 4.16M pixels per map, validated file integrity and dimensions, and confirmed zero console errors in `game.js`.
 
+### 2026-11-20: 2.5D Stepped-Plateau Diorama Architecture with 3D Cylinder Puck Level Nodes
+* **Context/Problem:** Flat procedural heightmaps at a 90° top-down angle failed to communicate depth because they lacked vertical surfaces. The user requested genuine 3D visual depth inspired by commercial mobile casual progression maps (*Candy Crush*, *Royal Match*, *Gardenscapes*, Unity Casual Maps).
+* **Approach:** Approved `DEC-012`. Built a high-performance native C# diorama renderer (`scratch/build_masterpiece_diorama.ps1`):
+  1. **35°–45° Oblique Diorama Perspective:** Implemented cascading stepped plateau shelves with visible 40px–55px vertical rock cliff drop-offs facing the player, horizontal rock strata bands, vertical fissure clefts, scalloped hanging grass fringes, and soft ambient occlusion contact shadows.
+  2. **2.5D Elevated Road Ribbon & Timber Bridges:** Rendered warm golden-amber cobblestone road with 3D raised stone curb edges, ambient occlusion ground drop shadows, center stepping stones, 3D wooden timber bridge spanning the sparkling river gorge with planks, nails, and railings, and 3D wooden stair ramps connecting terrace drop-offs.
+  3. **Volumetric 3D Foliage & Nature:** Multi-lobed 3D spherical oak canopies, pink sakura blossom trees, alpine spruce/pine trees with snowy needle tips, faceted granite boulders with moss caps, wildflower meadows, and rustic carved wooden signposts.
+  4. **Dramatic Alpine Mountain Pass (`mountains_pass.png`):** 3-plane atmospheric depth with misty distant silhouettes, sharp faceted granite peaks with sunlit/shadowed flanks and snowcaps, continuous canyon valley floor, pine forest foothills, and road winding through the pass.
+  5. **Summit Pagoda Shrine (Level 60 Climax):** Modeled a multi-tiered golden pagoda with curved eaves, red lacquered columns, glowing lanterns, and stone arrival plaza at the pinnacle of Season 2.
+  6. **Chunky 3D Cylinder Puck Level Nodes:** Enhanced `.node-circle-btn` in `css/style.css` with 3D physical cylinder side bevels, specular top gloss reflection crescents, and contact drop shadows.
+* **Result:** Delivered a true 2.5D diorama progression map matching commercial casual benchmarks with rich physical depth and zero 2D flat appearance.
+* **Verification:** Built all assets in 1.2s, visually verified each section via `read_file` image previews, verified `node -c` syntax on `game.js`, and tested git working tree.
+
+
