@@ -165,3 +165,13 @@ Records key problem → approach → actions → result → verification → les
   4. Updated `js/game.js` `updateHUD()` to dynamically swap `heart_full.png` and `heart_empty.png` on lives changed.
 * **Result:** Replaced all 12 placeholder assets with commercial-grade, tactile 3D nature UI assets in `assets/ui/`.
 * **Verification:** Visual review via binary image inspection (`read_file`), checked file sizes, and validated JS syntax with `node -c`.
+
+### 2026-11-20: Winding Road Casual Level Progression System
+* **Context/Problem:** The level progression map used a rigid 3-column shelf grid that looked like a basic inventory menu rather than an adventurous, winding casual world map (matching owner-provided reference images from Dreamstime / Unity Asset Store).
+* **Approach:** Approved `DEC-007`. Rebuilt the level map into an organic, bottom-to-top meandering S-curve landscape trail:
+  1. **Continuous S-Curve Road Ribbon:** Placed 30 levels per region along a sinusoidal trajectory ($x = \text{center} + \sin(i \times 0.72) \times 92$), connected by a continuous SVG cubic-bezier spline with earth shoulders and center trail dashes.
+  2. **Layered Cartoon Landscape:** Rendered SVG rolling hills, a sparkling blue river crossing at mid-level, an arched wooden footbridge spanning the river, a rustic starting wooden signpost at Level 1, stylized trees/bamboo along the outer bends, flower patches, and a climax gazebo/pagoda at the top.
+  3. **Chunky 3D Level Nodes:** 58px circular buttons with bold white level numbers, an arched 3-star crown overhead using 3D `star_gold.png` and `star_empty.png`, active golden pulse aura with bouncing "PLAY" marker, and `lock.png` on locked stages with tactile wobble feedback.
+  4. **Smooth Auto-Scroll:** Centers the player's active stage immediately on entering the map.
+* **Result:** Fully transformed the map into a vibrant, winding casual journey directly reflecting commercial casual game benchmarks.
+* **Verification:** Validated JavaScript syntax (`node -c`), tested SVG cubic spline generation, and verified CSS layout and responsive scrolling.
