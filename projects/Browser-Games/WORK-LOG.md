@@ -120,3 +120,14 @@ Records key problem → approach → actions → result → verification → les
   6. Added persistent progression to `localStorage` (`cozy_bricks_unlocked`, `cozy_bricks_stars`, `cozy_bricks_best`).
 * **Result:** Game transformed from a bare arcade prototype into a full, polished casual mobile experience.
 * **Verification:** Checked JavaScript syntax on all files (`node -c`), verified CSS animations and DOM node creation.
+
+### 2026-11-20: Nature Pivot & 60-Level Multi-Region Model
+* **Context/Problem:** The toy room / kids theme was too childish for our target casual audience. The game required a mature, peaceful nature aesthetic and an expanded progression structure that scales across regions.
+* **Approach:** Rebranded to **Garden Smash** (river pebbles, bamboo, terracotta, moss). Expanded the progression model to 60 continuous levels across 2 regions (Region 1: Garden 1–30, Region 2: Greenhouse 31–60) using a camera zoom-out scaling metaphor with strictly enforced Universal Shrink Limits (min 65px paddle, min 6.5px ball radius). Approved `DEC-005`.
+* **Actions Taken:**
+  1. Updated `index.html`: Leaf sprout motif (`🌿`), "Garden Smash" title, Stepping Stones garden path, 180 total star capacity.
+  2. Updated `css/style.css`: River gravel paths, tumbled pebble nodes, Region 1 & Region 2 tabs, and greenhouse canopy background for Region 2.
+  3. Updated `js/audio.js`: Crisp bamboo clacks, river water taps, and kalimba combo chimes.
+  4. Updated `js/game.js`: 60 levels, region scale logic (6 vs 8 columns, stone size shrinkage, paddle/ball proportional shrink), and region tabs navigation.
+* **Result:** Delivered a mature, organic, tactile zen game with a grand sense of progression.
+* **Verification:** Verified with `node -c` on all JS files.
