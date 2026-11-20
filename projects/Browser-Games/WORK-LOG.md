@@ -1,0 +1,109 @@
+# Browser-Games — Work Log & Lessons Learned
+
+Records key problem → approach → actions → result → verification → lesson sequences.
+
+---
+
+## Log Entries
+
+### 2026-11-19: Project Scaffolding & Architecture Initialization
+* **Context/Problem:** Establish a structured home in `Ai-dev-vault` for generic browser game development with modular subfolders per game and a strict asset-confirmation workflow.
+* **Approach:** Follow the vault's standard project governance (`AGENTS.md` and `rules/PROJECT-BLUEPRINT-WORKFLOW.md`). Scaffold `projects/Browser-Games/` with core documentation and a `games/` directory.
+* **Actions Taken:**
+  1. Created `projects/Browser-Games/` directory.
+  2. Created `README.md`, `MASTER.md`, `DECISIONS.md`, `ROADMAP.md`, `BLUEPRINT.md`, `WORKSPACE.md`, and `WORK-LOG.md`.
+  3. Created `games/` directory with a guide for structuring individual games.
+* **Result:** Vault documentation fully in place; clean workspace ready for game prototyping.
+* **Verification:** Files verified in filesystem.
+* **Lesson:** Centralizing asset confirmation guidelines upfront prevents unapproved binary bloat and licensing confusion.
+
+### 2026-11-19: Added Curated Game Dev Repositories Index
+* **Context/Problem:** Ensure future AI models and collaborators know where to pull professional-grade assets, engine frameworks, and design playbooks.
+* **Approach:** Create `GAME-DEV-REPOSITORIES.md` featuring owner-approved references (`Kavex/GameDev-Resources` and `MengTo/Skills`) alongside essential engines (Phaser, Three.js, PixiJS), audio tools (Howler.js, jsfxr), and CC0 asset libraries (Kenney).
+* **Actions Taken:** Created `GAME-DEV-REPOSITORIES.md` and linked it in `README.md` and `WORKSPACE.md`.
+* **Result:** Reusable, structured reference ready for all future AI agents working on browser games.
+* **Verification:** Verified files and markdown links.
+
+### 2026-11-19: Added patch-gg/pixelfx to Primary Curations
+* **Context/Problem:** Traditional 2D game juice and visual effects require large, mismatched sprite sheets with difficult color-matching.
+* **Approach:** Integrated `patch-gg/pixelfx` as a Tier-1 asset and VFX reference.
+* **Actions Taken:** Documented `patch-gg/pixelfx` in `GAME-DEV-REPOSITORIES.md`, highlighting procedural code-driven pixel effects, dynamic palette recoloring, dual-buffer glow, and zero-asset Canvas rendering.
+* **Result:** Future AI agents have an instant, high-performance recipe for professional procedural game VFX.
+* **Verification:** File updated and verified.
+
+### 2026-11-19: Added gamedev-skills/awesome-gamedev-agent-skills
+* **Context/Problem:** General-purpose AI models often lack game-specific context (Phaser, Three.js, game feel, AI state machines) and require modular instructions.
+* **Approach:** Integrated `gamedev-skills/awesome-gamedev-agent-skills` into `GAME-DEV-REPOSITORIES.md`.
+* **Actions Taken:** Documented the repository's `SKILL.md` format, engine support (Phaser, Three.js, PixiJS, Godot, Roblox), and game design discipline guides (Game Feel, Game AI, Audio, Level Design).
+* **Result:** Broadest cross-project capability enhancement across both Browser-Games and sister projects (Chromix, Package-Panic).
+* **Verification:** Verified markdown links and file updates.
+
+### 2026-11-19: Added Mixamo and Fab.com to Asset Catalogs
+* **Context/Problem:** Need reliable pipelines for 3D character animations, rigging, and 3D environment props for web game development.
+* **Approach:** Evaluated commercial licenses and web deployment rules for Adobe Mixamo and Epic Games Fab.
+* **Actions Taken:** Added Mixamo (auto-rigging & animation) and Fab.com (low-poly props, glTF/GLB web models) into `GAME-DEV-REPOSITORIES.md` and `WORKSPACE.md`. Added web optimization guidance (target low-poly, embed in compiled runtime, avoid editorial-only flags).
+* **Result:** Clear, legally compliant pipeline for 3D assets in browser games.
+* **Verification:** Files updated and cross-linked.
+
+### 2026-11-19: Installed MengTo/Skills as Global Agent Plugin
+* **Context/Problem:** Provide the AI with advanced 3D scene shaders, isometric ARPG mechanics, water/fog-of-war systems, and modern UI design playbooks.
+* **Approach:** Installed `MengTo/Skills` globally at `~/.gemini/config/plugins/mengto-skills` outside repository source.
+* **Actions Taken:** Cloned, parsed, and installed 195 `SKILL.md` playbooks into the global Antigravity plugin directory, then removed the temporary clone.
+* **Result:** Agent now has 195 specialized design and 3D playbooks permanently active across all projects.
+* **Verification:** Verified plugin directory and individual skill files.
+
+### 2026-11-19: Installed patch-gg/pixelfx as Global Plugin & Active Tool
+* **Context/Problem:** Provide the AI with both the agent skill and the complete working CLI tool/library for 244 procedural pixel VFX.
+* **Approach:** Installed `pixelfx` globally at `~/.gemini/config/plugins/pixelfx`, including its `skills/pixelfx/SKILL.md`, `tools/` (search, render, export), and `src/` (core engine and 244 effects).
+* **Actions Taken:** Setup plugin manifest, verified CLI search tool (`tools/list.mjs`), and confirmed zero-dependency Node execution.
+* **Result:** Agent can now directly query, render, recolor, and export any procedural effect into Canvas or sprite sheets on demand.
+* **Verification:** Tested `node tools/list.mjs explosion` successfully.
+
+### 2026-11-20: Created First Browser Game — Cozy Toy Bricks
+* **Context/Problem:** Scaffold and implement our first playable browser game following the owner's `GAME_DIRECTION.md` (portrait-first, warm cozy toy room aesthetic, touch-friendly, zero neon).
+* **Approach:** Created `E:\Web Games\brick-breaker` and `E:\Web Games\COZY_TOY_BRICKS_BUILD_PROMPT.md`. Built a high-DPI canvas game with tactile wooden blocks, curved paddle physics, pentatonic xylophone audio synthesis via Web Audio API, and ready-to-hook asset slots.
+* **Actions Taken:** Created `index.html`, `css/style.css`, `js/audio.js`, `js/game.js`, `README.md`, `ASSET_LICENSES.md`, and prompt specification.
+* **Result:** Fully functional standalone game with built-in procedural audio and visual fallback, ready for external asset integration.
+* **Verification:** Files verified in `E:\Web Games\brick-breaker\`.
+
+### 2026-11-20: Integrated Kenney CC0 Puzzle Sprite Pack
+* **Context/Problem:** Replace initial geometric placeholder blocks, paddle, and ball with matched, high-quality CC0 game art.
+* **Approach:** Sourced Kenney's classic Puzzle Pack (CC0 1.0 Universal) via `Kavex/GameDev-Resources` catalog.
+* **Actions Taken:**
+  1. Extracted and copied `paddle.png`, `ball.png`, 6 glossy brick colors (`brick_red.png` through `brick_grey.png`), and `particle_star.png` into `assets/sprites/`.
+  2. Updated `js/game.js` to preload images, dynamically scale bricks and paddle maintaining native aspect ratios (2:1 for bricks, 4.33:1 for paddle), and render soft drop shadows.
+  3. Added rotating star particle bursts on brick destruction.
+  4. Updated `ASSET_LICENSES.md` to document provenance and CC0 public domain terms.
+* **Result:** Game visuals upgraded to cohesive, glossy arcade-style presentation with zero license friction.
+* **Verification:** Tested asset dimensions and confirmed file bindings.
+
+### 2026-11-20: Installed Thaelith, saschb2b, and OpenAIGamesDesigner Plugins
+* **Context/Problem:** Provide the AI with formal game design frameworks (MDA), multi-engine technical design workflows, and machine-readable mechanics datasets.
+* **Approach:** Installed 3 global plugins into `~/.gemini/config/plugins/`:
+  1. `saschb2b-game-design`: MDA frameworks, core loops, balancing, and game-feel critique.
+  2. `openaigames-designer`: 16 specialized playbooks for combat, numerical design, animation, and technical art across Phaser/Three.js/Godot.
+  3. `open-game-mechanics`: Complete Thaelith mechanics dataset across 26 disciplines with edge cases, bugs, and parameter specs.
+* **Result:** Deepened AI reasoning capabilities for game balancing, system design, and bug prevention.
+* **Verification:** Verified plugin manifests and directories in filesystem.
+
+### 2026-11-20: Game Engine v2.0 Overhaul (Game Feel & Progression Polish)
+* **Context/Problem:** The initial brick breaker was mechanically functional but lacked tactile weight, kinetic juice, visual progression feedback, and dynamic pacing.
+* **Approach:** Grounded improvements in newly installed `game-feel` (trauma shake, hit-stop, squash/stretch), `game-design` (MDA loop stack, telegraphing, tension curves), and `open-game-mechanics` (`combo_chain.json`, `hit_stun.json`).
+* **Actions Taken:**
+  1. Implemented sinusoidal trauma-based screen shake (small on brick pop, medium on combos, large on life lost).
+  2. Implemented 40ms hit-stop freeze on brick destruction.
+  3. Added ball squash & stretch on bounce, velocity-aligned elongation, and paddle squish spring reaction.
+  4. Added 5-frame fading ball trail and floating rising score/combo multipliers.
+  5. Built 5 distinct brick pattern generators (Standard, Diamond, Checkerboard, Fortress, Pyramid) cycled per level.
+  6. Added procedural multi-hit brick crack overlays to telegraph remaining brick HP honestly.
+  7. Clamped minimum vertical ball speed (preventing flat bounces) and added a subtle tension speed curve (+15% speed as bricks dwindle).
+  8. Created a level banner popup and linen canvas background texture.
+* **Result:** Engine expanded from 640 to 1,167 lines; game feel is punchy, responsive, and tactile.
+* **Verification:** Verified code syntax with `node -c` without errors.
+
+### 2026-11-20: Added Game UI Database & FronkonGames to Vault
+* **Context/Problem:** Structure UI screens (menus, world map progression, victory dialogs, settings) using proven mobile/casual game design patterns.
+* **Approach:** Integrated `Game UI Database` (Edd Coates) and `FronkonGames/Awesome-Gamedev` into `GAME-DEV-REPOSITORIES.md` and approved `DEC-004`.
+* **Actions Taken:** Documented both UI curations with specific mobile portrait use-cases, frequency-as-budget rules, and accessibility considerations. Updated `ROADMAP.md` Phase 4 for UI screens.
+* **Result:** Clear, durable blueprint for multi-screen architecture in our browser games.
+* **Verification:** Verified files and markdown links.

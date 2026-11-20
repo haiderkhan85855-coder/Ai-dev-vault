@@ -1,0 +1,15 @@
+# Browser-Games — Approved Decisions
+
+**Last verified:** 2026-11-19.  
+**Principle:** Latest confirmed owner decision wins. Obsolete versions are removed from current text (preserved in Git history).
+
+---
+
+## Active Decisions
+
+| ID | Date | Decision | Rationale | Status |
+|:---|:---|:---|:---|:---|
+| **DEC-001** | 2026-11-19 | **Modular Multi-Game Structure** | Use a generic top-level project folder (`Browser-Games`) with dedicated subdirectories for each individual game under `games/`. Allows shared tooling, documentation patterns, and clean separation of game code. | **Approved** |
+| **DEC-002** | 2026-11-19 | **Asset Confirmation Protocol** | All third-party game assets (sprites, audio, UI) must be sourced from permissive/CC0 catalogs (e.g., `Kavex/GameDev-Resources`, Kenney, OpenGameArt), presented to the owner for approval, and only integrated after explicit confirmation. | **Approved** |
+| **DEC-003** | 2026-11-19 | **Self-Contained Game Directories** | Each game inside `games/<game-name>/` must be runnable standalone (e.g. via local HTTP server or direct browser open) with its own self-contained assets. | **Approved** |
+| **DEC-004** | 2026-11-20 | **UI & Screen Flow Standards** | Ground all game UI screens (Title, Level Select/Map, Win/Defeat Dialogs, Settings, Collection) in `Game UI Database` best practices, `FronkonGames/Awesome-Gamedev`, and `GAME_DIRECTION.md` (warm/cozy aesthetic, portrait-first, 44px+ touch targets, instant tap-to-continue, zero neon). | **Approved** |

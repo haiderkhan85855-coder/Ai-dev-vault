@@ -7,4 +7,4 @@ For each new chat, read the root instructions and the relevant project's current
 ## Problem-solving history
 For substantial projects, keep a lightweight [WORK-LOG.md](../shared-resources/templates/PROJECT-WORK-LOG-TEMPLATE.md) recording important **problem → approach → actions → result → verification → lesson** sequences, including valuable failed attempts. Current approved decisions still live in DECISIONS.md. See [reusable guidance](../rules/PROJECT-PROBLEM-SOLVING-GUIDE.md).
 
-Current examples: [Package Panic](Package-Panic/WORK-LOG.md) and [Chromix](Chromix/WORK-LOG.md). The separate Scrim source repository was not modified.
+Current examples: [Package Panic](Package-Panic/WORK-LOG.md), [Chromix](Chromix/WORK-LOG.md), and [Browser Games](Browser-Games/README.md). The separate Scrim source repository was not modified.
