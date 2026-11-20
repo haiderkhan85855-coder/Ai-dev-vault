@@ -131,3 +131,15 @@ Records key problem → approach → actions → result → verification → les
   4. Updated `js/game.js`: 60 levels, region scale logic (6 vs 8 columns, stone size shrinkage, paddle/ball proportional shrink), and region tabs navigation.
 * **Result:** Delivered a mature, organic, tactile zen game with a grand sense of progression.
 * **Verification:** Verified with `node -c` on all JS files.
+
+### 2026-11-20: Installed ABA Games & Yuki Plugins, Added 14 Dev Repos
+* **Context/Problem:** Expand agent capabilities for minimalist web game mechanics, AI asset generation rules, UI style references, and programming patterns.
+* **Approach:** Evaluated 14 user-provided repositories. Confirmed `game-ui-ux` is already operational in `gamedev-skills`. Installed 2 new global plugins:
+  1. `abagames-skills` (37 skills by Kenta Cho / ABA Games): Minimal game rules, crisp-game-lib, web game mechanics, era-authentic audio.
+  2. `yuki-gamedev-skills` (12 skills by Yuki001): Game asset generation rules, Three.js 3D models, background removal, and frame slicing.
+* **Actions Taken:**
+  1. Cloned and installed `abagames-skills` and `yuki-gamedev-skills` into `C:\Users\Haider GA\.gemini\config\plugins\`.
+  2. Extensively documented all 14 repositories into `GAME-DEV-REPOSITORIES.md`, categorizing agent skills, UI galleries (`islee23520/GameUIStyleGallery`, `Godot-Stammtisch-Karlsruhe/godot-game-template`), AI asset generation pipelines (`26medias/awesome-ai-repos`, `skulitom/Pixelbolt`, `chongdashu/ai-game-spritesheets`), and architecture references (`Compiler/Game-Programming-Patterns`).
+  3. Cleaned up temporary clone directories.
+* **Result:** Total global plugins increased from 6 to 8 (320+ skills total); dev vault index upgraded to comprehensive industry master reference.
+* **Verification:** Verified plugin directories and SKILL.md counts in filesystem.

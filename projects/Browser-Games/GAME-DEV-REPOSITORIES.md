@@ -4,128 +4,125 @@ A curated index of GitHub repositories, design systems, UI databases, asset cata
 
 ---
 
-## 1. Primary Curations & Workflows (User-Approved)
+## 1. Primary Curations & Installed Agent Skills
 
-### [Game UI Database](https://gameuidatabase.com/) (Video Game UI Inspiration & Screen Reference)
-* **What it is:** The definitive searchable database of video game UI screenshots, screen flows, HUD layouts, and menu designs across thousands of published titles, curated by Edd Coates.
+### [abagames/agentic-gamedev-skills](https://github.com/abagames/agentic-gamedev-skills) (Minimalist & Web Game Skills)
+* **What it is:** 37 specialized agent skills created by Kenta Cho (ABA Games), pioneer of minimalist browser/arcade game design and creator of `crisp-game-lib` (globally installed at `~/.gemini/config/plugins/abagames-skills/`).
 * **When AI should use it:**
-  * **Screen Layout Reference:** Finding proven layouts for Main Menus, Level Progression / World Maps, Pause Menus, Victory/Defeat screens, Settings dialogs, and Level Select grids.
-  * **Cozy & Casual UI Patterns:** Filtering by genre (Puzzle, Arcade, Casual, Simulation) and theme (Warm, Wooden, Toy, Minimalist, Tactile) to avoid generic or sterile interfaces.
-  * **Diegetic & Spatial HUDs:** Designing interfaces that blend naturally with game materials (wood frames, tactile cards, embossed buttons) rather than floating neon rectangles.
-  * **Information Architecture:** Balancing screen real estate in mobile portrait layouts (360x640 to 440x840 px) so buttons are tap-friendly without occluding the playfield.
+  * **Minimalist Mechanics:** Designing 1-button and 1-thumb touch game loops (`designing-minimal-game-rules`, `probing-web-game-mechanics`).
+  * **Rapid Game Prototyping:** Streamlined feedback loops for web games (`developing-with-crisp-game-lib`, `smoke-testing-web-games`, `refining-game-prototypes`).
+  * **Game Juice & Audio:** Implementing tight retro arcade feel (`maximizing-game-feel`, `building-era-authentic-game-audio`, `designing-retro-arcade-sound-kits`).
+  * **Typography & UI:** Sizing and rendering clean pixel and vector game fonts (`styling-web-game-typography`).
 
-### [FronkonGames/Awesome-Gamedev](https://github.com/FronkonGames/Awesome-Gamedev)
-* **What it is:** A massive, high-signal curated collection of game development tools, architecture patterns, engines, shader libraries, audio synthesis, and specifically **UI/UX design tools**.
+### [Yuki001/game-dev-skills](https://github.com/Yuki001/game-dev-skills) (AI Asset Generation & Game Architecture)
+* **What it is:** 12 agent playbooks for generative game asset pipelines, Three.js 3D model generation, and game balance analysis (globally installed at `~/.gemini/config/plugins/yuki-gamedev-skills/`).
 * **When AI should use it:**
-  * Discovering battle-tested tools and libraries across UI/UX, typography, color palettes, animations, and sound effects.
-  * Finding specialized web game algorithms (easing functions, tweening pipelines, spatial hashing, screen shake formulas).
-  * Exploring alternatives for asset processing, palette generation, and font rasterization.
-* **Key Sections for Browser Games:** UI/UX, Design, Audio, 2D Art, Shaders, WebGL.
-
-### [Kavex/GameDev-Resources](https://github.com/Kavex/GameDev-Resources)
-* **What it is:** Comprehensive "awesome list" of game development tools, engines, asset catalogs, audio libraries, math guides, and tutorials.
-* **When AI should use it:** 
-  * Sourcing free, permissively licensed (CC0 / Open Source) 2D sprites, tilesets, 3D models, textures, sound effects (SFX), and background music (BGM).
-  * Finding game math implementations (pathfinding, collision algorithms, raycasting, physics).
-  * Locating open-source browser game code examples, UI component packs, and HTML5 templates.
-* **Key Sections for Browser Games:** Free 2D/3D Assets, UI Elements & Fonts, Audio/Music, WebGL/HTML5 Engines, Game Math.
-
-### [MengTo/Skills](https://github.com/MengTo/Skills)
-* **What it is:** Curated collection of 195 portable AI agent skills, design-system playbooks, and interaction templates created by Meng To (globally installed at `~/.gemini/config/plugins/mengto-skills/`).
-* **When AI should use it:**
-  * Building 3D web worlds, Three.js environments, and isometric ARPG action-combat systems.
-  * Adding high-end visual polish: tactile UI styling, glassmorphic overlays, micro-interactions, floating combat text, and animated status bars.
-  * Translating visual concepts and screen recordings into prompt structures and frontend code.
-* **Key Focus Areas:** Three.js scene architecture, game UI/HUD patterns, animation timing, camera control systems.
+  * **Asset Generation Rules:** Prompt engineering and aesthetic constraints for generating 2D game sprites and icons (`game-image-generation-rules`).
+  * **Sprite Processing:** Automated background removal (`lucida-remove-background`) and video-to-spritesheet frame slicing (`slice-video-frames`).
+  * **3D Web Generation:** Procedural 3D mesh and texture creation using Three.js (`3d-model-generator-by-threejs`).
+  * **Architecture & Review:** High-level system architecture and mathematical balance review (`game-architect`, `game-balance-analysis`).
 
 ### [gamedev-skills/awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (Comprehensive Game Dev Agent Skills)
-* **What it is:** The definitive open-source collection of portable AI agent skills (80 `SKILL.md` playbooks) covering all game development engines and core disciplines (globally installed at `~/.gemini/config/plugins/gamedev-skills/`).
+*(Also referenced as **xKizumei/Gamedev-Playground** and **greg-althoff/gamedev-agent-skills**)*
+* **What it is:** The definitive open-source collection of 80 portable AI agent skills (`SKILL.md` playbooks) covering all game development engines and core disciplines (globally installed at `~/.gemini/config/plugins/gamedev-skills/`).
+* **Key Focus Areas:**
+  * **`game-ui-ux` Skill:** Engine-neutral rules for game HUDs, menus, anchor containers, resolution scaling, safe areas, and event-driven HUDs.
+  * **Engine Disciplines:** Game Feel (screen shake, hit-stop, squash/stretch), Level Design, Audio Design, Game AI, Performance Optimization.
+  * **Web Game Frameworks:** Phaser, PixiJS, Three.js.
+  * **Cross-Project Engine Support:** Godot 4 (powers `Chromix`), Roblox Luau (powers `Package-Panic`), Unity, and Unreal.
+
+### [MengTo/Skills](https://github.com/MengTo/Skills)
+* **What it is:** 195 portable AI agent skills and interaction design playbooks created by Meng To (globally installed at `~/.gemini/config/plugins/mengto-skills/`).
 * **When AI should use it:**
-  * **Web Game Frameworks:** Quick rules and best practices for Phaser, PixiJS, and Three.js.
-  * **Engine-Neutral Disciplines:** Proven guidelines for *Game Feel* (trauma-based screen shake, hitstop, squash & stretch, camera tweening), *Level Design*, *Game AI* (finite state machines, steering behaviors), *Audio Design*, and *Performance Optimization*.
-  * **Cross-Project Vault Utility:** Also contains specialized playbooks for **Godot** (powers `Chromix`) and **Roblox Luau** (powers `Package-Panic`).
-* **Key Focus Areas:** Agent instruction playbooks, engine architectural patterns, game juice principles.
+  * Three.js 3D web environments, custom shaders, and camera control systems.
+  * Polished tactile UI design, glassmorphic HUD elements, micro-interactions, and floating combat text.
 
 ### [saschb2b/skills](https://github.com/saschb2b/skills) (Game Design & Frameworks)
-* **What it is:** Deep game design skill by Sascha Becker grounded in the MDA framework (Mechanics-Dynamics-Aesthetics), core loops, flow corridors, balancing, game feel, and concept bundles (globally installed at `~/.gemini/config/plugins/saschb2b-game-design/`).
-* **When AI should use it:**
-  * **Interface & UX Layer:** Read `references/interface/interface.md` and `menus-and-screens.md` before designing menus, transitions, onboarding, or HUD elements.
-  * **Core Loop Design:** Designing moment-to-moment loops that connect into session loops (level clear) and meta loops (unlockable cosmetics/decorations).
-  * **Critique & Rework:** Auditing game loops to eliminate degenerate dominant strategies and grinding.
+* **What it is:** Deep game design skill by Sascha Becker grounded in the MDA framework (Mechanics-Dynamics-Aesthetics), core loops, flow corridors, and concept bundles (globally installed at `~/.gemini/config/plugins/saschb2b-game-design/`).
+* **When AI should use it:** Interface & UX review (`references/interface/menus-and-screens.md`), loop stack auditing, pacing curves, and avoiding dominant strategies.
 
-### [openaigames/OpenAIGamesDesigner](https://github.com/openaigames/OpenAIGamesDesigner) (Multi-Engine AI Game Design Toolkit)
-* **What it is:** Professional suite of 16 specialized game design playbooks for multi-engine development (Phaser, Three.js, Godot, Unity) (globally installed at `~/.gemini/config/plugins/openaigames-designer/`).
-* **When AI should use it:**
-  * Combat design (damage formulas, hitboxes, combat timing).
-  * Numerical design & math balancing (stat curves, level scaling, item economy).
-  * Level design, technical art, animation pipelines, and prototype validation.
+### [openaigames/OpenAIGamesDesigner](https://github.com/openaigames/OpenAIGamesDesigner)
+* **What it is:** 16 specialized playbooks for multi-engine game design (Phaser, Three.js, Godot, Unity) (globally installed at `~/.gemini/config/plugins/openaigames-designer/`).
+* **When AI should use it:** Numerical stat curves, damage formulas, level design scaling, and prototype validation.
 
-### [Thaelith/open-game-mechanics-dataset](https://github.com/Thaelith/open-game-mechanics-dataset) (Machine-Readable Mechanics Specs)
-* **What it is:** Structured, engine-agnostic dataset cataloging game mechanics across 26 disciplines (combat, puzzle, physics, progression, economy, AI, stealth, platforming) (globally installed at `~/.gemini/config/plugins/open-game-mechanics/`).
-* **When AI should use it:**
-  * Looking up exact parameters, typical ranges, and tuning values for any mechanic before coding (e.g., `combo_chain.json`, `hit_stun.json`, `color_matching.json`).
-  * Checking documented `edge_cases` and `common_bugs` to avoid subtle implementation pitfalls.
+### [Thaelith/open-game-mechanics-dataset](https://github.com/Thaelith/open-game-mechanics-dataset)
+* **What it is:** Machine-readable catalog across 26 disciplines detailing exact parameters, typical ranges, edge cases, and known implementation bugs (globally installed at `~/.gemini/config/plugins/open-game-mechanics/`).
 
-### [patch-gg/pixelfx](https://github.com/patch-gg/pixelfx) (Visual Effects & Procedural Pixel VFX)
-* **What it is:** Library of 244 deterministic procedural pixel visual effects, animations, and transitions implemented entirely in JavaScript with working CLI tools (globally installed at `~/.gemini/config/plugins/pixelfx/`).
-* **When AI should use it:**
-  * Generating instant "game juice": explosions, fire, lightning, magic spells, slash trails, smoke, shield bubbles, and UI bursts.
-  * Dynamically recoloring, scaling, and adjusting VFX to match a game's exact palette in real time without external image asset loading.
-  * Utilizing dual-buffering (color buffer + additive glow buffer) for modern retro aesthetics.
-  * Exporting custom effects directly to transparent PNG sprite sheets for engines that require them.
-* **Key Focus Areas:** Zero-asset procedural VFX, dual-buffer glow rendering, AI agent iterative effect refinement.
+### [patch-gg/pixelfx](https://github.com/patch-gg/pixelfx) (Procedural Pixel VFX)
+* **What it is:** 244 code-driven procedural pixel effects, dual-buffer glow rendering, and transparent PNG sprite sheet export tools (globally installed at `~/.gemini/config/plugins/pixelfx/`).
 
 ---
 
 ## 2. Game UI/UX Design & Screen Architecture References
 
-When designing screens for cozy mobile/browser games, combine patterns from these primary resources:
+### [Game UI Database](https://gameuidatabase.com/)
+* **What it is:** Searchable museum of thousands of video game UI screenshots, screen flows, HUD layouts, and menu designs across published games, curated by Edd Coates.
+* **When AI should use it:**
+  * Sourcing screen archetypes: Title Screen, Level Progression / World Map, Victory / Defeat dialogs, Settings modals, and Shop screens.
+  * Inspecting casual/cozy hits (*Townscaper*, *Dorfromantik*, *Peggle*, *Monument Valley*, *Tiny Islands*) for soft, tactile UI cues.
 
-1. **[Game UI Database](https://gameuidatabase.com/):**
-   * Inspect screenshots for: `Title Screen`, `Level Select / Map`, `Victory / Defeat`, `Pause Dialog`, `Settings Modal`, `Shop / Collection`.
-   * Look up mobile casual hits (*Townscaper*, *Dorfromantik*, *Peggle*, *Monument Valley*, *Tiny Islands*) for soft, tactile UI cues.
-2. **[FronkonGames/Awesome-Gamedev](https://github.com/FronkonGames/Awesome-Gamedev) (UI/UX Section):**
-   * Accessible button sizing (minimum 44x44px touch targets).
-   * Spring easing formulas (overshoot back, elastic settle) for modal popups.
-3. **[Kenney CC0 UI Packs](https://github.com/KenneyNL):**
-   * CC0 UI audio clicks, wooden/parchment panels, rounded buttons, star rating icons (`star_empty.png`, `star_filled.png`).
-4. **`saschb2b-game-design` (`references/interface/menus-and-screens.md`):**
-   * **The Frequency-as-Budget Rule:** Screens visited frequently (e.g. Pause, Level Win) must be lightning fast to operate with zero animation delay blocking user input.
-   * **Respect the Player's Time:** Keep dialog transitions under 200ms; allow instant tap-to-continue.
+### [islee23520/GameUIStyleGallery](https://github.com/islee23520/GameUIStyleGallery)
+* **What it is:** Curated taxonomy and visual gallery of game UI styles, categorized by genre, era, aesthetic treatment, and visual hierarchy.
+* **When AI should use it:**
+  * Choosing cohesive font pairings, button borders, and modal backdrop treatments for new games.
+  * Ensuring visual consistency between gameplay canvas and HTML/CSS overlay UI.
 
----
+### [Godot-Stammtisch-Karlsruhe/godot-game-template](https://github.com/Godot-Stammtisch-Karlsruhe/godot-game-template) (`/ui`)
+* **What it is:** Production-ready Godot 4 game template featuring an extensible `/ui` modular architecture.
+* **When AI should use it:**
+  * Referencing battle-tested UI screen-flow state machines (Title $\to$ Options $\to$ In-Game $\to$ Pause $\to$ Game Over).
+  * Reusable implementations of audio settings (bus volume sliders), key remapping, display scaling, and safe-area margins.
+  * Excellent reference for our Godot 4 sister project (`Chromix`).
 
-## 3. Essential Libraries & Frameworks for Web Games
-
-### Rendering & Engines
-* **[mrdoob/three.js](https://github.com/mrdoob/three.js)** — Standard 3D WebGL library. Use for immersive 3D games, custom shaders, and lighting.
-* **[photonstorm/phaser](https://github.com/photonstorm/phaser)** — The definitive 2D HTML5 game framework. Includes physics (Arcade, Matter.js), tilemaps, cameras, particles, and input management.
-* **[pixijs/pixijs](https://github.com/pixijs/pixijs)** — Ultra-fast 2D WebGL rendering engine. Ideal for high-performance 2D sprite rendering without a full monolithic game engine.
-* **[littlejsengine/LittleJS](https://github.com/KilledByAPixel/LittleJS)** — Lightweight, fast 2D HTML5 game engine with built-in physics, particles, and sound synthesis. Great for retro/arcade browser games.
-
-### Audio & Music
-* **[goldfirere/howler.js](https://github.com/goldfirere/howler.js)** — Robust Web Audio library handling browser audio autoplay restrictions, spatial sound, and multi-channel audio playback.
-* **[grumdrig/jsfxr](https://github.com/grumdrig/jsfxr)** — JavaScript port of sfxr for 8-bit sound effect generation directly in code without external audio files.
-
-### Game Physics & Mathematics
-* **[schteppe/cannon.js](https://github.com/schteppe/cannon.js)** (or **[pmndrs/cannon-es](https://github.com/pmndrs/cannon-es)**) — Lightweight 3D physics engine for the web.
-* **[liabru/matter-js](https://github.com/liabru/matter-js)** — 2D rigid-body physics engine for web games.
+### [FronkonGames/Awesome-Gamedev](https://github.com/FronkonGames/Awesome-Gamedev)
+* **What it is:** Massive curated index of game dev tools, math formulas, typography, shaders, and UI/UX design libraries.
 
 ---
 
-## 4. High-Quality Free Asset Sources (Open Source / CC0 / Permissive)
+## 3. AI Asset Generation, Spritesheets & Game Studios
 
-* **[KenneyNL](https://github.com/KenneyNL)** — "Asset Jesus" of game dev: thousands of completely free (CC0) 2D/3D game assets, UI packs, audio clips, and fonts with zero copyright friction.
-* **[Adobe Mixamo](https://www.mixamo.com)** — Free 3D character auto-rigging and motion-captured animation library (thousands of walk, run, combat, and locomotion clips). Allowed in commercial web games (embedded in `.glb` for Three.js or rendered to 2D sprite sheets); no raw file resale.
-* **[Epic Games Fab](https://www.fab.com)** — Epic Games' unified 3D marketplace (merging Sketchfab, Unreal Marketplace, and ArtStation). Source for low-poly/game-ready models, modular environments, and props. Use glTF/GLB formats for web optimization.
-* **[ellisonleao/magictools](https://github.com/ellisonleao/magictools)** — Curated list of game development tools, free game art, and level editors.
+### [26medias/awesome-ai-repos](https://github.com/26medias/awesome-ai-repos) (`Gaming` Section)
+* **What it is:** Curated mega-index of premier AI repositories with a dedicated **Gaming** category for AI-assisted development and procedural asset creation.
+* **Key AI Gaming Tools Identified:**
+  * **[skulitom/Pixelbolt](https://github.com/skulitom/Pixelbolt):** Zero-dependency toolkit that converts JSON recipes into animated pixel art, walk cycles, and sprite atlases via CLI or MCP server.
+  * **[chongdashu/ai-game-spritesheets](https://github.com/chongdashu/ai-game-spritesheets):** Automated pipeline with prompt templates for generating consistent 2D game character spritesheets and walk cycles.
+  * **[WhiteTowerAI/ohmygame](https://github.com/WhiteTowerAI/ohmygame):** Open-source AI game creation studio generating 2D/3D code, images, and models directly on a visual canvas.
+  * **[Coding-Solo/godot-mcp](https://github.com/Coding-Solo/godot-mcp)** & **[hi-godot/godot-ai](https://github.com/hi-godot/godot-ai):** Model Context Protocol (MCP) servers enabling LLMs to build scenes, manage assets, and run debug loops directly in Godot.
+  * **[CoplayDev/unity-mcp](https://github.com/CoplayDev/unity-mcp):** Unity MCP server bridging LLMs with the Unity Editor.
+
+### [Lechcher/AI-Game-Studios](https://github.com/Lechcher/AI-Game-Studios)
+* **What it is:** Directory tracking AI-native game studios, autonomous development workflows, and generative tooling for game design, narrative, and asset synthesis.
+* **When AI should use it:** Keeping pace with modern multi-agent game creation paradigms and generative art pipelines.
+
+### [SubmitGame/awesome-ai-game-dev-tools](https://github.com/SubmitGame/awesome-ai-game-dev-tools)
+* **What it is:** Focused catalog of AI tools specifically for indie game developers: texture generators, sprite animators, procedural terrain, and voice synthesis.
+
+### [SeeleAI/awesome-game-dev-ai](https://github.com/SeeleAI/awesome-game-dev-ai)
+* **What it is:** Academic and practical overview of AI agents, behavior models, procedural content generation (PCG), and generative AI applied to interactive entertainment.
 
 ---
 
-## 5. Instructions for Future AI Models
+## 4. Architecture, Patterns & Comprehensive Curations
 
-1. **Check Licenses First:** Always verify that referenced art and sound are CC0, Public Domain, or permissively licensed (MIT, Apache 2.0).
-2. **Confirm Before Inserting Assets:** Follow **DEC-002**—propose asset links and visual style to the owner, get confirmation, then place into `games/<game-name>/assets/`.
-3. **Prefer Lightweight Implementations:** Avoid importing heavy libraries if a clean Canvas API implementation or lightweight helper satisfies the requirement.
-4. **Maintain Independence:** Keep each game in `games/<game-name>/` standalone and runnable without cross-game dependencies.
-5. **Consult UI Database for Screen Structure:** Before coding a new screen or modal, reference standard screen archetypes (Title, Level Select, Win Dialog, Settings) to ensure standard intuitive affordances.
+### [Compiler/Game-Programming-Patterns](https://github.com/Compiler/Game-Programming-Patterns)
+* **What it is:** Code implementations and architectural dissections of Robert Nystrom's classic *Game Programming Patterns*.
+* **When AI should use it:**
+  * **State Pattern:** Clean screen transitions and player state machines.
+  * **Command Pattern:** Decoupling input handling (touch/keyboard) from actor movement.
+  * **Object Pool:** High-performance reuse of particles, projectiles, and floating score texts without garbage collection pauses.
+  * **Spatial Partition:** Fast broad-phase collision detection for dense brick grids.
+
+### [parthalon025/Game_Dev](https://github.com/parthalon025/Game_Dev)
+* **What it is:** Deep reference catalog of game development algorithms, rendering techniques, physics math, and audio design.
+
+### [Kavex/GameDev-Resources](https://github.com/Kavex/GameDev-Resources)
+* **What it is:** Foundational awesome-list for CC0 assets, game math, and WebGL engine documentation.
+
+---
+
+## 5. Free Assets, 3D Models & Licensing Guidelines
+
+* **[KenneyNL](https://github.com/KenneyNL)** — CC0 2D sprites, UI packs, 3D tiles, and audio clips with zero copyright friction.
+* **[Adobe Mixamo](https://www.mixamo.com)** — Free 3D character auto-rigging and motion-captured animations (embed in `.glb`, commercial web games allowed).
+* **[Epic Games Fab](https://www.fab.com)** — Unified 3D marketplace for low-poly/game-ready models and modular environments.
+* **[ellisonleao/magictools](https://github.com/ellisonleao/magictools)** — Curated list of game art and level editors.
