@@ -188,3 +188,20 @@ Records key problem → approach → actions → result → verification → les
 * **Result:** Created an unbroken, cinematic casual progression experience matching top mobile casual titles (e.g. Dreamstime / Unity Asset Store benchmarks).
 * **Verification:** Validated syntax with `node -c`, confirmed asset dimensions and transparency via image inspection, tested layout in browser.
 
+### 2026-11-20: Raster Map Decor Sprite Architecture (Zero-SVG Props Policy)
+* **Context/Problem:** The player observed that procedural SVG trees, wooden bridges, signposts, and shrubs felt mechanical and "code-drawn" rather than hand-crafted art matching commercial casual games (Dreamstime / Unity Asset Store references).
+* **Approach:** Approved `DEC-009`. Eliminated all procedural SVG polygon props and implemented a dedicated raster sprite pipeline:
+  1. **High-DPI PNG Map Asset Suite (`assets/map/`):**
+     - `bridge_wood.png` (160x90): Arched timber footbridge with plank slats, side posts, finials, and river drop shadow.
+     - `tree_oak.png` (110x130): Fluffy multi-tiered deciduous oak tree with gradient foliage and ground shadow.
+     - `tree_pine.png` (100x130): Alpine evergreen spruce conifer with serrated needle tiers and snow dusting.
+     - `signpost_wood.png` (80x95): Rustic carved timber arrow signpost pointing up the path with "START" label.
+     - `boulder_moss.png` (70x50): Smooth river boulder with granite bevels and emerald moss patch.
+     - `bush_round.png` (70x50): Rounded garden shrub with blossom petal accents.
+     - `pagoda_summit.png` (120x140): Ornate pagoda/gazebo summit pavilion with red/gold eaves and golden spire at Level 60.
+  2. **Refactored Map Renderer (`js/game.js`):**
+     - Stripped SVG code polygons from `buildMapSvgLandscape()`, refining SVG strictly for smooth two-tone terrain contours, snowy alpine banks approaching the mountains, river water ribbon with foam ripples, and rich cobblestone dirt road ribbon (soft soil trench, dark earth verge, sunlit golden dirt, crown highlight, and dashed stepping pebbles).
+     - Upgraded `#map-decor-layer` to place all props as HTML `<img>` elements positioned dynamically along outer road bends, riverbanks, and climax summits with responsive drop shadows and zero click interference.
+* **Result:** Achieved a warm, tactile, studio-grade casual map environment completely free of sterile vector code shapes.
+* **Verification:** Validated JavaScript syntax (`node -c`), verified all PNG dimensions and transparent alpha channels, checked layout and scrolling in browser.
+
