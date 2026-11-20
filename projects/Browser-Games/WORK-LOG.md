@@ -275,5 +275,21 @@ Records key problem → approach → actions → result → verification → les
 * **Result:** Reoriented progression into an intuitive, visually expansive left-to-right 3D adventure through a living storybook meadow diorama.
 * **Verification:** Syntax validated via `node -c`, generated mobile screen captures (480x854, 9:16) for start and river areas, visually verified via `read_file`, and confirmed zero layout or node collisions.
 
+### 2026-11-20: Integrated Master 3D Clay Cutaway Diorama Map with Alive Current Token
+* **Context/Problem:** The user provided a bespoke 4-layer 3D clay diorama image matching their exact side-cutaway vision and requested full integration: all 30 levels mapped to the natural sandy path, no connector lines between nodes, and the current active level feeling vibrant and "alive" while the remaining nodes stay cleanly locked with physical 3D tactility.
+* **Approach:** Approved `DEC-015`. Executed end-to-end integration:
+  1. **High-DPI Master Map Asset (`season_1_horizontal.png`):** Upscaled and mastered the user's 3D clay diorama image to 3,072 × 954 px using high-quality bicubic resampling.
+  2. **Centroid-Calculated Trail Alignment (`js/game.js`):** Computed the exact weighted color centroid coordinates of the sandy path across all 30 stages. Formulated percentage-based `TRAIL_WAYPOINTS` that land directly on the sandy trail with zero artificial connector lines.
+  3. **Alive Active Level Token (`css/style.css`):**
+     - Crafted a chunky 50px 3D golden token with physical side depth bevels (`0 5px 0 #A86B10`).
+     - Added smooth floating hover bobbing (`@keyframes aliveFloat`: `translateY(-5px)`).
+     - Added a warm pulsing golden beacon aura (`@keyframes aliveGlow`).
+     - Upper-left specular crescent gloss and attached 3D "PLAY" tag.
+  4. **Tactile 3D Locked Tokens (`css/style.css`):** Grounded 40px muted sage clay tokens with 3D side drop bevels, contact shadows, minimal clean SVG lock engravings, and playful wobble reaction on tap (`lockWobble`).
+  5. **Responsive Viewport & Auto-Centering:** Configured the horizontal track to fill 100% viewport height and smoothly scroll-center to the player's active level on load.
+* **Result:** Delivered a studio-grade, tactile 3D world progression screen that perfectly realizes the user's creative vision with physical depth and zero flat lines.
+* **Verification:** Validated JavaScript syntax (`node -c`), generated mobile phone captures (480x854, 9:16) at start and hill positions, visually inspected via `read_file`, and confirmed zero overlaps.
+
+
 
 
