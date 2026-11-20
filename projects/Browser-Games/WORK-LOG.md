@@ -253,4 +253,27 @@ Records key problem → approach → actions → result → verification → les
 * **Result:** Transformed the screen into a production-grade, tactile storybook miniature diorama map that feels like a coherent living world.
 * **Verification:** Validated JavaScript syntax (`node -c`), rendered mobile phone viewport (480x854, 9:16 aspect ratio), verified via direct visual inspection (`read_file`), and confirmed zero touch/label overlaps.
 
+### 2026-11-20: Left-to-Right Horizontal 3D World Progression Map (Season 1 Focused)
+* **Context/Problem:** The user requested redesigning the progression map to scroll horizontally from Left to Right rather than bottom to top, generating a fresh 3D world long image specifically for Season 1 (Levels 1–30) without using existing assets, and removing the Season 1/2 tab buttons from the top.
+* **Approach:** Approved `DEC-014`. Implemented complete horizontal progression redesign across art assets, HTML structure, CSS layout, and game logic:
+  1. **Long 3D Horizontal World Asset (`season_1_horizontal.png`, 5,600 × 800 px):**
+     - Built a bespoke C# GDI+ procedural diorama rasterizer (`scratch/render_horizontal_3d_world.ps1`).
+     - Rendered rolling 3D stepped plateau terraces with 45px vertical cliff walls, rock strata bands, and scalloped grass fringes.
+     - Modeled a 3D elevated sandy trail with raised camber, shaded curb underbelly, upper-left sunlit highlights, ambient occlusion drop shadows, and embedded river pebbles.
+     - Integrated a sparkling North-to-South river gorge spanned by an arched 3D wooden timber footbridge with balustrade railings and water drop shadows at Level 12.
+     - Added 3D landmarks: Start Signpost ("MEADOW 1 >") at Level 1, Stone Wishing Well at Level 7, River Timber Footbridge at Level 12, Old Watermill at Level 19, Rose Pergola at Level 25, and Grand Victory Gazebo at Level 30 climax.
+  2. **Header & UI Simplification:**
+     - Removed the `<div class="region-tabs">` element and Season 1/2 buttons from `index.html`.
+     - Streamlined the header to Back button, title ("The Garden Path"), and stars badge (`0 / 90` max stars for 30 levels).
+  3. **Horizontal Layout & Scrolling:**
+     - Updated `.map-scroll-area` in `css/style.css` to `overflow-x: auto; overflow-y: hidden;` with smooth webkit touch scrolling and customized storybook scrollbar styling.
+     - Configured `.map-track-container` and `.season-section` to fill 100% height with natural horizontal expansion.
+  4. **Progression Logic & Node Anchoring:**
+     - Set `TOTAL_LEVELS = 30` in `js/game.js`.
+     - Calculated responsive horizontal percentage coordinates across the 5,600px width.
+     - Updated `scrollToLevel()` to smooth horizontal centering (`inline: "center", block: "nearest"`).
+* **Result:** Reoriented progression into an intuitive, visually expansive left-to-right 3D adventure through a living storybook meadow diorama.
+* **Verification:** Syntax validated via `node -c`, generated mobile screen captures (480x854, 9:16) for start and river areas, visually verified via `read_file`, and confirmed zero layout or node collisions.
+
+
 
