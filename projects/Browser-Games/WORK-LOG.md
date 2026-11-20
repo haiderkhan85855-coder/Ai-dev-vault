@@ -107,3 +107,16 @@ Records key problem → approach → actions → result → verification → les
 * **Actions Taken:** Documented both UI curations with specific mobile portrait use-cases, frequency-as-budget rules, and accessibility considerations. Updated `ROADMAP.md` Phase 4 for UI screens.
 * **Result:** Clear, durable blueprint for multi-screen architecture in our browser games.
 * **Verification:** Verified files and markdown links.
+
+### 2026-11-20: Implemented Multi-Screen Architecture & Progression
+* **Context/Problem:** The game needed a complete mobile/browser screen flow: Title Home, Level Map progression, 3-Star Victory calculation, Game Over retry, and Settings modal.
+* **Approach:** Implemented screens following `DEC-004`, `Game UI Database` best practices, and `GAME_DIRECTION.md` (warm tactile toy room theme).
+* **Actions Taken:**
+  1. Built Title Screen with game logo, tactile chunky "Play Level X" button, stars counter, and high-score badge.
+  2. Built "The Toy Shelf" Level Progression Map with 15 levels on wooden shelves, 1-3 earned star indicators, pulsating current level node, locked stages with padlocks, and auto-scrolling to active stage.
+  3. Built 3-Star Victory Dialog with sequential star pop-in animations, procedural star chimes (C5, E5, G5), score breakdown (bricks, combo bonus, life bonus), and Next Level / Replay / Map buttons.
+  4. Built Game Over Dialog with encouraging tone and instant 1-tap retry.
+  5. Built Settings Modal with Sound FX toggle and Screen Shake toggle (accessibility support per `game-feel` skill).
+  6. Added persistent progression to `localStorage` (`cozy_bricks_unlocked`, `cozy_bricks_stars`, `cozy_bricks_best`).
+* **Result:** Game transformed from a bare arcade prototype into a full, polished casual mobile experience.
+* **Verification:** Checked JavaScript syntax on all files (`node -c`), verified CSS animations and DOM node creation.

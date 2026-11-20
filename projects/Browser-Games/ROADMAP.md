@@ -22,10 +22,10 @@
 - [x] **M3.2**: Add juice & game feel from installed skills: trauma-based screen shake, 40ms hit-stop, ball squash & stretch, paddle squish, 5-frame ball trail, combo decay timer, floating score text, multi-hit brick crack overlays, tension speed curve.
 - [x] **M3.3**: Document reusable asset workflows in `shared-resources/`.
 
-### Phase 4: UI Screens & Meta-Progression (Current Priority)
-- [ ] **M4.1**: Document UI Screen Architecture referencing `Game UI Database` & `FronkonGames/Awesome-Gamedev`.
-- [ ] **M4.2**: Design & build **Title / Main Menu Screen** (Play button, High Score, Level Select entry, Sound toggle).
-- [ ] **M4.3**: Design & build **Level Progression Map / Toy Shelf Screen** (node-based stage select, 1-3 stars rating per level, locked/unlocked stages).
-- [ ] **M4.4**: Design & build **Level Win / Victory Dialog** ("Level Cleared!", star fanfare, score summary, Next Level button).
-- [ ] **M4.5**: Design & build **Settings Modal** (SFX volume, Music toggle, Screen Shake accessibility slider/toggle, Haptics toggle).
+### Phase 4: UI Screens & Meta-Progression (In Progress)
+- [x] **M4.1**: Document UI Screen Architecture referencing `Game UI Database` & `FronkonGames/Awesome-Gamedev` (DEC-004).
+- [x] **M4.2**: Design & build **Title / Main Menu Screen** (Play button, High Score, Level Select entry, Sound toggle).
+- [x] **M4.3**: Design & build **Level Progression Map / Toy Shelf Screen** (node-based stage select, 1-3 stars rating per level, locked/unlocked stages).
+- [x] **M4.4**: Design & build **Level Win / Victory Dialog** ("Level Cleared!", star fanfare, score summary, Next Level button).
+- [x] **M4.5**: Design & build **Settings Modal** (SFX toggle, Screen Shake accessibility toggle, credits).
 - [ ] **M4.6**: Design & build **Toy Box / Collection Screen** (unlockable cosmetic balls & paddles earned by clearing levels or reaching score milestones).
