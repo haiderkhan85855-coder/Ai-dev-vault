@@ -143,3 +143,14 @@ Records key problem → approach → actions → result → verification → les
   3. Cleaned up temporary clone directories.
 * **Result:** Total global plugins increased from 6 to 8 (320+ skills total); dev vault index upgraded to comprehensive industry master reference.
 * **Verification:** Verified plugin directories and SKILL.md counts in filesystem.
+
+### 2026-11-20: UI Emoji Elimination & Transparent PNG Asset Overhaul
+* **Context/Problem:** Inconsistent OS emoji rendering (Windows vs iOS vs Android), visual dissonance between emoji glyphs and the organic nature aesthetic, and emoji color-fill limitations.
+* **Approach:** Approved `DEC-006`. Generated 12 transparent PNG assets (`leaf.png`, `star_gold.png`, `star_empty.png`, `heart_full.png`, `heart_empty.png`, `lock.png`, `pause.png`, `play.png`, `replay.png`, `gear.png`, `map.png`, `blossom.png`) using an in-house Node.js rasterizer with `zlib`. Completely purged all Unicode emojis across HTML, CSS, and JS.
+* **Actions Taken:**
+  1. Built and executed pure Node.js rasterizer script producing clean RGBA transparent PNG assets in `assets/ui/`.
+  2. Refactored `index.html`: Replaced all text emojis with semantic `<img>` tags (`leaf-icon`, `badge-star-img`, `btn-pause-img`, `heart-icon`, etc.).
+  3. Updated `css/style.css`: Added exact dimensions, `object-fit: contain`, drop shadows, and bouncy scale animations for all icon classes (`.node-star-img`, `.node-lock-img`, `.rating-star-img`).
+  4. Updated `js/game.js`: Dynamically rendered `star_gold.png`/`star_empty.png` and `lock.png` in `renderLevelMap()`, wired dynamic `.src` star swap in `showWinModal()`, and eliminated heart glyphs from score breakdowns.
+* **Result:** 100% emoji-free UI with pixel-perfect cross-platform consistency, crisp scaling, and natural organic look.
+* **Verification:** Verified zero Unicode emoji matches in all codebase files and validated JS syntax with `node -c`.
