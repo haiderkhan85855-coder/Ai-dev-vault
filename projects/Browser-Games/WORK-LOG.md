@@ -205,3 +205,14 @@ Records key problem → approach → actions → result → verification → les
 * **Result:** Achieved a warm, tactile, studio-grade casual map environment completely free of sterile vector code shapes.
 * **Verification:** Validated JavaScript syntax (`node -c`), verified all PNG dimensions and transparent alpha channels, checked layout and scrolling in browser.
 
+### 2026-11-20: Illustrated Season-Length Continuous Map PNGs with Mountain Pass & Animated Drifting Clouds
+* **Context/Problem:** The player requested replacing dynamic procedural SVG road ribbons and loose props with unified, full-length illustrated PNG background maps per season (`season_1_map.png` for Levels 1–30, and `season_2_map.png` for Levels 31–60), connected by a dedicated Mountain Pass divider with 2–3 light drifting clouds.
+* **Approach:** Approved `DEC-010`. Built a high-resolution 2x graphics generation pipeline:
+  1. **Season 1 Illustrated Map (`season_1_map.png`, 800x5200):** Integrated rolling hills, flower meadows, sparkling river crossing with wooden footbridge, oak trees, garden shrubs, starting marker, and a warm golden-tan cobblestone dirt road ribbon with soft drop shadows and stepping stones.
+  2. **Mountain Pass Divider (`mountains_pass.png`, 800x640):** Grand alpine granite peaks with crystalline snow caps, purple slate flanks, and evergreen conifer foothills dividing Season 1 and Season 2.
+  3. **Season 2 Illustrated Map (`season_2_map.png`, 800x5280):** High alpine highland plateaus, conifer spruce pine forests, mountain boulders, and climax summit pagoda at Level 60.
+  4. **Animated Drifting Clouds (`cloud_drift_1..3.png`):** Transparent volumetric cloud sprites layered over the mountain pass with slow, serene multi-axis CSS drifting keyframes.
+  5. **Modular Architecture & Responsive Percentage Node Anchoring:** Refactored `index.html` and `js/game.js` to eliminate all runtime SVG code. Level nodes are positioned as responsive percentages directly atop the painted road track, with seamless smooth scrolling between Season 1, Mountain Pass, and Season 2.
+* **Result:** Replaced all vector code rendering with hand-crafted, studio-grade casual game world maps directly matching commercial benchmarks (*Gardenscapes*, *Candy Crush*, *Royal Match*).
+* **Verification:** Validated JavaScript syntax (`node -c`), verified all PNG dimensions, checked HTML structure, and confirmed responsive node alignment.
+
