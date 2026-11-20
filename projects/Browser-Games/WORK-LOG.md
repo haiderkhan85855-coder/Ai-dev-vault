@@ -216,3 +216,14 @@ Records key problem → approach → actions → result → verification → les
 * **Result:** Replaced all vector code rendering with hand-crafted, studio-grade casual game world maps directly matching commercial benchmarks (*Gardenscapes*, *Candy Crush*, *Royal Match*).
 * **Verification:** Validated JavaScript syntax (`node -c`), verified all PNG dimensions, checked HTML structure, and confirmed responsive node alignment.
 
+### 2026-11-20: Procedural 3D CGI Shaded World Map Pipeline (Zero 2D Flat Props)
+* **Context/Problem:** The player rejected the 2D flat cartoon props (flat triangle pine trees, simple bridge, and flat polygon mountains), requesting a realistic, 3D-looking world map where the terrain, trees, mountains, and drifting clouds look genuinely 3D and real.
+* **Approach:** Approved `DEC-011`. Built a native multi-threaded C# procedural 3D rasterization pipeline (`scratch/generate_3d_world.ps1`):
+  1. **3D Heightfield & Normal-Mapped Terrain:** Computed multi-octave Perlin/fractal terrain elevation and surface normal vectors ($\vec{N}$), lit by a directional 3D sun vector ($\vec{L} = [-0.55, -0.65, 0.85]$) for authentic diffuse shading across rolling valleys, ridges, and slopes.
+  2. **3D Cambered Winding Road:** Rendered continuous 3D parabolic camber (raised sunlit crest sloping into shaded ambient-occlusion soil verges), dual tire-track depressions, micro-pebble texture, and center stepping stones.
+  3. **3D Volumetric Trees:** Modeled canopies with true 3D spherical normal lighting, leaf micro-texture, sunward specular crests, and directional ground drop shadows cast across the terrain.
+  4. **3D Mountain Pass Divider (`mountains_pass.png`):** Multi-octave fractal mountain ridge with razor-sharp granite crests, shadowed couloirs, sunlit snowfields, and atmospheric haze.
+  5. **Real 3D Volumetric Clouds (`cloud_drift_1..3.png`):** Density-accumulated spherical metaballs with 3D sun illumination, silver-lining highlights, and soft translucent alpha falloff.
+* **Result:** Eliminated all 2D flat clip-art appearance in favor of a rich, 3D-rendered CGI casual game world map.
+* **Verification:** Executed rendering in 8s across 4.16M pixels per map, validated file integrity and dimensions, and confirmed zero console errors in `game.js`.
+
