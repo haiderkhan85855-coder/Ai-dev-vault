@@ -239,4 +239,18 @@ Records key problem → approach → actions → result → verification → les
 * **Result:** Delivered a true 2.5D diorama progression map matching commercial casual benchmarks with rich physical depth and zero 2D flat appearance.
 * **Verification:** Built all assets in 1.2s, visually verified each section via `read_file` image previews, verified `node -c` syntax on `game.js`, and tested git working tree.
 
+### 2026-11-20: Storybook Meadow Miniature Diorama World Map Redesign
+* **Context/Problem:** The level-selection screen functioned as a wireframe with disparate assets, harsh color blocks, highway-style lane lines, and disconnected UI elements. The user requested a complete art-direction redesign into a polished, production-quality mobile casual world map styled as a charming storybook meadow rendered like a soft miniature diorama.
+* **Approach:** Approved `DEC-013`. Executed full art direction overhaul across visual assets, CSS system, and node interaction logic:
+  1. **Restrained Harmonious Palette:** Standardized on 8 cohesive colors: Meadow base (`#9FCB79`), Light grass knolls (`#C6DEA0`), Deep foliage (`#477454`), Warm trail (`#DCC397` / `#F3DFBA` / `#BCA075`), Warm cream (`#FFF4DA`), Active accent (`#F2B84B`), and Dark text/strokes (`#35463A`). Eliminated harsh neon greens and abrupt color breaks.
+  2. **Soft Sandy Trail Architecture:** Replaced rigid outlined road and dashed highway centerlines with a softly curving sandy trail featuring gently shaded edges, light sand crests, and sparse embedded pebbles.
+  3. **Coherent Level-Marker System (`js/game.js` & `css/style.css`):**
+     - *Current Level:* Strongest focal point (54px), warm golden face (`#F2B84B`), cream rim, large readable number, gentle breathing animation, and an attached cream "PLAY" banner tag (`#FFF4DA` pill with `#DF9D2E` border) resting neatly beneath.
+     - *Locked Levels:* Muted sage (`#B8CCA8`), 44px, low-contrast `#E5EFE0` rim, embedding a clean, minimalist inline SVG padlock (`#477454`) with zero external image dependencies.
+     - *Completed Levels:* Quiet resolved cream token with subtle 3-star crown rewards.
+  4. **Composed Storybook Environmental Art (`season_1_map.png` & `season_2_map.png`):** Generated organic multi-lobed deciduous and flowering blossom trees with soft upper-left directional lighting and grounding drop shadows. Arranged wildflowers, shrubs, and stones in intentional clusters. Incorporated memorable landmarks including a rustic timber footbridge spanning a curving brook and starting signposts.
+  5. **Viewport & Container Polish:** Unified `#screen-map`, `.map-scroll-area`, and `.map-track-container` with seamless `#9FCB79` background, eliminating all container borders and viewport edge clippings. Restyled `.map-header` and `.region-tabs` in warm cream and forest green.
+* **Result:** Transformed the screen into a production-grade, tactile storybook miniature diorama map that feels like a coherent living world.
+* **Verification:** Validated JavaScript syntax (`node -c`), rendered mobile phone viewport (480x854, 9:16 aspect ratio), verified via direct visual inspection (`read_file`), and confirmed zero touch/label overlaps.
+
 
