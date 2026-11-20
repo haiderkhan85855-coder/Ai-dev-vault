@@ -175,3 +175,16 @@ Records key problem → approach → actions → result → verification → les
   4. **Smooth Auto-Scroll:** Centers the player's active stage immediately on entering the map.
 * **Result:** Fully transformed the map into a vibrant, winding casual journey directly reflecting commercial casual game benchmarks.
 * **Verification:** Validated JavaScript syntax (`node -c`), tested SVG cubic spline generation, and verified CSS layout and responsive scrolling.
+
+### 2026-11-20: Unified 60-Level Winding Progression Map with Mountain Pass & Cloud PNG Assets
+* **Context/Problem:** The player requested replacing flat/procedural vector styling with high-quality raster PNG assets, seamlessly unifying Season 1 (Levels 1–30) and Season 2 (Levels 31–60) into a single unbroken 60-level winding road, and erecting a physical geographical divide—a majestic mountain range with drifting clouds—between Level 30 and Level 31 where Season 2 begins.
+* **Approach:** Approved `DEC-008`.
+  1. **Raster Asset Pipeline (`assets/map/`):** Built GDI+ bicubic graphics pipeline generating:
+     - `mountains.png` (420x240): Beveled granite peaks with crystalline snow caps, alpine foothills, and evergreen pine clusters.
+     - `cloud_1.png` (256x128) & `cloud_2.png` (280x130): Volumetric fluffy white clouds with translucent shaded undersides.
+  2. **Single Continuous 5,420px Trail:** Re-engineered `renderLevelMap()` in `js/game.js` into an unbroken S-curve track traversing all 60 levels ($y=5420$ at start up to $y=140$ at summit) with an explicit 240px vertical mountain plateau gap between Level 30 and Level 31.
+  3. **Atmospheric Layering & Drift:** Introduced `#map-decor-layer` seating the majestic mountain range and layered drifting clouds (`cloudFloatLeft`, `cloudFloatRight`, `cloudFloatCenter` keyframe animations) with a golden milestone banner ("SEASON 2: ALPINE CANOPY AHEAD").
+  4. **Smooth-Scrolling Anchor Navigation:** Converted season header tabs from page replacers into smooth-scrolling quick-jump anchors targeting Level 1 (Garden) and Level 31 (Alpine Canopy) while dynamically updating active tab indicators.
+* **Result:** Created an unbroken, cinematic casual progression experience matching top mobile casual titles (e.g. Dreamstime / Unity Asset Store benchmarks).
+* **Verification:** Validated syntax with `node -c`, confirmed asset dimensions and transparency via image inspection, tested layout in browser.
+
