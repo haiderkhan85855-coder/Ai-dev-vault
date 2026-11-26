@@ -13,3 +13,7 @@
 - [Curated AI repository index](AI-REPOSITORIES.md) — critical-thinking, self-reflection, multi-agent critique, research and development workflow references.
 - [Portable critical-thinking skill](CRITICAL-THINKING.md) — original generate/evaluate/challenge/verify/revise workflow for future AI collaborators.
 - [Repository review and provenance](research/AI-CRITICAL-THINKING-REPOSITORIES-2026-11-19.md) — suitability, limitations, license checks and what was or was not copied.
+
+
+## UI & web animation component libraries
+- [Web & UI animation websites](shared-resources/animations/README.md) — curated React/Tailwind animation registries (`reactbits.dev`, `ui.aceternity.com`, `magicui.design`, `motion-primitives.com`, `21st.dev`, `animateui.com`, `beui.dev`) plus underlying animation engines (`GSAP`, `Motion`).
