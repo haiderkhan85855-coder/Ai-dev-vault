@@ -1,7 +1,7 @@
 # Keyword Clash 3D — Living Project Blueprint
 
 **Status:** Live in production — all core phases implemented and verified as of 2026-11-27.  
-**Last reviewed:** 2026-11-27 — **Source snapshot:** Local workspace `C:\Users\Haider GA\Desktop\multiplayer-3d-typing-game` (no Git repo yet; live Netlify deploy `6b093daf2e926fdcfebdb2f6`)  
+**Last reviewed:** 2026-11-27 — **Source snapshot:** Local workspace `C:\Users\Haider GA\Desktop\multiplayer-3d-typing-game` (no Git repo yet; live Netlify deploy `6b0969414323b332449c4858`)  
 **Live URL:** https://keyword-clash-3d-game.netlify.app/  
 **Project goal:** Deliver a responsive, synced, visually engaging 3D multiplayer + AI bot typing game in the browser with automated room lifecycle hygiene.  
 **Target audience and platform:** Desktop & mobile web players competing with friends via invite code/passkey or practicing solo against WPM bots.  
@@ -31,7 +31,7 @@ flowchart TD
 | 3D Worlds & Social Reactions | 18 rotating 3D arenas, 6 winning dances, overhead Noto animated stickers, 260+ quotes | Multiplayer Sync | Verified complete | Rendered cleanly in Three.js & UI |
 | Competitive Mode Expansion | Tabbed Online vs Bots (WPM), Global Leaderboard, Analytics, Block/Strict typing | 3D Worlds | Verified complete | `typecheck`, `lint`, `build`, and live endpoints verified |
 | Room Lifecycle Auto-Clean | `last_seen` migration `20261127140000_room_cleanup`, `90s/2m/5m/10m` rules, `*/5 * * * *` cron, UI countdowns | Multiplayer Sync | Verified complete | Deploy `6b093b8942e2de4074c1a4ae` + live API expiry & `keepAlive` verified |
-| Security Upgrade & Smoke Test | Upgraded Next.js `16.4.2 -> 16.4.6` + `experimental.agentUpgrade: "security"` | Room Lifecycle Auto-Clean | Verified complete | Deploy `6b093daf2e926fdcfebdb2f6`, `GET /` & `GET /api/rooms` HTTP 200 |
+| Security Upgrade & Smoke Test | Upgraded Next.js `16.4.2 -> 16.4.6` + `experimental.agentUpgrade: "security"` | Room Lifecycle Auto-Clean | Verified complete | Deploy `6b0969414323b332449c4858`, `GET /` & `GET /api/rooms` HTTP 200 |
 
 ## Current decisions and constraints
 - Active choices live in [DECISIONS.md](DECISIONS.md).
@@ -42,7 +42,7 @@ flowchart TD
 - No automated CI Playwright harness yet; end-to-end verification currently relies on `tsc`, `eslint`, `next build`, and live API/browser smoke tests.
 
 ## Last verified checkpoint
-- **2026-11-27:** Upgraded to Next.js `16.4.6`, passed `npm run typecheck`, `npm run lint`, and `npm run build`, deployed `6b093daf2e926fdcfebdb2f6` to https://keyword-clash-3d-game.netlify.app/, confirmed `GET /` and `GET /api/rooms` return HTTP `200`.
+- **2026-11-27:** Upgraded to Next.js `16.4.6`, passed `npm run typecheck`, `npm run lint`, and `npm run build`, deployed `6b0969414323b332449c4858` to https://keyword-clash-3d-game.netlify.app/, confirmed `GET /` and `GET /api/rooms` return HTTP `200`.
 
 ## Next action
 - Confirm whether to initialize a dedicated GitHub repo for `multiplayer-3d-typing-game` or move on to new gameplay features.

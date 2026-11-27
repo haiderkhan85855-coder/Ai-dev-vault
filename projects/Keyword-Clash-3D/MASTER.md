@@ -1,7 +1,7 @@
 # Keyword Clash 3D — Master Project Document
 
 **Live URL:** https://keyword-clash-3d-game.netlify.app/  
-**Verified as of:** 2026-11-27 (Production deploy `6b093daf2e926fdcfebdb2f6`, Next.js `16.4.6`, local `typecheck`/`lint`/`build` passed, live HTTP endpoints verified)  
+**Verified as of:** 2026-11-27 (Production deploy `6b0969414323b332449c4858`, Next.js `16.4.6`, local `typecheck`/`lint`/`build` passed, live HTTP endpoints verified)  
 **Owner:** Haider GA  
 **Status:** Live & Verified in Production
 
@@ -15,6 +15,8 @@ A fast-paced, competitive 3D typing duel in the browser where players race throu
 - **Play Modes (Tabbed UI):**
   - **Online Rooms (`OnlineArena.tsx`):** PostgreSQL-backed synchronized lobbies, Squad Leader controls, 700ms room polling with server clock-offset sync, custom/hard word packs, overhead animated Noto emoji stickers, and live inactivity countdowns.
   - **Vs Bots (`BotsArena.tsx`):** Offline/solo competition against configurable target-WPM bots with matching 15-spell rounds, analytics, and global leaderboard submission.
+- **API Auth, Anti-Cheat & Security (`src/lib/security.ts`, `next.config.ts`, `netlify.toml`):**
+  - Per-player secret `authToken` (`room_players.auth_token` via `x-player-token` + `timingSafeEqual`) protects actions, passkey-room state, and rejoins; server-clamped spell WPM/timing; single-use leaderboard session proofs (`leaderboard_sessions`); Postgres rate limits (`rate_limits`); disabled source maps, stripped `console.log`, and strict CSP/security headers.
 - **Database & API Routes (`@netlify/database` PostgreSQL):**
   - `GET/POST/DELETE /api/rooms`: Matchmaking directory, arena creation, manual/auto pruning.
   - `GET /api/rooms/[id]`: Room state sync, `playerId` heartbeat refresh, server-enforced 15s spell auto-advance, stale cleanup.

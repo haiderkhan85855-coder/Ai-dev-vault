@@ -11,6 +11,7 @@
 | P-004 | 2026-11-27 | Competitive audit upgrades (Leaderboard, Analytics, Block/Strict typing) | Solved | Verified live endpoints & build | [P-004](#p-004--competitive-audit-features) |
 | P-005 | 2026-11-27 | Automatic timer/inactivity cleanup + 5-min Netlify cron + UI countdowns | Solved | Verified live API expiry, `keepAlive`, & Netlify cron schedule | [P-005](#p-005--automatic-timer--inactivity-room-cleanup) |
 | P-006 | 2026-11-27 | Next.js 16.4.2 -> 16.4.6 security vulnerability upgrade | Solved | Verified `next --version`, `tsc`, `eslint`, `next build`, live 200 | [P-006](#p-006--nextjs-1646-security-upgrade) |
+| P-007 | 2026-11-27 | API auth tokens, passkey room gating, anti-cheat proofs, rate limits & CSP | Solved | Verified live 403/404 blocks & deploy `6b0969414323b332449c4858` | [P-007](#p-007--api-auth-anti-cheat--header-hardening) |
 
 ---
 
@@ -54,3 +55,9 @@
 - **Goal / symptom:** `next@16.4.2` build raised a known security vulnerability advisory (`SecurityFatalError`).
 - **Actions:** Upgraded `next` and `eslint-config-next` to `16.4.6`, added `experimental: { agentUpgrade: "security" }` in `next.config.ts`, verified clean build, and redeployed.
 - **Verification:** `npx next --version` -> `16.4.6`, `npm run typecheck && npm run lint && npm run build` exited `0`, deploy `6b093daf2e926fdcfebdb2f6` live at https://keyword-clash-3d-game.netlify.app/ with `GET /` and `GET /api/rooms` returning HTTP `200`.
+
+## P-007 — API Auth, Anti-Cheat & Header Hardening
+- **Date / area:** 2026-11-27; `src/lib/security.ts`, migration `20261127150000_security_hardening`, API routes, `next.config.ts`, `netlify.toml`
+- **Goal / symptom:** Prevent player/leader `playerId` spoofing, unauthenticated passkey-room reads, forged leaderboard/WPM submissions, room/leaderboard spam, and leakable build metadata.
+- **Actions:** Added per-player secret `authToken` (`x-player-token` + `timingSafeEqual`), private room `403` gating, server-clamped `submitSpell` WPM/duration, single-use `leaderboard_sessions` tokens, Postgres `rate_limits`, `poweredByHeader: false`, disabled source maps, console log removal, and CSP/frame headers.
+- **Verification:** Deploy `6b0969414323b332449c4858` applied migration cleanly; live tests verified `403` on spoofed leader `deleteRoom`, spoofed `playerId` rejoin, unauthenticated private-room `GET`, and unverified leaderboard `POST`, `404` on `.js.map`/`/.env`, and `DENY`/`nosniff`/CSP headers.

@@ -1,7 +1,7 @@
 # Keyword Clash 3D — Workspace, Tools & Asset Map
 
 **Last verified:** 2026-11-27 (inspected local `package.json`, directory tree, Netlify site metadata, and live endpoints)  
-**Verification status:** Verified against local filesystem and live Netlify production deploy `6b093daf2e926fdcfebdb2f6`.
+**Verification status:** Verified against local filesystem and live Netlify production deploy `6b0969414323b332449c4858`.
 
 ## Environment and collaboration
 | Item | Tool / version | Role in workflow | Status / evidence |
@@ -15,13 +15,13 @@
 ## Storage and navigation
 | Item | Location or URL | Portable alternative | Verification |
 |---|---|---|---|
-| **Live Production URL** | https://keyword-clash-3d-game.netlify.app/ | Netlify site ID `40ebe4ff-af99-48cc-8682-25804d86e043` | Verified HTTP 200 (`6b093daf2e926fdcfebdb2f6`) |
+| **Live Production URL** | https://keyword-clash-3d-game.netlify.app/ | Netlify site ID `40ebe4ff-af99-48cc-8682-25804d86e043` | Verified HTTP 200 (`6b0969414323b332449c4858`) |
 | Local project root | `C:\Users\Haider GA\Desktop\multiplayer-3d-typing-game` | No Git remote linked yet | Verified on Windows local machine |
 | Core UI components | `src/components/{OnlineArena,BotsArena,Game3D,LivingEmoji,GlobalLeaderboard,MatchAnalyticsCard}.tsx` | Relative to app root | Verified on disk |
-| Game logic & cleanup | `src/lib/{game,words,scenes,quotes,emojis,sound,rooms,roomEngine,roomCleanup}.ts` | Relative to app root | Verified on disk |
+| Game logic & cleanup | `src/lib/{game,words,scenes,quotes,emojis,sound,rooms,roomEngine,roomCleanup,security}.ts` | Relative to app root | Verified on disk |
 | API routes | `src/app/api/{leaderboard,rooms,rooms/[id],rooms/[id]/join,rooms/[id]/action}/route.ts` | Relative to app root | Verified via `next build` & live curl/fetch |
 | Scheduled function | `netlify/functions/auto-clean-rooms.mts` | Cron `*/5 * * * *` | Verified in Netlify `function_schedules` |
-| DB migrations | `netlify/database/migrations/20261126180000_create_rooms` through `20261127140000_room_cleanup` | Auto-applied on Netlify deploy | Verified applied in deploy metadata |
+| DB migrations | `netlify/database/migrations/20261126180000_create_rooms` through `20261127150000_security_hardening` | Auto-applied on Netlify deploy | Verified applied in deploy metadata |
 
 ## Key assets & external open-source media
 - Procedural 3D geometries/materials & lighting rendered dynamically in `src/components/Game3D.tsx` across 18 distinct scenes defined in `src/lib/scenes.ts`.
