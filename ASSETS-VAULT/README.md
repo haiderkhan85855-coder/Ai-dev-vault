@@ -2,7 +2,14 @@
 
 A central index of useful external resources for AI-assisted development, websites, apps, and games.
 
-## Tabs
+## Start here — AI instructions
+
+Choose the instruction file that matches the task:
+
+- [Using Assets](USING-ASSETS.md) — **read this when selecting, downloading, importing, adapting, or using assets** in a project. Explains project-fit checks, source inspection, licensing, compatibility, attribution, and testing.
+- [Maintaining the Assets Vault](MAINTAINING-ASSETS-VAULT.md) — **read this when adding or organizing resources in this vault**. Explains how to inspect links, classify resources, update indexes, create detailed guides, verify GitHub changes, and report status.
+
+## Resource indexes
 
 - [Websites](WEBSITES.md) — online tools, libraries, and resource sites.
 - [GitHub Repositories](GITHUB-REPOSITORIES.md) — source-code projects, with demo links where available.
