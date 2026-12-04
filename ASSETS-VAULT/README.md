@@ -15,6 +15,7 @@ Choose the instruction file that matches the task:
 - [GitHub Repositories](GITHUB-REPOSITORIES.md) — source-code projects, with demo links where available.
 - [Game Assets](GAME-ASSETS.md) — game-related assets, 3D models, textures, environments, references, and useful game resources.
 - [Resource Guides](RESOURCE-GUIDES/README.md) — detailed, step-by-step guides captured from external resources.
+- [General Resources](GENERAL-RESOURCES/README.md) — useful documents and guides that do not belong in the other categories.
 
 ## How entries are organized
 
@@ -22,6 +23,6 @@ Keep entries short and practical: name, link, what the resource is for, and what
 
 When the owner shares a new resource, classify it into the best of these three tabs. Only suggest another tab if the owner asks or the collection genuinely needs one.
 
-Detailed guides belong in RESOURCE-GUIDES/; link to the guide from the relevant index instead of copying long instructions into the index.
+Detailed guides belong in RESOURCE-GUIDES/; link to the guide from the relevant index instead of copying long instructions into the index. Miscellaneous documents that do not fit an existing category belong in GENERAL-RESOURCES/.
 
 Check links, compatibility, and licenses before using third-party material. A catalog entry does not mean the resource has been downloaded, installed, tested, or approved for redistribution.
