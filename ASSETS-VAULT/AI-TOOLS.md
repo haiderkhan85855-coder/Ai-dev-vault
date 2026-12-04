@@ -2,6 +2,8 @@
 
 A curated directory of AI products and platforms for design, app building, coding, research, learning, marketing, and creative work. This is a separate index: these are hosted tools and products, not GitHub source repositories.
 
+For platforms whose main purpose is generating complete applications from prompts or existing code, see the focused [AI App Builders](AI-APP-BUILDERS.md) directory.
+
 **Status checked:** 4 December 2026. Google Labs experiments, names, access regions, waitlists, and pricing can change quickly. “Available” means the official product page currently presents an active entry point; it does not guarantee access from every country or account.
 
 ## Design, branding and visual planning
@@ -52,7 +54,7 @@ A curated directory of AI products and platforms for design, app building, codin
 ## How to choose
 
 - **Design a UI first:** Stitch.
-- **Build a prompt-driven app:** Google AI Studio for browser-based full-stack prototyping; Antigravity for a local, code-first agent workflow.
+- **Build a prompt-driven app:** Google AI Studio for browser-based full-stack prototyping; Antigravity for a local, code-first agent workflow. For dedicated app-builder comparisons and Ideavo's BYOK model, see [AI App Builders](AI-APP-BUILDERS.md).
 - **Delegate GitHub coding work:** Jules was designed for this, but is winding down; use an actively supported coding agent instead.
 - **Understand a repository:** Code Wiki, where access is available; otherwise inspect the repository README, architecture and source.
 - **Research a collection of documents:** Gemini Notebook.
