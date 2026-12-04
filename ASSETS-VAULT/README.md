@@ -12,6 +12,7 @@ Choose the instruction file that matches the task:
 ## Resource indexes
 
 - [AI Tools & Platforms](AI-TOOLS.md) — hosted AI products for design, app building, coding, research, learning, marketing and creative work, with availability and sunset notes.
+- [AI App Builders](AI-APP-BUILDERS.md) — focused directory for prompt-to-app platforms, full-stack builders, code export, pricing models and practical evaluation notes.
 - [Websites](WEBSITES.md) — online tools, libraries, and resource sites.
 - [GitHub Repositories](GITHUB-REPOSITORIES.md) — source-code projects, with demo links where available.
 - [Game Assets](GAME-ASSETS.md) — game-related assets, 3D models, textures, environments, references, and useful game resources.
