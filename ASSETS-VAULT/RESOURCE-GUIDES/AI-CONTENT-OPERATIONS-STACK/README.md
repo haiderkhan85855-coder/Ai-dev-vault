@@ -64,18 +64,28 @@ The arrows are recommended handoffs, not guaranteed native integrations. A pract
 
 The following are the user's requested names for effects and transitions to explore in generated media, landing pages, product demos, or motion graphics. Treat them as creative direction labels; they do not currently identify verified built-in Tripo or Open Higgsfield features.
 
-| Component name | Suggested visual direction |
-|---|---|
-| Dot matrix reveal | Reveal an image, title, or 3D object through a field of halftone dots. |
-| Liquid distortion | Use fluid-like warping or refraction to transition or emphasize a visual. |
-| Particle morph | Transform a cloud of particles from one silhouette or word into another. |
-| Record wall | Arrange vinyl records as a wall/grid; clarify whether this means a still composition, a scrolling gallery, or a transition. |
-| Rift transition | Split or bend the frame as if a dimensional tear opens between scenes. |
-| Floral scramble | Assemble or scatter floral forms into a logo, title, or image; confirm whether “scramble” means random assembly or disintegration. |
-| Grid collage | Compose images or clips in a modular grid, with coordinated staggered motion. |
-| Book flip | Turn pages or flip panels to reveal the next scene or piece of content. |
-| Wrapped grid | Wrap a flat grid around a 3D form or bend it around the frame; clarify the intended surface/shape before production. |
-| Walkthrough zoom | Use a guided zoom and pan to focus attention on interface details during a product walkthrough. |
+| Component name | Category | Suggested visual direction |
+|---|---|---|
+| Dot matrix reveal | Reveal | Reveal an image, title, or 3D object through a field of halftone dots. |
+| Blueprint reveal | Reveal | Uncover a design like a technical blueprint, with construction lines, labels, and drawing marks. |
+| Letter portal | Reveal / transition | Treat a letterform as a window or portal, revealing a scene or image inside its shape. |
+| Particle morph | Particle motion | Transform a cloud of particles from one silhouette or word into another. |
+| Particle scatter | Particle motion | Break an image, title, or object into particles that disperse and settle or reform. |
+| Liquid distortion | Distortion | Use fluid-like warping or refraction to transition or emphasize a visual. |
+| Jelly scroll | Scroll interaction | Give elements a soft, elastic wobble or squash as the page scrolls; keep motion subtle and honor reduced-motion settings. |
+| Rift transition | Distortion / transition | Split or bend the frame as if a dimensional tear opens between scenes. |
+| Gravity page | Scroll interaction | Make page elements respond to gravity as the user scrolls, dropping or settling into place. |
+| Page road | Scroll narrative | Use a path or road that guides the reader through sections as a long-form visual story. |
+| Flavor spin | 3D / product motion | Spin a featured item or flavor variant as a product showcase; clarify the meaning of “flavor” for the actual content. |
+| Photo tunnel | Gallery / depth | Arrange photographs in a receding tunnel and move the viewer through them. |
+| Spiral gallery | Gallery / layout | Place images along a spiral path, revealing them as the viewer scrolls or rotates. |
+| Grid collage | Gallery / layout | Compose images or clips in a modular grid, with coordinated staggered motion. |
+| Record wall | Gallery / layout | Arrange vinyl records as a wall/grid; clarify whether this means a still composition, a scrolling gallery, or a transition. |
+| Wrapped grid | 3D / layout | Wrap a flat grid around a 3D form or bend it around the frame; clarify the intended surface/shape before production. |
+| Book flip | Page transition | Turn pages or flip panels to reveal the next scene or piece of content. |
+| Exploded view | Product / technical | Separate an object's parts in space, with labels or guide lines to explain how they fit together. |
+| Walkthrough zoom | Product / walkthrough | Use a guided zoom and pan to focus attention on interface details during a product walkthrough. |
+| Floral scramble | Organic motion | Assemble or scatter floral forms into a logo, title, or image; confirm whether “scramble” means random assembly or disintegration. |
 
 These names can be turned into a prompt/style sheet with reference frames and timing once the intended use and exact look are chosen.
 
