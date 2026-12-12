@@ -2,7 +2,7 @@
 
 Verified: **2026-12-12** against the repository commits listed below.
 
-This guide explains how OpenJarvis, two distinct Open Higgsfield projects, Recordly, VoiceStudio, and OpenSEO can support a coordinated AI-assisted content workflow. They are independent applications, not one pre-integrated suite. Select only the components needed for the job, connect them through explicit files or documented APIs, and keep human approval around publishing, voice use, likenesses, provider spending, and SEO changes.
+This guide explains how OpenJarvis, two distinct Open Higgsfield projects, Recordly, VoiceStudio, OpenSEO, Caveman, i-have-adhd, Visual Explainer, and Archify can support a coordinated AI-assisted content workflow. They are independent applications, not one pre-integrated suite. Select only the components needed for the job, connect them through explicit files or documented APIs, and keep human approval around publishing, voice use, likenesses, provider spending, and SEO changes.
 
 ## Canonical repository names
 
@@ -14,6 +14,10 @@ The submitted names were shorthand rather than unique repository identifiers. Th
 - **Recordly:** [`webadderallorg/Recordly`](https://github.com/webadderallorg/Recordly)
 - **VoiceStudio:** [`debpalash/VoiceStudio`](https://github.com/debpalash/VoiceStudio)
 - **OpenSEO:** [`alexsilver8/open-seo`](https://github.com/alexsilver8/open-seo)
+- **Caveman:** [`JuliusBrussee/caveman`](https://github.com/JuliusBrussee/caveman)
+- **i-have-adhd:** [`ayghri/i-have-adhd`](https://github.com/ayghri/i-have-adhd); submitted `i-hav-adhd` was a typo.
+- **Visual Explainer:** [`nicobailon/visual-explainer`](https://github.com/nicobailon/visual-explainer)
+- **Archify:** [`tt-a1i/archify`](https://github.com/tt-a1i/archify); submitted `tt-ali/archify` was a typo.
 
 The two Open Higgsfield repositories are separate, independent projects. Neither claims affiliation with Higgsfield.ai. The Synvia project is a broad image/video/audio and workflow application; the `thehiggsfieldai` project is a narrower character-to-film story studio. Do not mix their installation, security, provider, or storage instructions.
 
@@ -49,6 +53,10 @@ The arrows are recommended handoffs, not guaranteed native integrations. A pract
 | [webadderallorg/Recordly](https://github.com/webadderallorg/Recordly) | Cross-platform screen recorder and motion-oriented editor | Capturing product walkthroughs, polishing cursors and auto-zooms, adding trims/speed regions/annotations/audio, and exporting MP4 or GIF demos | Capture behavior varies by OS. macOS requires 14+, Windows requires build 19041+, and Linux system audio generally requires PipeWire. Test microphone, system audio, cursor behavior, preview, and export on the exact target machine. Official binaries may include distribution terms in addition to source licensing. | AGPL-3.0 · `f50bfe05958d` |
 | [debpalash/VoiceStudio](https://github.com/debpalash/VoiceStudio) | Local AI voice, dubbing, transcription, dictation, and narration studio | Narration, permitted voice cloning/design, multilingual dubbing, transcripts, long-form audio, watch-folder automation, and integration through its local API, CLI, or MCP server | The app is AGPL-3.0, but downloaded models, voices, and generated outputs have their own terms. Hardware requirements and language quality vary by engine. Clone a voice only with the owner's informed permission; disclose synthetic audio when context requires it. | AGPL-3.0 · `fc8c149af182` |
 | [alexsilver8/open-seo](https://github.com/alexsilver8/open-seo) | Self-hosted technical/on-page SEO auditor, crawler, monitor, and AI-search-readiness checker | Prioritized pre-publish audits, whole-site crawls, before/after comparisons, scheduled monitoring, CI quality gates, share previews, and agent access through its API, CLI, GitHub Action, or MCP server | It audits observable site signals; it does not guarantee rankings or replace editorial judgment, analytics, accessibility review, or search-engine documentation. Protect history/settings with authentication on exposed deployments and set crawl/rate limits to avoid abusive load. Core Web Vitals need a PageSpeed API key. | MIT · `27108f406a65` |
+| [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) | Token-efficient coding-agent CLI and workflow | Reduce repetitive context and verbose tool output while carrying out code tasks; useful during content-site implementation and maintenance | Primarily a coding-agent productivity tool, not a media generator. Benchmark claims are project-reported and depend on agent/model/settings. | Apache-2.0 · `c5fea1e0b4f1` |
+| [ayghri/i-have-adhd](https://github.com/ayghri/i-have-adhd) | ADHD-friendly coding-agent output skill/plugin | Ask agents to surface the answer clearly and keep output easier to scan during research, planning, and implementation | A response-formatting skill; it does not diagnose or treat ADHD. Follow its platform-specific setup and review install instructions before enabling hooks/plugins. | MIT · `658a9d0ff51e` |
+| [nicobailon/visual-explainer](https://github.com/nicobailon/visual-explainer) | Agent skill for styled, interactive HTML explanations | Turn architecture, plans, diffs, and complex comparisons into browser-viewable diagrams and step-through explainers | HTML is the source of truth; PPTX export is best-effort. Review generated HTML before sharing sensitive project information. | MIT · `916b21212eac` |
+| [tt-a1i/archify](https://github.com/tt-a1i/archify) | Agent skill for interactive visual explanations and walkthroughs | Create interactive HTML diagrams, architecture diagnoses, story walkthroughs, and PR/MR walkthrough videos | Output and service features vary; verify current usage and provider terms. Avoid exposing secrets or private repository content in hosted/online features. | License files present; verify exact terms before reuse · `e49d268e89f1` |
 
 ## How the tools work together
 
@@ -173,6 +181,6 @@ Paste or adapt this in a new AI chat:
 
 ## Verification status
 
-**Verified:** all six canonical repositories were accessible on 2026-12-12. Their root README and license files were inspected at the commits recorded above. `debpalash/VoiceStudio` was selected as the upstream VoiceStudio rather than one of several forks/namesakes. `alexsilver8/open-seo` was selected as the self-hosted audit/crawler project matching the submitted OpenSEO name. Both distinct Open Higgsfield projects are documented to preserve the naming ambiguity rather than silently choosing the wrong one.
+**Verified:** all ten canonical repositories were accessible on 2026-12-12. Their root README and license files were inspected at the commits recorded above. `debpalash/VoiceStudio` was selected as the upstream VoiceStudio rather than one of several forks/namesakes. `alexsilver8/open-seo` was selected as the self-hosted audit/crawler project matching the submitted OpenSEO name. Both distinct Open Higgsfield projects are documented to preserve the naming ambiguity rather than silently choosing the wrong one.
 
 **Not performed:** none of these repositories was installed, executed, connected to an AI client, given credentials, used for a paid generation, benchmarked, or tested as an integrated stack during this documentation pass. All workflow connections above are planning guidance and must be proven with representative files on the target machine.
