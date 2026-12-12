@@ -26,6 +26,7 @@ A dash means no separate preview website is listed. These projects are reference
 
 ## Coordinated repository stacks
 
+- [UI Libraries and 60fps Design Reference](RESOURCE-GUIDES/UI-LIBRARIES-60FPS-DESIGN-REFERENCE.md) — pre-build instructions for researching UI libraries and studying app motion in 60fps.design; intended URL match remains provisional because the user gave only “UI libraries / 60fps.”
 - [Color Exploration Design Reference](RESOURCE-GUIDES/COLOR-EXPLORATION-DESIGN-REFERENCE.md) — a pre-build color-planning guide for AI chats. It links the requested site, describes palette/gradient/contrast workflows, and records the current uncertainty about its associated source.
 
 - [AI Creative Production Stack](RESOURCE-GUIDES/CREATIVE-PRODUCTION-STACK/README.md) — detailed AI-oriented guide to using tldraw, Hairline, p5.js, ManimGL, Sculta, CADCraft, Anatomy, Logo Design Skill, Awesome DESIGN.md, Oil UI, Bang Motion, Matter.js, FilmCraft, HyperFrames, and Remotion as a selective end-to-end toolbox. Includes canonical-link corrections, workflow roles, integration boundaries, recommended recipes, verification status, and license cautions.

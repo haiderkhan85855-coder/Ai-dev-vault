@@ -4,6 +4,7 @@ Detailed copies and structured notes for external tutorials and resources. Each 
 
 ## Guides
 
+- [UI Libraries and 60fps Design Reference](UI-LIBRARIES-60FPS-DESIGN-REFERENCE.md) — read before building an app or website to study interaction motion, find compatible component libraries, and check accessibility, licensing, and performance.
 - [Color Exploration Design Reference](COLOR-EXPLORATION-DESIGN-REFERENCE.md) — read before choosing colors for an app or website; covers palette exploration, gradients, contrast checks, semantic design tokens, and a reusable AI brief. The association between the supplied deployment and the candidate source repository remains unconfirmed.
 
 - [Build Your Own 3D Room From 100,000 Free 3D Objects](BUILD-YOUR-OWN-3D-ROOM.md) — complete 334-line tutorial covering prerequisites, Sand3D setup, object selection and export, Three.js room construction, customization, interactive joints, deployment, technical details, troubleshooting, and credits.

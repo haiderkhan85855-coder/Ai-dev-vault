@@ -1,0 +1,41 @@
+# UI Libraries and 60fps Design Reference
+
+Reference requested: **“UI libraries / 60fps.”** Search results identify the likely site as [60fps.design](https://60fps.design/), a frame-by-frame reference library for animations from shipped mobile apps. The exact URL was not supplied, so confirm the intended site before treating this match as definitive.
+
+## Read this before building an app or website
+
+When designing an app, website, or interactive product, consult this guide before selecting component libraries or inventing interaction motion. Use 60fps to study how polished products animate real UI states, and use component-library directories to find compatible building blocks. Choose references that fit the product's platform, framework, accessibility needs, and visual system.
+
+## 60fps reference workflow
+
+Use [60fps.design](https://60fps.design/) to study captured app animations frame by frame. Look at the full interaction, not just its most attractive frame:
+
+- Identify the user action and the state before and after it.
+- Observe duration, easing, delay, overshoot, staging, and how motion communicates hierarchy.
+- Note whether motion responds to touch, scroll, loading, navigation, or feedback.
+- Recreate the interaction's underlying principle in the product's own design language; do not copy a brand's complete interface or assets.
+- Check reduced-motion preferences, keyboard/focus behavior, and whether the interaction remains understandable without animation.
+- Prefer compositing-friendly properties such as transform and opacity where appropriate; profile on target devices and avoid promising 60fps without measurement.
+
+## Finding UI component libraries
+
+The search surfaced [Taste](https://taste-eta-seven.vercel.app/) as a broad index of UI libraries, animation, 3D/WebGL, shaders, and design tools. Its directory claims 96 entries and offers live previews where supported. It can help find candidates, but verify each library's official docs, framework/version compatibility, license, maintenance, accessibility, and installation instructions before use.
+
+For each candidate, record:
+
+1. Framework and styling system already used by the project.
+2. Whether the library supplies primitives, full components, templates, or inspiration only.
+3. Bundle/runtime cost and required dependencies.
+4. Keyboard, screen-reader, reduced-motion, responsive, and theme behavior.
+5. License and any commercial-use or hosted-service terms.
+6. A small representative component tested in the actual project before broad adoption.
+
+## Reusable AI instruction
+
+> Before implementing an app or website, consult the vault's UI Libraries and 60fps Design Reference. Study relevant interaction examples at 60fps.design, then shortlist UI libraries from the linked directory or other authoritative sources. Match the current project framework and design system; verify current documentation, license, accessibility, maintenance, and dependencies. Adapt interaction principles rather than copying a site's branded UI. Respect reduced-motion settings and keyboard access. Prototype one representative component, inspect it on target screen sizes/devices, and profile performance before claiming smooth 60fps behavior.
+
+## Source notes and uncertainty
+
+- **Likely 60fps site:** [60fps.design](https://60fps.design/) — identified through search; the exact URL was not provided by the user.
+- **UI library directory:** [Taste](https://taste-eta-seven.vercel.app/) — search result describes categories for UI libraries, animation, 3D/WebGL, shaders, and tools.
+- **Not verified:** a direct inspection of 60fps.design or Taste was not completed in this pass. Treat descriptions and counts as provisional and confirm current site content before relying on them.
