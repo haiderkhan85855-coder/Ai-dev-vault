@@ -89,6 +89,30 @@ The following are the user's requested names for effects and transitions to expl
 
 These names can be turned into a prompt/style sheet with reference frames and timing once the intended use and exact look are chosen.
 
+## Backgrounds and surface textures
+
+These are visual treatments for adding depth, tactility, and atmosphere to otherwise flat layouts. Use one dominant treatment per surface, keep text and controls readable, and avoid stacking several high-detail textures behind important content. “Thermal gradient” and “3D particle” are normalized from the submitted spellings.
+
+| Background or texture | Visual direction | Good fit / implementation note |
+|---|---|---|
+| Thermal gradient | Heat-map-like bands or soft color fields suggesting temperature or energy | Data, science, wellness, or technology; ensure the colors do not imply data values unless they are meaningful. |
+| 3D particle field | Sparse particles with depth, drift, and parallax | Hero backgrounds and ambient scenes; keep movement subtle, lightweight, and disabled or reduced for reduced-motion preferences. |
+| Fluted glass | Repeating vertical or radial ridges that refract or blur what sits behind | Premium product panels or hero surfaces; preserve contrast and avoid making text unreadable. |
+| Persian rugs | Ornamental, woven geometric/floral motifs inspired by rug composition | Editorial or cultural design; use respectful, researched references and avoid treating a specific tradition as generic decoration. |
+| ASCII and pixels | Monospaced character fields, pixel grids, or low-resolution dithering | Developer tools, retro interfaces, playful technical themes; ensure small patterns do not interfere with text rendering. |
+| Marbled paper | Veined, ink-like color swirls with organic variation | Editorial covers, stationery, or soft luxury; keep focal areas calm behind copy. |
+| CRT scanlines | Fine horizontal lines, slight phosphor glow, and restrained screen distortion | Retro computing or game interfaces; provide a clean readable mode and avoid rapid flicker. |
+| Crushed velvet | Directional pile, soft sheen, and deep folds | Rich, tactile product or fashion surfaces; use as a subtle image/gradient treatment rather than a noisy text backdrop. |
+| Pressed flowers | Flattened botanical specimens arranged like a herbarium or translucent collage | Nature, beauty, or editorial pages; consider licensing and provenance for real specimens/images. |
+| Damaged film | Grain, scratches, dust, light leaks, and imperfect frame edges | Music, film, and archival storytelling; control intensity so it reads as intentional rather than broken media. |
+| Water ripples | Concentric or irregular caustic distortions and reflections | Calm, aquatic, or responsive hero visuals; keep shader/canvas cost bounded and provide a static fallback. |
+| Wasp nest | Repeating hexagonal cells, fibrous layers, or paper-like organic structure | Science, architecture, or natural-pattern visuals; avoid photorealistic nests near controls if the texture feels threatening. |
+| Iridescent shapes | Forms that shift color with angle, light, or motion | Futuristic, playful, or premium accents; limit to focal objects and check contrast across color shifts. |
+| Foggy windows | Condensation, soft blur, droplets, or wiped-clear areas | Intimate, atmospheric, or weather-related scenes; keep essential information outside blurred regions. |
+| Liquid metal | Reflective, fluid chrome-like folds and highlights | High-impact product or motion visuals; use sparingly because reflections and animation can compete with content. |
+
+Before implementation, choose whether the background is static artwork, CSS, SVG, canvas, or WebGL. Prefer a static or low-motion fallback for performance, accessibility, and low-power devices; test foreground contrast over the full range of colors and animation frames.
+
 ## Game development tools and libraries
 
 These projects extend the workflow toward playable game builds. The agent tools create or edit projects; the engine plugins and libraries provide runtime capabilities. They are not interchangeable and should be selected for the target engine.
