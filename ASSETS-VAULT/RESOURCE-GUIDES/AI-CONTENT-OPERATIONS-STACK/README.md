@@ -79,6 +79,23 @@ The following are the user's requested names for effects and transitions to expl
 
 These names can be turned into a prompt/style sheet with reference frames and timing once the intended use and exact look are chosen.
 
+## Game development tools and libraries
+
+These projects extend the workflow toward playable game builds. The agent tools create or edit projects; the engine plugins and libraries provide runtime capabilities. They are not interchangeable and should be selected for the target engine.
+
+| Repository | Role | Where it fits | License / note |
+|---|---|---|---|
+| [OpenDCAI/GameFactory-3A](https://github.com/OpenDCAI/GameFactory-3A) | Agent-driven game and asset generation framework | Produces game assets, motion, audio, video, UI, mechanics, and game slices with adapters for Unity, Unreal, Godot, Blender, and three.js | Apache-2.0; model/provider costs and runtime requirements vary |
+| [CoplayDev/unity-mcp](https://github.com/CoplayDev/unity-mcp) | MCP bridge for Unity Editor | Let an MCP agent inspect or modify Unity scenes, assets, scripts, tests, profiling, and builds | MIT per project README; editor control is powerful, so review changes and tool permissions |
+| [scenario-labs/skills](https://github.com/scenario-labs/skills) | Agent skills for Scenario's game-asset service | Guide agents through generating and managing images, sprites, textures, 3D, audio, and other game assets via Scenario | Service/account/credit use; skill is guidance, while generated media is governed by service and model terms |
+| [hi-godot/godot-ai](https://github.com/hi-godot/godot-ai) | MCP tooling for Godot Editor | Create scenes, nodes, scripts, UI, materials, animation, particles, and tests from an MCP client | MIT; requires Godot 4.7+ per current README |
+| [hybridindie/godot-mcp](https://github.com/hybridindie/godot-mcp) | Alternative Godot MCP addon/server | Drive and inspect a live Godot project through MCP | MIT; alternative to godot-ai—evaluate one before installing both |
+| [TokisanGames/Terrain3D](https://github.com/TokisanGames/Terrain3D) | Editable Godot 4 terrain system | Build and edit large 3D landscapes, terrain materials, and terrain assets | Check the exact release license and Godot/platform compatibility |
+| [jrouwe/JoltPhysics](https://github.com/jrouwe/JoltPhysics) | C++ rigid-body and soft-body physics engine | Add high-performance physics, constraints, vehicles, ragdolls, and collision handling where engine defaults are insufficient | MIT; integration and tuning are engine-specific |
+| [guillaumeblanc/ozz-animation](https://github.com/guillaumeblanc/ozz-animation) | Data-oriented skeletal animation library and conversion tools | Runtime character animation loading, sampling, blending, and asset conversion for custom C++ pipelines | MIT; low-level, engine-agnostic library rather than a ready-made engine plugin |
+| [recastnavigation/recastnavigation](https://github.com/recastnavigation/recastnavigation) | Navigation-mesh generation and pathfinding toolkit | Bake walkable surfaces and support AI navigation in 3D levels | zlib; integration and runtime plumbing required |
+| [zeux/meshoptimizer](https://github.com/zeux/meshoptimizer) | Mesh and vertex/index buffer optimization library | Optimize geometry, vertex-cache/fetch order, quantization, simplification, and compression for faster asset delivery | MIT; validate visual quality and target format after optimization |
+
 ### 1. Create a controlled brief and task plan
 
 Use OpenJarvis as an optional local orchestration layer. Give it the campaign goal, audience, product facts, evidence, brand rules, deliverables, channels, deadline, provider budget, and approval checkpoints. Have it produce versioned text artifacts rather than sending vague prompts directly into every media tool:
