@@ -37,6 +37,10 @@ For each candidate, record:
 
 Use Uiverse for quick individual interaction ideas and Watermelon UI for broader React/Tailwind building blocks. Either is optional; keep one coherent design system and avoid piling multiple overlapping component systems into one app.
 
+- **[Scrolltide](https://scrolltide.co/):** a library of website templates and AI prompts, including scroll-driven sections, components, shaders, and 3D scenes. It is designed to give coding agents a detailed visual and motion blueprint. Read it before building a marketing site or other page where intentional scroll storytelling, WebGL/shader backgrounds, or rich motion are central to the brief. Preview a candidate and study its implementation requirements before adopting it.
+
+Scrolltide is a commercial digital library, not an open-source component package. Its current terms describe personal and paid client use while restricting resale or redistribution of the prompts/templates and marketing assets; 3D templates/components/scenes are currently limited to Yearly and Lifetime plans, and monthly access has a weekly new-template limit. Check the current plan and terms before use. Use its templates as licensed starting points, adapt them to the project's identity, and retain a fallback for reduced motion and devices with tighter performance budgets.
+
 ## Reusable AI instruction
 
 > Before implementing an app or website, consult the vault's UI Libraries and 60fps Design Reference. Study relevant interaction examples at 60fps.design, then shortlist UI libraries from the linked directory or other authoritative sources. Match the current project framework and design system; verify current documentation, license, accessibility, maintenance, and dependencies. Adapt interaction principles rather than copying a site's branded UI. Respect reduced-motion settings and keyboard access. Prototype one representative component, inspect it on target screen sizes/devices, and profile performance before claiming smooth 60fps behavior.
@@ -47,4 +51,5 @@ Use Uiverse for quick individual interaction ideas and Watermelon UI for broader
 - **UI library directory:** [Taste](https://taste-eta-seven.vercel.app/) — search result describes categories for UI libraries, animation, 3D/WebGL, shaders, and tools.
 - **Uiverse:** [uiverse.io](https://uiverse.io/) — site states UI elements are MIT licensed and supports HTML/CSS, Tailwind, React, and Figma copying.
 - **Watermelon UI:** [ui.watermelon.sh](https://ui.watermelon.sh/) — catalog/docs describe React and Tailwind components, animated components, blocks, dashboards, templates, and developer/MCP resources.
+- **Scrolltide:** [scrolltide.co](https://scrolltide.co/) — a commercial library of website prompts/templates with scroll-driven motion and 3D/shader content. Check [current terms](https://www.scrolltide.co/terms) and plan restrictions before adopting any source template.
 - **Not verified:** a direct inspection of 60fps.design or Taste was not completed in this pass. Treat descriptions and counts as provisional and confirm current site content before relying on them.
