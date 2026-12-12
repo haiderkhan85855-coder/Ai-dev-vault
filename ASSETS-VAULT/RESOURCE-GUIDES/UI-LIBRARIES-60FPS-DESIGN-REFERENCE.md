@@ -30,6 +30,13 @@ For each candidate, record:
 5. License and any commercial-use or hosted-service terms.
 6. A small representative component tested in the actual project before broad adoption.
 
+### Specific libraries to consult
+
+- **[Uiverse](https://uiverse.io/):** community-made UI elements that can be copied as HTML/CSS, Tailwind, React, or into Figma. Useful for small, expressive elements such as buttons, loaders, cards, inputs, and hover effects. The site states its UI elements are MIT-licensed and free for personal and commercial use; retain notices where applicable and verify the item/source terms at the time of use. Treat it as a component and inspiration catalog, then restyle components to match the product's design tokens and test accessibility.
+- **[Watermelon UI](https://ui.watermelon.sh/):** React and Tailwind-oriented catalog with base components, animated components, page blocks, dashboards, and templates. Its catalog describes shadcn CLI/copy-paste integration and exposes developer resources including MCP and machine-readable docs. Useful when a project needs implementation-ready sections or realistic page compositions, not just visual inspiration. Check the exact component dependencies, framework compatibility, accessibility, and current license; the site's free/open-source claims should be confirmed in the relevant component/source repo before shipping.
+
+Use Uiverse for quick individual interaction ideas and Watermelon UI for broader React/Tailwind building blocks. Either is optional; keep one coherent design system and avoid piling multiple overlapping component systems into one app.
+
 ## Reusable AI instruction
 
 > Before implementing an app or website, consult the vault's UI Libraries and 60fps Design Reference. Study relevant interaction examples at 60fps.design, then shortlist UI libraries from the linked directory or other authoritative sources. Match the current project framework and design system; verify current documentation, license, accessibility, maintenance, and dependencies. Adapt interaction principles rather than copying a site's branded UI. Respect reduced-motion settings and keyboard access. Prototype one representative component, inspect it on target screen sizes/devices, and profile performance before claiming smooth 60fps behavior.
@@ -38,4 +45,6 @@ For each candidate, record:
 
 - **Likely 60fps site:** [60fps.design](https://60fps.design/) — identified through search; the exact URL was not provided by the user.
 - **UI library directory:** [Taste](https://taste-eta-seven.vercel.app/) — search result describes categories for UI libraries, animation, 3D/WebGL, shaders, and tools.
+- **Uiverse:** [uiverse.io](https://uiverse.io/) — site states UI elements are MIT licensed and supports HTML/CSS, Tailwind, React, and Figma copying.
+- **Watermelon UI:** [ui.watermelon.sh](https://ui.watermelon.sh/) — catalog/docs describe React and Tailwind components, animated components, blocks, dashboards, templates, and developer/MCP resources.
 - **Not verified:** a direct inspection of 60fps.design or Taste was not completed in this pass. Treat descriptions and counts as provisional and confirm current site content before relying on them.
