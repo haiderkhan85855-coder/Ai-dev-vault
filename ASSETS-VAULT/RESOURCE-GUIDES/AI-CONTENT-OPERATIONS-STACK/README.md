@@ -1,0 +1,159 @@
+# AI Content Operations Stack
+
+Verified: **2026-12-12** against the repository commits listed below.
+
+This guide explains how OpenJarvis, two distinct Open Higgsfield projects, Recordly, VoiceStudio, and OpenSEO can support a coordinated AI-assisted content workflow. They are independent applications, not one pre-integrated suite. Select only the components needed for the job, connect them through explicit files or documented APIs, and keep human approval around publishing, voice use, likenesses, provider spending, and SEO changes.
+
+## Canonical repository names
+
+The submitted names were shorthand rather than unique repository identifiers. This guide uses these source-verified repositories:
+
+- **OpenJarvis:** [`open-jarvis/OpenJarvis`](https://github.com/open-jarvis/OpenJarvis)
+- **Open Higgsfield, broad media studio:** [`synvia-corp/Open-Higgsfield`](https://github.com/synvia-corp/Open-Higgsfield)
+- **OpenHiggsfield Story Studio:** [`thehiggsfieldai/OpenHiggsfield`](https://github.com/thehiggsfieldai/OpenHiggsfield)
+- **Recordly:** [`webadderallorg/Recordly`](https://github.com/webadderallorg/Recordly)
+- **VoiceStudio:** [`debpalash/VoiceStudio`](https://github.com/debpalash/VoiceStudio)
+- **OpenSEO:** [`alexsilver8/open-seo`](https://github.com/alexsilver8/open-seo)
+
+The two Open Higgsfield repositories are separate, independent projects. Neither claims affiliation with Higgsfield.ai. The Synvia project is a broad image/video/audio and workflow application; the `thehiggsfieldai` project is a narrower character-to-film story studio. Do not mix their installation, security, provider, or storage instructions.
+
+## Stack map
+
+```mermaid
+flowchart LR
+    A[Research, brief, and orchestration] --> B[Visual and video generation]
+    A --> C[Script and narration]
+    B --> D[Product capture and demo editing]
+    C --> D
+    D --> E[Publish or deploy]
+    E --> F[Audit, compare, and monitor]
+    F --> A
+
+    A1[OpenJarvis] --> A
+    B1[Open Higgsfield] --> B
+    B2[OpenHiggsfield Story Studio] --> B
+    C1[VoiceStudio] --> C
+    D1[Recordly] --> D
+    F1[OpenSEO] --> F
+```
+
+The arrows are recommended handoffs, not guaranteed native integrations. A practical first version can use ordinary files—Markdown briefs, scripts, PNG/JPEG images, MP4 clips, WAV audio, JSON audit reports, and CSV crawl exports—before any API or MCP automation is introduced.
+
+## Repository roles
+
+| Repository | Primary role | Best use in this stack | Important limits | License / verified commit |
+|---|---|---|---|---|
+| [open-jarvis/OpenJarvis](https://github.com/open-jarvis/OpenJarvis) | Local-first personal-AI framework and agent foundation | Turning a brief into structured tasks, coordinating local models and tools, maintaining a repeatable content runbook, and using cloud inference only when deliberately selected | Python 3.11+; installers can set up `uv`, a virtual environment, Ollama, and a starter model. Treat one-line remote installers as code: inspect them before execution. Local model quality, speed, memory use, and tool reliability depend on the selected hardware and model. | Apache-2.0 · `a626c1b359cb` |
+| [synvia-corp/Open-Higgsfield](https://github.com/synvia-corp/Open-Higgsfield) | Broad image, video, audio, and reusable-workflow studio | Generating campaign art, clips, short-form media, ads, storyboards, voice/music assets, and repeatable multi-step media workflows through cloud providers or supported local models | Cloud generations use the user's provider key and incur provider charges. Local video models can require tens of gigabytes of downloads and substantial GPU/system memory. Model and provider licenses, geographic restrictions, filters, availability, and output rights remain separate from the MIT app license. | MIT · `0d3ca0153374` |
+| [thehiggsfieldai/OpenHiggsfield](https://github.com/thehiggsfieldai/OpenHiggsfield) | Self-hostable character-to-film story studio | Converting a short story into six reviewed scenes, estimating provider cost, rendering per scene, and assembling a one-minute character-led film | Node.js 24+, FFmpeg, provider credentials, authentication/email configuration, backups, and a retained credential-encryption key are required for a real deployment. Stored keys are encrypted at rest, not end-to-end encrypted. Gallery/share workflows are incomplete; voice and character consistency vary by model. | MIT · `a9507962df44` |
+| [webadderallorg/Recordly](https://github.com/webadderallorg/Recordly) | Cross-platform screen recorder and motion-oriented editor | Capturing product walkthroughs, polishing cursors and auto-zooms, adding trims/speed regions/annotations/audio, and exporting MP4 or GIF demos | Capture behavior varies by OS. macOS requires 14+, Windows requires build 19041+, and Linux system audio generally requires PipeWire. Test microphone, system audio, cursor behavior, preview, and export on the exact target machine. Official binaries may include distribution terms in addition to source licensing. | AGPL-3.0 · `f50bfe05958d` |
+| [debpalash/VoiceStudio](https://github.com/debpalash/VoiceStudio) | Local AI voice, dubbing, transcription, dictation, and narration studio | Narration, permitted voice cloning/design, multilingual dubbing, transcripts, long-form audio, watch-folder automation, and integration through its local API, CLI, or MCP server | The app is AGPL-3.0, but downloaded models, voices, and generated outputs have their own terms. Hardware requirements and language quality vary by engine. Clone a voice only with the owner's informed permission; disclose synthetic audio when context requires it. | AGPL-3.0 · `fc8c149af182` |
+| [alexsilver8/open-seo](https://github.com/alexsilver8/open-seo) | Self-hosted technical/on-page SEO auditor, crawler, monitor, and AI-search-readiness checker | Prioritized pre-publish audits, whole-site crawls, before/after comparisons, scheduled monitoring, CI quality gates, share previews, and agent access through its API, CLI, GitHub Action, or MCP server | It audits observable site signals; it does not guarantee rankings or replace editorial judgment, analytics, accessibility review, or search-engine documentation. Protect history/settings with authentication on exposed deployments and set crawl/rate limits to avoid abusive load. Core Web Vitals need a PageSpeed API key. | MIT · `27108f406a65` |
+
+## How the tools work together
+
+### 1. Create a controlled brief and task plan
+
+Use OpenJarvis as an optional local orchestration layer. Give it the campaign goal, audience, product facts, evidence, brand rules, deliverables, channels, deadline, provider budget, and approval checkpoints. Have it produce versioned text artifacts rather than sending vague prompts directly into every media tool:
+
+- `brief.md` for the source of truth;
+- `claims.md` for facts that may be published;
+- `script.md` and `shot-list.md` for production;
+- `asset-manifest.json` for prompts, source files, licenses, consent, model/provider, cost, and outputs;
+- `publish-checklist.md` for human sign-off.
+
+OpenJarvis is optional. The same files can be maintained manually or by another agent. The important boundary is that one reviewed brief owns the facts and constraints.
+
+### 2. Choose one Open Higgsfield path
+
+Use **Synvia Open Higgsfield** when the job needs a broad media workbench: images, video, audio, ready-made apps, and reusable generation workflows across multiple providers or supported local models.
+
+Use **OpenHiggsfield Story Studio** when the deliverable is specifically a short character-led story assembled from planned scenes. Its scene review and cost-estimate step is useful before committing to paid generation.
+
+Do not use both by default. If both are justified, define a file boundary—for example, Story Studio owns scene planning and assembly while Synvia owns a particular image or video asset—and record which tool/provider/model created every output.
+
+### 3. Produce narration and speech deliberately
+
+Use VoiceStudio to turn the approved script into narration, character speech, dubbing, or transcripts. Prefer an owned, licensed, designed, or explicitly consented voice. Preserve the clean master audio separately from compressed delivery copies.
+
+Before generating a full batch, test a short passage for pronunciation, pacing, language quality, noise, emotion, and loudness. Record the selected engine/model and its license in the asset manifest. Do not assume VoiceStudio's AGPL license grants rights to a downloaded model, reference recording, celebrity likeness, or generated voice.
+
+### 4. Capture and assemble the product story
+
+Use Recordly for real product/UI capture and a polished walkthrough. Import approved narration or other audio as timeline regions where useful. Keep the recording reproducible: use a clean demo account, known data, fixed window size, hidden secrets/notifications, and a written action script.
+
+Generated media from either Open Higgsfield project can support intros, cutaways, backgrounds, or illustrative sequences, but verify Recordly's current import support and export settings with a small sample first. Keep the editable `.recordly` project and source media alongside the exported MP4/GIF.
+
+### 5. Audit the deployed page and close the loop
+
+Run OpenSEO against a preview or staging URL before publication. Fix high-priority, evidence-backed issues without turning the copy into keyword spam. Save the report ID or JSON with the release evidence, then compare staging with production after deployment.
+
+For ongoing sites, use the crawler and monitors to detect broken links, missing/duplicate metadata, slow pages, indexing mistakes, expiring TLS certificates, and score regressions. Its GitHub Action can be a release gate once the team has agreed which checks are blocking. Feed confirmed issues—not the raw score alone—back into the next OpenJarvis brief.
+
+## Recommended recipes
+
+### Product launch package
+
+1. Write and approve `brief.md`, `claims.md`, the landing-page copy, and a publish checklist.
+2. Use OpenJarvis only if local agent orchestration adds value.
+3. Use Synvia Open Higgsfield for campaign stills or supporting video; log model, provider, cost, prompt, and usage rights.
+4. Generate consented narration in VoiceStudio and approve a short test before the full render.
+5. Capture the real product in Recordly; combine narration and selected supporting assets.
+6. Deploy the page to staging and audit it with OpenSEO.
+7. Obtain human approval, publish, compare the production audit, and enable monitors.
+
+### Character-led short film
+
+1. Approve the story, character rights, voice rights, audience, budget, and content boundaries.
+2. Use OpenHiggsfield Story Studio for its six-scene plan, review, estimate, and assembly.
+3. Use VoiceStudio only when a separate permitted narration/dubbing pass is needed.
+4. Use Recordly only if the deliverable also needs a behind-the-scenes or product walkthrough; it is not required for film assembly.
+5. Publish through a reviewed page and use OpenSEO for the page, metadata, previews, crawlability, and monitoring—not for judging film quality.
+
+### Repeatable tutorial pipeline
+
+1. Maintain a reusable tutorial brief and action script.
+2. Record a deterministic demo account and workflow with Recordly.
+3. Transcribe or dub with VoiceStudio, then manually verify technical terms and timestamps.
+4. Use Synvia Open Higgsfield sparingly for original supporting visuals where real product capture cannot explain the concept.
+5. Publish with transcript, captions, descriptive metadata, and accessible page structure.
+6. Use OpenSEO to catch technical/on-page regressions and broken resources after every material update.
+
+## AI operating brief
+
+Paste or adapt this in a new AI chat:
+
+> Read this guide before selecting tools. Start from the approved brief, audience, facts, deliverables, deployment target, hardware, provider budget, privacy requirements, licenses, and consent records. Do not install every repository. Use the smallest compatible set and choose only one Open Higgsfield path unless a documented file handoff justifies both. Inspect each selected repository's current README, license, security guidance, and model/provider terms before installation. Never expose API keys, authentication secrets, private recordings, reference voices, customer data, or unpublished media. Treat remote install commands and MCP/API access as privileged code and review their scope. Track the source, prompt, model, provider, cost, license, consent, and human approval for every generated asset. Test one small handoff before a full batch. Keep humans responsible for claims, brand decisions, voice/likeness rights, paid generations, publication, and SEO changes. Report separately what was inspected, installed, executed, generated, tested, and approved.
+
+## Decision checklist for an AI agent
+
+1. What is the exact final deliverable and who approves it?
+2. Are the product claims supported and safe to publish?
+3. Is broad media generation or a focused character-to-film workflow required?
+4. What local hardware is available, and which work will use paid cloud providers?
+5. What is the maximum provider budget, and who authorizes spending?
+6. Are voice samples, character art, likenesses, fonts, music, and source media owned or licensed for this use?
+7. Which model/provider terms apply to each generated asset?
+8. What file or API contract connects each selected tool?
+9. Has one representative handoff been tested before batch production?
+10. Where will keys, generated assets, recordings, reports, and backups be stored?
+11. What must be redacted from screen recordings and agent context?
+12. Which OpenSEO findings are release blockers, and which require human judgment?
+13. What remains source-reported, untested, early-stage, or platform-dependent?
+
+## Security, rights, and adoption cautions
+
+- **Secrets:** use environment variables, OS credential storage, or each app's documented secret mechanism. Never commit provider keys, auth secrets, encryption keys, or personal tokens to the vault or an asset manifest.
+- **Remote installers and agents:** inspect one-line installers before running them. An MCP server, local API, CLI, or agent tool expands the actions an AI client can perform; expose only necessary tools and keep destructive or paid actions behind confirmation.
+- **Voice and likeness:** obtain explicit permission to clone or imitate a real person's voice or appearance. The ability to generate media is not proof of consent or legal rights.
+- **Models and outputs:** an application's open-source license does not override model licenses, provider terms, regional restrictions, trademarks, copyright, privacy rights, or commercial-use limits.
+- **AGPL software:** VoiceStudio and Recordly require deliberate review if modified, redistributed, embedded, or offered as a network service. Their generated outputs are not automatically AGPL, but bundled assets/models and other inputs may have separate rules.
+- **Public deployment:** configure authentication, HTTPS, rate limits, backups, retention, email delivery, privacy terms, and secret rotation before exposing any self-hosted studio or audit service.
+- **SEO:** do not use audit scores to justify deceptive content, keyword stuffing, doorway pages, automated plagiarism, or unauthorized crawling. Respect site ownership, robots policies, rate limits, and applicable terms.
+- Re-check every repository and dependency license at the exact commit/version adopted by a real project.
+
+## Verification status
+
+**Verified:** all six canonical repositories were accessible on 2026-12-12. Their root README and license files were inspected at the commits recorded above. `debpalash/VoiceStudio` was selected as the upstream VoiceStudio rather than one of several forks/namesakes. `alexsilver8/open-seo` was selected as the self-hosted audit/crawler project matching the submitted OpenSEO name. Both distinct Open Higgsfield projects are documented to preserve the naming ambiguity rather than silently choosing the wrong one.
+
+**Not performed:** none of these repositories was installed, executed, connected to an AI client, given credentials, used for a paid generation, benchmarked, or tested as an integrated stack during this documentation pass. All workflow connections above are planning guidance and must be proven with representative files on the target machine.
