@@ -52,6 +52,25 @@ The arrows are recommended handoffs, not guaranteed native integrations. A pract
 
 ## How the tools work together
 
+## Visual component ideas
+
+The following are the user's requested names for effects and transitions to explore in generated media, landing pages, product demos, or motion graphics. Treat them as creative direction labels; they do not currently identify verified built-in Tripo or Open Higgsfield features.
+
+| Component name | Suggested visual direction |
+|---|---|
+| Dot matrix reveal | Reveal an image, title, or 3D object through a field of halftone dots. |
+| Liquid distortion | Use fluid-like warping or refraction to transition or emphasize a visual. |
+| Particle morph | Transform a cloud of particles from one silhouette or word into another. |
+| Record wall | Arrange vinyl records as a wall/grid; clarify whether this means a still composition, a scrolling gallery, or a transition. |
+| Rift transition | Split or bend the frame as if a dimensional tear opens between scenes. |
+| Floral scramble | Assemble or scatter floral forms into a logo, title, or image; confirm whether “scramble” means random assembly or disintegration. |
+| Grid collage | Compose images or clips in a modular grid, with coordinated staggered motion. |
+| Book flip | Turn pages or flip panels to reveal the next scene or piece of content. |
+| Wrapped grid | Wrap a flat grid around a 3D form or bend it around the frame; clarify the intended surface/shape before production. |
+| Walkthrough zoom | Use a guided zoom and pan to focus attention on interface details during a product walkthrough. |
+
+These names can be turned into a prompt/style sheet with reference frames and timing once the intended use and exact look are chosen.
+
 ### 1. Create a controlled brief and task plan
 
 Use OpenJarvis as an optional local orchestration layer. Give it the campaign goal, audience, product facts, evidence, brand rules, deliverables, channels, deadline, provider budget, and approval checkpoints. Have it produce versioned text artifacts rather than sending vague prompts directly into every media tool:
