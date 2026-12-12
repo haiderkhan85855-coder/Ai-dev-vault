@@ -24,6 +24,10 @@ Useful GitHub projects for reusable components, UI examples, game development, a
 
 A dash means no separate preview website is listed. These projects are references and tools, not automatically compatible drop-in components for every app. Check current framework versions and repository licenses before integrating code. The inspected repositories identify React Three Fiber and Shader Gradient as MIT-licensed, Liquid Glass React as MIT-licensed, Paper Shaders as Apache-2.0, and live-edit as MIT-licensed according to their README or license information; verify current license files before distribution.
 
+## Coordinated repository stacks
+
+- [AI Creative Production Stack](RESOURCE-GUIDES/CREATIVE-PRODUCTION-STACK/README.md) — detailed AI-oriented guide to using tldraw, Hairline, p5.js, ManimGL, Sculta, CADCraft, Anatomy, Logo Design Skill, Awesome DESIGN.md, Oil UI, Bang Motion, Matter.js, FilmCraft, HyperFrames, and Remotion as a selective end-to-end toolbox. Includes canonical-link corrections, workflow roles, integration boundaries, recommended recipes, verification status, and license cautions.
+
 ## live-edit notes
 
 The live-edit repository README describes a zero-dependency Node.js 18+ local reverse proxy with a browser overlay. It binds to localhost, writes uniquely matched text changes to local source files, and queues structural changes for an AI coding agent. The landing-page demo also describes the tool as local-only and shows the editing workflow. It does not directly edit a production website; use it with a local development server and review all code changes. See the repository README for setup and supported workflows.
