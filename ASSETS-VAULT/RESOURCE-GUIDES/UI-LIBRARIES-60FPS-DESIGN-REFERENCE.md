@@ -6,6 +6,29 @@ Reference requested: **“UI libraries / 60fps.”** Search results identify the
 
 When designing an app, website, or interactive product, consult this guide before selecting component libraries or inventing interaction motion. Use 60fps to study how polished products animate real UI states, and use component-library directories to find compatible building blocks. Choose references that fit the product's platform, framework, accessibility needs, and visual system.
 
+## Choose a visual style
+
+![Comparison sheet showing ten interface styles](UI-STYLE-COMPARISON.png)
+
+Use this sheet as a quick visual selector. Each panel uses a similar dashboard structure so the style differences are easier to compare. The labels are illustrative; use the descriptions below to guide actual implementation.
+
+| Style | Defining visual traits | Good fit | Watch-outs |
+|---|---|---|---|
+| Skeuomorphism | Digital controls imitate recognizable physical objects and materials: stitched leather, paper, wood, metal, gloss, or realistic depth. | Instruments, music tools, games, playful or nostalgia-led products where a physical metaphor helps users understand controls. | Realistic decoration can overwhelm content or imply physical behavior the control does not have. Keep affordances clear and avoid texture behind dense text. |
+| Neumorphism | Soft raised and inset shapes emerge from a nearly same-color background through paired light and dark shadows. | Sparse dashboards, media controls, or concept work with a calm, tactile surface. | Often low contrast and weakly defined; do not rely on shadow alone to show boundaries, selected state, or focus. Add clear labels and accessible outlines. |
+| Glassmorphism | Frosted translucent panels with background blur, subtle borders, and layered depth over visible color or imagery. | Floating navigation, overlays, short menus, and a few emphasized cards over a calm backdrop. | Busy backgrounds, stacked glass, and thin text hurt legibility; blur can be expensive. Keep dense content on opaque surfaces and provide a solid fallback. |
+| Claymorphism | Puffy, rounded, matte forms with soft volume, pastel color, and multiple gentle shadows, like molded clay. | Friendly onboarding, education, casual apps, playful brands, and prominent empty states. | Excessive rounded volume can make serious data-heavy products feel childish or blur control hierarchy. Preserve contrast and use depth consistently. |
+| Brutalism | Raw structure, stark contrast, exposed grid/borders, direct typography, hard edges, and intentionally unpolished composition. | Editorial, cultural, art, music, independent products, or brands seeking a candid, provocative voice. | Provocation is not permission to break usability. Keep navigation, focus, hierarchy, and responsive behavior understandable. |
+| Minimalism | Few elements, restrained color and typography, generous whitespace, simple shapes, and careful alignment. | Focused productivity tools, premium brands, reading, and interfaces where content should lead. | Sparse interfaces can hide actions or weaken hierarchy. Make important controls discoverable and ensure whitespace does not waste small screens. |
+| Maximalism | Dense, layered composition using expressive color, pattern, type, ornament, and competing visual motifs. | Creative portfolios, entertainment, fashion, festivals, games, and expressive editorial work. | Establish a clear focal point and rhythm; maintain readable text, predictable controls, and sufficient contrast amid detail. |
+| Liquid Glass | Adaptive, translucent surfaces with flowing refraction, luminous edges, and responsive optical depth; related to but more dynamic than simple frosted glass. | Selected navigation, toolbars, overlays, or platform-native interfaces where fluid material behavior supports hierarchy. | Avoid applying it to every surface. Protect legibility as the backdrop changes, limit costly blur/refraction, and respect platform conventions. |
+| Bento Grid | Content is divided into a modular grid of cards with varied but aligned sizes, clear spacing, and scannable groupings. | Product landing pages, feature summaries, dashboards, and overview screens with several related content types. | The grid is a layout pattern, not a complete visual style. Avoid arbitrary card mosaics; define responsive ordering and accessible reading sequence. |
+| Spatial UI | Interface elements occupy a perceived or actual 3D space, using scale, depth, placement, and orientation around the viewer. | AR/VR, immersive visualization, 3D creation tools, and interfaces where spatial relationships matter. | Comfort and legibility dominate decoration. Avoid excessive depth, occlusion, awkward reach, motion sickness triggers, or controls without a 2D/accessible alternative. |
+
+### AI selection rule
+
+Before building, pick one primary style and at most one supporting style. State the audience and product reason for the choice, then define typography, palette, spacing, borders, shadows, and motion as tokens/rules. Prototype a representative screen at desktop and mobile sizes. Check contrast, focus, keyboard access, reduced motion, content density, and target-device performance. Do not combine effects just because each one looks attractive in isolation.
+
 ## 60fps reference workflow
 
 Use [60fps.design](https://60fps.design/) to study captured app animations frame by frame. Look at the full interaction, not just its most attractive frame:
@@ -44,6 +67,8 @@ Scrolltide is a commercial digital library, not an open-source component package
 ## Reusable AI instruction
 
 > Before implementing an app or website, consult the vault's UI Libraries and 60fps Design Reference. Study relevant interaction examples at 60fps.design, then shortlist UI libraries from the linked directory or other authoritative sources. Match the current project framework and design system; verify current documentation, license, accessibility, maintenance, and dependencies. Adapt interaction principles rather than copying a site's branded UI. Respect reduced-motion settings and keyboard access. Prototype one representative component, inspect it on target screen sizes/devices, and profile performance before claiming smooth 60fps behavior.
+
+> Also review the “Choose a visual style” section and its comparison sheet. Select one primary style, explain why it suits the product and audience, and translate it into consistent design tokens before building screens. Use a secondary style only when it supports the same hierarchy. Check contrast, responsive layout, keyboard/focus states, reduced motion, and performance; do not use shadow, transparency, animation, or spatial depth as the only cue for meaning or interaction.
 
 ## Source notes and uncertainty
 
