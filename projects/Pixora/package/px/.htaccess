@@ -1,0 +1,8 @@
+Options -Indexes
+<FilesMatch "^(config\.php|lib\.php|gmail-lib\.php|gmail-alert-lib\.php|gmail-cron\.php|gmail-alert-cron\.php|geo-lib\.php|geo-cron\.php|secret-lib\.php|login-guard\.php|.*\.(log|json|txt|bak|md))$">
+  Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "no-referrer"
+</IfModule>
