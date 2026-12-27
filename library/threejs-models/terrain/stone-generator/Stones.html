@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STONES — Procedural Stone Generator</title>
+<style>
+ body{margin:0;overflow:hidden;background:#9db8c8;font-family:system-ui,sans-serif;color:#f4efe4}
+ #hud{position:fixed;left:14px;top:14px;background:rgba(24,20,14,.8);padding:12px 16px;border-radius:12px;z-index:5}
+ #hud h1{margin:0 0 4px;font-size:20px;letter-spacing:.12em}
+ #stats,#fps{font:600 13px/1.6 monospace;white-space:pre}
+ #bar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;display:flex;gap:8px;z-index:5}
+ button{background:rgba(40,32,20,.92);color:#f4efe4;border:1px solid #a8946e;border-radius:999px;
+  padding:9px 16px;font-weight:700;cursor:pointer}
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.180.0/build/three.module.js"}}</script>
+</head><body>
+<div id="hud"><h1>STONES</h1><div id="stats">loading…</div><div id="fps"></div></div>
+<div id="bar"><button id="bSeed">New Seed</button></div>
+<script type="module">
+// ../../../../tmp/stones-entry.ts
+import * as THREE2 from "three";
+
+// src/stones.ts
+import * as THREE from "three";
+var STONE_TYPES = ["boulder", "mossy", "strata", "pebble", "slab", "cracked"];
+var clamp = THREE.MathUtils.clamp;
+function stoneHash(x, y, seed2 = 0) {
+  const v = Math.sin(x * 127.1 + y * 311.7 + seed2 * 74.7) * 43758.5453;
+  return v - Math.floor(v);
+}
+function stoneNoise(x, y, seed2 = 0) {
+  const xi = Math.floor(x);
+  const yi = Math.floor(y);
+  const xf = x - xi;
+  const yf = y - yi;
+  const u = xf * xf * (3 - 2 * xf);
+  const v = yf * yf * (3 - 2 * yf);
+  const a = stoneHash(xi, yi, seed2);
+  const b = stoneHash(xi + 1, yi, seed2);
+  const c = stoneHash(xi, yi + 1, seed2);
+  const d = stoneHash(xi + 1, yi + 1, seed2);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+function seededRand(seed2) {
+  let s = seed2 >>> 0;
+  return () => {
+    s = Math.imul(s, 1664525) + 1013904223 >>> 0;
+    return s / 4294967296;
+  };
+}
+function weld(geo) {
+  const pos = geo.getAttribute("position");
+  const map = /* @__PURE__ */ new Map();
+  const verts = [];
+  const idx = [];
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const key = `${x.toFixed(4)},${y.toFixed(4)},${z.toFixed(4)}`;
+    let id = map.get(key);
+    if (id === void 0) {
+      id = verts.length / 3;
+      map.set(key, id);
+      verts.push(x, y, z);
+    }
+    idx.push(id);
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
+  out.setIndex(idx);
+  return out;
+}
+var PALETTES = {
+  boulder: { low: 6116940, high: 9274484, accent: 7234904 },
+  mossy: { low: 5001802, high: 8225908, accent: 4877114 },
+  strata: { low: 9068355, high: 12884590, accent: 10373934 },
+  pebble: { low: 9075300, high: 13351060, accent: 11048046 },
+  slab: { low: 6709338, high: 10130052, accent: 8024676 },
+  cracked: { low: 5722186, high: 9076850, accent: 3025446 }
+};
+var STRATA_BANDS = [7222568, 10373934, 12610106, 13802346, 14729882].map((c) => new THREE.Color(c));
+function paintStone(geo, type, seed2) {
+  const pos = geo.getAttribute("position");
+  geo.computeVertexNormals();
+  const nor = geo.getAttribute("normal");
+  const pal = PALETTES[type];
+  const low = new THREE.Color(pal.low);
+  const high = new THREE.Color(pal.high);
+  const accent = new THREE.Color(pal.accent);
+  const cols = [];
+  const tmp = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const up = clamp(nor.getY(i), -1, 1);
+    const grain = stoneNoise(x * 3.1 + seed2, z * 3.1 + y * 2.2, seed2);
+    tmp.copy(low).lerp(high, clamp(0.25 + y * 0.55 + grain * 0.45, 0, 1));
+    if (type === "mossy") {
+      const moss = clamp((up - 0.25) * 1.6, 0, 1) * clamp(stoneNoise(x * 2.4, z * 2.4, seed2 + 9) * 1.7 - 0.35, 0, 1);
+      tmp.lerp(accent, moss * 0.85);
+      tmp.multiplyScalar(0.82 + 0.18 * clamp(up + 0.4, 0, 1));
+    } else if (type === "strata") {
+      const phase = (y + 0.55 + 0.22 * stoneNoise(x * 1.8, z * 1.8, seed2 + 4)) * 2.6;
+      const band = Math.abs(Math.floor(phase)) % STRATA_BANDS.length;
+      tmp.copy(STRATA_BANDS[band]).multiplyScalar(0.82 + grain * 0.36);
+    } else if (type === "cracked") {
+      const ridge = Math.abs(stoneNoise(x * 2.6 + seed2, (y + z) * 2.6, seed2 + 6) - 0.5);
+      const crack = clamp(1 - ridge * 14, 0, 1);
+      tmp.lerp(accent, crack * 0.9);
+    } else if (type === "pebble") {
+      tmp.lerp(accent, grain * 0.35);
+    }
+    tmp.multiplyScalar(0.72 + 0.28 * clamp((y + 0.6) / 1.2, 0, 1));
+    cols.push(tmp.r, tmp.g, tmp.b);
+  }
+  geo.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
+  const uvs = [];
+  for (let i = 0; i < pos.count; i++) {
+    uvs.push((pos.getX(i) + pos.getZ(i)) * 0.8, pos.getY(i) * 0.8);
+  }
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+}
+function stoneGeometry(type, seed2, detail) {
+  if (type === "pebble") {
+    const rand2 = seededRand(seed2);
+    const parts = [];
+    const n = detail >= 2 ? 7 : detail === 1 ? 5 : 3;
+    for (let k = 0; k < n; k++) {
+      const r = 0.28 + rand2() * 0.34;
+      const g = weld(new THREE.IcosahedronGeometry(r, Math.max(0, detail - 1)));
+      const p = g.getAttribute("position");
+      for (let i = 0; i < p.count; i++) {
+        const d = 1 + (stoneNoise(p.getX(i) * 4 + k * 7, p.getZ(i) * 4, seed2) - 0.5) * 0.35;
+        p.setXYZ(i, p.getX(i) * d, p.getY(i) * d * 0.72, p.getZ(i) * d);
+      }
+      const a = k / n * Math.PI * 2 + rand2();
+      const rad = k === 0 ? 0 : 0.45 + rand2() * 0.5;
+      g.translate(Math.cos(a) * rad, -0.18 + rand2() * 0.1, Math.sin(a) * rad);
+      parts.push(g);
+    }
+    return mergeGeos(parts, type, seed2);
+  }
+  const geo = weld(new THREE.IcosahedronGeometry(1, detail));
+  const pos = geo.getAttribute("position");
+  const rand = seededRand(seed2);
+  const f1 = 1.5 + rand() * 1.3;
+  const f2 = 2.1 + rand() * 1.5;
+  const ph = rand() * 6.28;
+  const squash = type === "slab" ? 0.3 : type === "boulder" ? 0.86 : 0.78;
+  const stretch = type === "slab" ? 1.35 : 1 + rand() * 0.25;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    let d = 1 + 0.2 * Math.sin(x * f1 + ph) * Math.cos(z * f2) + 0.13 * Math.sin(y * 3.1 + ph * 2) + (stoneNoise(x * 2.2 + seed2, z * 2.2 + y, seed2 + 2) - 0.5) * 0.34;
+    if (type === "cracked") {
+      const ridge = Math.abs(stoneNoise(x * 2.6 + seed2, (y + z) * 2.6, seed2 + 6) - 0.5);
+      d -= clamp(1 - ridge * 10, 0, 1) * 0.1;
+    }
+    if (type === "strata") {
+      d += Math.sin((y + 0.55) * 8.2 + ph) * 0.045;
+    }
+    pos.setXYZ(i, x * d * stretch, Math.max(y * d * squash, -0.55), z * d);
+  }
+  paintStone(geo, type, seed2);
+  geo.computeVertexNormals();
+  geo.computeBoundingSphere();
+  return geo;
+}
+function mergeGeos(parts, type, seed2) {
+  const pos = [];
+  const idx = [];
+  for (const g of parts) {
+    const p = g.getAttribute("position");
+    const base = pos.length / 3;
+    for (let i = 0; i < p.count; i++) pos.push(p.getX(i), p.getY(i), p.getZ(i));
+    const ix = g.getIndex();
+    if (ix) for (let i = 0; i < ix.count; i++) idx.push(base + ix.getX(i));
+    g.dispose();
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setIndex(idx);
+  paintStone(geo, type, seed2);
+  geo.computeVertexNormals();
+  geo.computeBoundingSphere();
+  return geo;
+}
+function stoneNormalTexture(seed2 = 7) {
+  const S = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = S;
+  canvas.height = S;
+  const ctx = canvas.getContext("2d");
+  const img = ctx.createImageData(S, S);
+  const h = (x, y) => stoneNoise(x / 22, y / 22, seed2) * 0.65 + stoneNoise(x / 6, y / 6, seed2 + 3) * 0.35;
+  for (let y = 0; y < S; y++) {
+    for (let x = 0; x < S; x++) {
+      const dx = h((x + 1) % S, y) - h((x + S - 1) % S, y);
+      const dy = h(x, (y + 1) % S) - h(x, (y + S - 1) % S);
+      const inv = 1 / Math.hypot(dx * 2.2, dy * 2.2, 1);
+      const o = (y * S + x) * 4;
+      img.data[o] = (-dx * 2.2 * inv * 0.5 + 0.5) * 255;
+      img.data[o + 1] = (-dy * 2.2 * inv * 0.5 + 0.5) * 255;
+      img.data[o + 2] = inv * 255;
+      img.data[o + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+function stoneMaterial() {
+  return new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.96,
+    metalness: 0,
+    flatShading: true,
+    normalMap: stoneNormalTexture(),
+    normalScale: new THREE.Vector2(0.55, 0.55),
+    envMapIntensity: 0.3
+  });
+}
+function stoneTris(geo) {
+  return Math.round((geo.getIndex()?.count ?? 0) / 3);
+}
+var StoneField = class {
+  group = new THREE.Group();
+  info = {};
+  items;
+  nearPools = /* @__PURE__ */ new Map();
+  midPool;
+  farPool;
+  nearDist;
+  maxDist;
+  timer = 0;
+  levels;
+  constructor(placements, opts = {}) {
+    const seed2 = opts.seed ?? 20261227;
+    this.items = placements;
+    this.nearDist = opts.nearDist ?? 95;
+    this.maxDist = opts.maxDist ?? 460;
+    this.levels = new Int8Array(placements.length).fill(-1);
+    this.group.name = "stone-field";
+    const mat = stoneMaterial();
+    const types = [...new Set(placements.map((p) => p.type))];
+    types.forEach((type, ti) => {
+      const cap = Math.max(1, placements.filter((p) => p.type === type).length);
+      const mesh = new THREE.InstancedMesh(
+        stoneGeometry(type, seed2 + ti * 131, 2),
+        mat,
+        cap
+      );
+      mesh.name = `stones-near-${type}`;
+      mesh.count = 0;
+      mesh.visible = false;
+      mesh.castShadow = opts.castShadow ?? true;
+      mesh.receiveShadow = true;
+      mesh.frustumCulled = false;
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      this.nearPools.set(type, mesh);
+      this.group.add(mesh);
+      this.info[`nearTris_${type}`] = stoneTris(mesh.geometry);
+    });
+    const mkShared = (detail, name) => {
+      const mesh = new THREE.InstancedMesh(
+        stoneGeometry("boulder", seed2 + 999, detail),
+        mat,
+        Math.max(1, placements.length)
+      );
+      mesh.name = name;
+      mesh.count = 0;
+      mesh.visible = false;
+      mesh.receiveShadow = detail === 1;
+      mesh.frustumCulled = false;
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      this.group.add(mesh);
+      return mesh;
+    };
+    this.midPool = mkShared(1, "stones-mid");
+    this.farPool = mkShared(0, "stones-far");
+    this.info.total = placements.length;
+    this.info.midTris = stoneTris(this.midPool.geometry);
+    this.info.farTris = stoneTris(this.farPool.geometry);
+    for (const t of types) {
+      this.info[`count_${t}`] = placements.filter((p) => p.type === t).length;
+    }
+  }
+  /** Reassign LOD pools around (x,z); returns visible tris/draws. */
+  update(x, z, force = false) {
+    const now = performance.now();
+    if (!force && now - this.timer < 250) {
+      return { tris: this.info.visibleTris ?? 0, draws: this.info.visibleDraws ?? 0 };
+    }
+    this.timer = now;
+    const m4 = new THREE.Matrix4();
+    const q = new THREE.Quaternion();
+    const e = new THREE.Euler();
+    const pos = new THREE.Vector3();
+    const scl = new THREE.Vector3();
+    const col = new THREE.Color();
+    const counts = /* @__PURE__ */ new Map();
+    let nNear = 0;
+    let nMid = 0;
+    let nFar = 0;
+    this.items.forEach((item, i) => {
+      const d = Math.hypot(item.x - x, item.z - z);
+      const prev = this.levels[i];
+      let level;
+      if (d > this.maxDist + (prev >= 0 ? 40 : 0)) level = -1;
+      else if (d < this.nearDist + (prev === 0 ? 10 : 0)) level = 0;
+      else if (d < 290 + (prev === 1 ? 15 : prev === 2 ? -15 : 0)) level = 1;
+      else level = 2;
+      this.levels[i] = level;
+      if (level < 0) return;
+      const pool = level === 0 ? this.nearPools.get(item.type) : level === 1 ? this.midPool : this.farPool;
+      const slot = counts.get(pool) ?? 0;
+      counts.set(pool, slot + 1);
+      e.set(item.tilt ?? 0, item.ry ?? 0, (item.tilt ?? 0) * 0.6);
+      q.setFromEuler(e);
+      pos.set(item.x, item.y, item.z);
+      const sy = item.type === "slab" ? item.scale : item.scale * 0.92;
+      scl.set(item.scale, sy, item.scale);
+      m4.compose(pos, q, scl);
+      pool.setMatrixAt(slot, m4);
+      const base = item.tint ?? (level === 0 ? 16777215 : item.type === "strata" ? 14202e3 : item.type === "mossy" ? 10135694 : item.type === "pebble" ? 13351060 : 12103842);
+      col.set(base).multiplyScalar(0.88 + stoneHash(item.x, item.z, 5) * 0.24);
+      pool.setColorAt(slot, col);
+      if (level === 0) nNear++;
+      else if (level === 1) nMid++;
+      else nFar++;
+    });
+    let tris = 0;
+    let draws = 0;
+    const all = [...this.nearPools.values(), this.midPool, this.farPool];
+    for (const pool of all) {
+      const n = counts.get(pool) ?? 0;
+      pool.count = n;
+      pool.visible = n > 0;
+      if (n > 0) {
+        pool.instanceMatrix.needsUpdate = true;
+        if (pool.instanceColor) pool.instanceColor.needsUpdate = true;
+        tris += n * stoneTris(pool.geometry);
+        draws++;
+      }
+    }
+    this.info.visibleTris = tris;
+    this.info.visibleDraws = draws;
+    this.info.near = nNear;
+    this.info.mid = nMid;
+    this.info.far = nFar;
+    return { tris, draws };
+  }
+  dispose() {
+    for (const pool of [...this.nearPools.values(), this.midPool, this.farPool]) {
+      pool.geometry.dispose();
+    }
+  }
+};
+
+// ../../../../tmp/stones-entry.ts
+var renderer = new THREE2.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE2.PCFSoftShadowMap;
+renderer.toneMapping = THREE2.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+document.body.appendChild(renderer.domElement);
+var scene = new THREE2.Scene();
+scene.background = new THREE2.Color(10336456);
+scene.fog = new THREE2.Fog(10336456, 60, 220);
+var camera = new THREE2.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 500);
+var sun = new THREE2.DirectionalLight(16773336, 2.8);
+sun.position.set(30, 42, 18);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -40;
+sun.shadow.camera.right = 40;
+sun.shadow.camera.top = 40;
+sun.shadow.camera.bottom = -40;
+scene.add(sun, new THREE2.HemisphereLight(12900584, 6969924, 1));
+var ground = new THREE2.Mesh(
+  new THREE2.CircleGeometry(90, 40),
+  new THREE2.MeshStandardMaterial({ color: 9075292, roughness: 1 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+var seed = 20261227;
+var field = null;
+var rowGroup = new THREE2.Group();
+scene.add(rowGroup);
+var stats = document.getElementById("stats");
+function build() {
+  if (field) {
+    scene.remove(field.group);
+    field.dispose();
+  }
+  rowGroup.clear();
+  const mat = stoneMaterial();
+  STONE_TYPES.forEach((type, i) => {
+    const m = new THREE2.Mesh(stoneGeometry(type, seed + i * 131, 2), mat);
+    m.position.set((i - 2.5) * 4.6, 0.62, 0);
+    m.scale.setScalar(1.15);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    rowGroup.add(m);
+  });
+  const placements = [];
+  let s = seed >>> 0;
+  const rand = () => {
+    s = s * 1664525 + 1013904223 >>> 0;
+    return s / 4294967296;
+  };
+  for (let i = 0; i < 260; i++) {
+    const x = (rand() - 0.5) * 110;
+    const z = -12 - rand() * 70;
+    const type = STONE_TYPES[Math.floor(rand() * 6)];
+    const scale = type === "pebble" ? 0.6 + rand() * 0.8 : 0.5 + Math.pow(rand(), 2) * 2.4;
+    placements.push({ x, y: scale * 0.3, z, scale, ry: rand() * 6.28, tilt: (rand() - 0.5) * 0.4, type });
+  }
+  field = new StoneField(placements, { seed });
+  scene.add(field.group);
+  const info = field.update(0, 14, true);
+  const per = STONE_TYPES.map((t) => `${t} near ${stoneTris(stoneGeometry(t, seed, 2))}`).join(" \xB7 ");
+  stats.textContent = `types: ${STONE_TYPES.join(" / ")}
+${per}
+mid ${field.info.midTris} \xB7 far ${field.info.farTris} tris
+field ${field.info.total} stones \xB7 visible ${info.tris} tris / ${info.draws} draws
+seed ${seed}`;
+}
+build();
+document.getElementById("bSeed").onclick = () => {
+  seed += 977;
+  build();
+};
+var angle = 0.35;
+addEventListener("pointermove", (e) => {
+  if (e.buttons) angle += e.movementX * 5e-3;
+});
+var clock = new THREE2.Clock();
+var frames = 0;
+var fpsT = 0;
+var fps = 0;
+function tick() {
+  requestAnimationFrame(tick);
+  const dt = clock.getDelta();
+  frames++;
+  fpsT += dt;
+  if (fpsT > 0.5) {
+    fps = Math.round(frames / fpsT);
+    frames = 0;
+    fpsT = 0;
+  }
+  camera.position.set(Math.sin(angle) * 26, 9.5, Math.cos(angle) * 26);
+  camera.lookAt(0, 1.2, -8);
+  field?.update(camera.position.x, camera.position.z);
+  renderer.render(scene, camera);
+  const el = document.getElementById("fps");
+  if (el) el.textContent = `${fps} FPS \xB7 ${renderer.info.render.triangles} tris \xB7 ${renderer.info.render.calls} draws`;
+}
+tick();
+window.__stonesReady = true;
+
+</script></body></html>
