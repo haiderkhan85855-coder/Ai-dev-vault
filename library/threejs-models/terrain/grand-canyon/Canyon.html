@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GRAND CANYON — Procedural Canyon Generator</title>
+<style>
+ body{margin:0;overflow:hidden;background:#1a0f0a;font-family:system-ui,sans-serif;color:#ffe9c9}
+ #hud{position:fixed;left:14px;top:14px;background:rgba(20,12,6,.78);padding:12px 16px;border-radius:12px;z-index:5}
+ #hud h1{margin:0 0 4px;font-size:20px;letter-spacing:.12em}
+ #stats{font:600 13px/1.6 monospace;white-space:pre}
+ #bar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;display:flex;gap:8px;z-index:5;flex-wrap:wrap;justify-content:center}
+ button{background:rgba(40,22,10,.9);color:#ffe9c9;border:1px solid #c98a4e;border-radius:999px;
+  padding:9px 16px;font-weight:700;cursor:pointer}
+ button:hover{background:#7a3c14}
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.180.0/build/three.module.js"}}</script>
+</head><body>
+<div id="hud"><h1>GRAND CANYON</h1><div id="stats">loading…</div></div>
+<div id="bar">
+ <button id="bSeed">New Seed</button><button id="bPalette">Palette</button>
+ <button id="bPool">Pool: On</button><button id="bLod">LOD: Auto</button>
+ <button id="bView">View: Bend</button>
+</div>
+<script type="module">
+import * as THREE from 'three';
+// Reusable canyon generator (same design as src/canyon.ts in ORVANA):
+// swept terraced cliffs, asymmetric sections tall 20-30 / low 6-14 with
+// occasional swap, irregular strata, LOD chunks ~11k/2.6k/640 tris,
+// collision boundary, 28x16 m pool hollow depth 0.35 m.
+const PROFILE=[[3,-1.6],[4,0],[5.2,.7],[6,1.2],[7,1.9],[8,2.6],[9,3.3],[10,4],
+[10.25,6.5],[10.4,8.75],[10.5,11],[11.8,11.25],[13,11.5],[13.2,14],[13.35,16],
+[13.5,18],[12.5,19],[14.2,19.6],[16,20],[16.35,23],[16.7,25.5],[17,27],
+[18.5,27.6],[20,28],[25,28.1],[32,27.5],[38,16],[45,-2]];
+const NEAR=PROFILE.map((_,i)=>i);
+const MID=[0,2,4,6,7,9,10,11,12,14,15,16,18,19,21,23,27];
+const FAR=[1,4,7,10,12,15,18,23,27];
+const PALETTES=[
+ [0x6e3528,0x9e4b2e,0xc06a3a,0xd29b6a,0xe0c29a],
+ [0x5a2e35,0x8c4038,0xb85c38,0xd98a52,0xecc088],
+ [0x4a3040,0x7a4250,0xa86a58,0xc99a72,0xe6d0a8]];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+function hash(x,y,seed=0){const v=Math.sin(x*127.1+y*311.7+seed*74.7)*43758.5453;return v-Math.floor(v)}
+function noise(x,y,seed=0){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi;
+ const u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),a=hash(xi,yi,seed),b=hash(xi+1,yi,seed),
+ c=hash(xi,yi+1,seed),d=hash(xi+1,yi+1,seed);
+ return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+function poolDepth(s,l){if(Math.abs(s)>16||Math.abs(l)>11)return 0;
+ const pts=[[-14,0],[-9,.10],[-5,.22],[-2,.35],[2,.35],[5,.22],[9,.10],[14,0]];
+ let centre=0;for(let i=0;i<pts.length-1;i++)if(s>=pts[i][0]&&s<=pts[i+1][0]){
+  const t=sstep(pts[i][0],pts[i+1][0],s);centre=pts[i][1]+(pts[i+1][1]-pts[i][1])*t;break}
+ const halfW=8+(noise(s/7,3.7,5)-.5)*3;
+ return centre*(1-sstep(4,halfW,Math.abs(l)))}
+
+// 400 m showcase path: straight -> bend -> narrow -> pool hollow
+const LENGTH=400, POOL_ARC=330;
+function sampleAt(arc){
+ const bend=sstep(110,230,arc)*46; // bend section swings right
+ const x=arc-200, z=bend-18, h=Math.sin(arc/90)*1.2;
+ const arc2=arc+2, bend2=sstep(110,230,arc2)*46;
+ let tx=2, tz=bend2-bend; const m=Math.hypot(tx,tz);
+ return {x,z,h,tx:tx/m,tz:tz/m};
+}
+class Canyon{
+ constructor(seed,paletteIdx,poolOn){
+  this.seed=seed;this.group=new THREE.Group();this.chunks=[];this.info={};
+  this.palette=PALETTES[paletteIdx].map(c=>new THREE.Color(c));
+  this.poolArc=poolOn?POOL_ARC:-1e9;
+  let st=seed>>>0;const rand=()=>{st=(Math.imul(st,1664525)+1013904223)>>>0;return st/4294967296};
+  this.sections=[];let arc=0;
+  while(arc<LENGTH){const len=90+rand()*55;
+   const swap=this.sections.length>0&&rand()<0.3;
+   const prev=this.sections[this.sections.length-1];
+   this.sections.push({start:arc,end:Math.min(LENGTH,arc+len),
+    tallSide:swap&&prev?-prev.tallSide:1,
+    tallH:20+rand()*10,lowH:6+rand()*8});arc+=len}
+  const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0});
+  const lodTris=[0,0,0];
+  for(let chunk=0;chunk<4;chunk++){
+   const geos=[this.geo(chunk,1,NEAR),this.geo(chunk,2.5,MID),this.geo(chunk,5,FAR)];
+   geos.forEach((g,i)=>lodTris[i]=Math.max(lodTris[i],g.getIndex().count/3));
+   const meshes=geos.map((g,level)=>{const mesh=new THREE.Mesh(g,mat);
+    mesh.name='canyon-chunk-'+chunk+'-lod'+level;mesh.receiveShadow=true;
+    mesh.visible=false;this.group.add(mesh);return mesh});
+   const c=sampleAt(chunk*100+50);
+   this.chunks.push({cx:c.x,cz:c.z,meshes,level:-1});
+  }
+  this.info={chunkNear:Math.round(lodTris[0]),chunkMid:Math.round(lodTris[1]),
+   chunkFar:Math.round(lodTris[2]),sections:this.sections.length,
+   swaps:this.sections.filter(s=>s.tallSide!==1).length};
+ }
+ rim(side,arc){const taper=.2+.8*sstep(0,70,arc)*sstep(LENGTH,LENGTH-70,arc);
+  let h=0,w=0;for(const sec of this.sections){
+   const d=arc<sec.start?sec.start-arc:arc>sec.end?arc-sec.end:0;
+   const ww=Math.exp(-(d*d)/(2*16*16));
+   h+=ww*(side===sec.tallSide?sec.tallH:sec.lowH);w+=ww}
+  return h/Math.max(1e-6,w)*taper}
+ colour(hNorm,band){const t=clamp(hNorm,0,1)*(this.palette.length-1);
+  const i=Math.min(this.palette.length-2,Math.floor(t));
+  return this.palette[i].clone().lerp(this.palette[i+1],t-i)
+   .multiplyScalar(.88+hash(band,7.7,this.seed)*.24)}
+ geo(chunk,spacing,profileIdx){
+  const stations=Math.round(100/spacing)+1;
+  const pos=[],col=[],uv=[],idx=[];
+  for(const side of[-1,1])for(let seg=0;seg<profileIdx.length-1;seg++){
+   const rowA=profileIdx[seg],rowB=profileIdx[seg+1],base=pos.length/3;
+   for(let i=0;i<stations;i++){
+    const arc=chunk*100+i*spacing,sm=sampleAt(clamp(arc,0,LENGTH));
+    const rx=sm.tz,rz=-sm.tx,rim=this.rim(side,arc),hs=rim/28;
+    const dPool=(arc-this.poolArc)/30,widen=4.6*Math.exp(-dPool*dPool);
+    const narrow=1-sstep(240,280,arc)*0.22+sstep(360,400,arc)*0.22; // narrow section
+    const low=rim<14;
+    const thickness=(1.1+2.2*noise(arc/90,side*5.1,32))*(low?1.9:1);
+    for(const rowIdx of[rowA,rowB]){
+     const[out0,h0]=PROFILE[rowIdx];
+     const amp=h0<0?.1:h0<4?.4:h0<20?1.3:.85;
+     const disp=amp*((noise(arc/15,h0/15+side*11,33)-.5)*2.5
+      +(noise(arc/4,h0/4+side*17,34)-.5)*1.15
+      +(noise(arc/1.3,h0/1.3+side*23,35)-.5)*.38);
+     const phase=(h0+1.1*noise(arc/35,side*9.2,36))/thickness;
+     const band=Math.floor(phase);
+     const recess=.62*sstep(.72,1,phase-band)*(h0>4&&h0<27?1:.3)*(low?.45:1);
+     const ledge=(rowIdx===11||rowIdx===12||rowIdx===16||rowIdx===17)
+      ?(noise(arc/55,rowIdx*1.7+side*3,37)-.5)*(low?2.6:1.8):0;
+     let out=(out0+disp+ledge-recess)*narrow+widen*(1-clamp(h0,0,28)/28*.55);
+     out=Math.max(out,rowIdx===0?2.6:3.4);
+     const waver=h0>0&&h0<27?(noise(arc/22,rowIdx*2.1+side*13,38)-.5)*.55:0;
+     const y=sm.h-.35+h0*hs+waver;
+     pos.push(sm.x+rx*side*out,y,sm.z+rz*side*out);
+     const c=this.colour(clamp(h0*hs/28,0,1),band);
+     const tv=.86+noise(arc/9,h0/6+side*4,39)*.28;
+     col.push(c.r*tv,c.g*tv,c.b*tv);uv.push(arc/4,(h0+out0*.4)/4);
+    }
+   }
+   for(let i=0;i<stations-1;i++){const a=base+i*2,b=a+2,c=a+1,d=b+1;
+    if(side>0)idx.push(a,b,c,b,d,c);else idx.push(a,c,b,b,c,d)}
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();
+  return g;
+ }
+ updateLod(x,z,force){
+  let tris=0,draws=0;
+  for(const ch of this.chunks){
+   const d=Math.hypot(ch.cx-x,ch.cz-z);
+   const level=force!==undefined?force:d<120?0:d<280?1:2;
+   ch.level=level;ch.meshes.forEach((m,i)=>m.visible=i===level);
+   tris+=ch.meshes[level].geometry.getIndex().count/3;draws++;
+  }
+  this.info.visibleTris=Math.round(tris);this.info.draws=draws;
+  return tris;
+ }
+ boundary(side){const pts=[];for(let arc=0;arc<=LENGTH;arc+=2){
+   const sm=sampleAt(arc);const out=7.4+4.6*Math.exp(-(((arc-this.poolArc)/30)**2))*.55;
+   pts.push({x:sm.x+sm.tz*side*out,z:sm.z-sm.tx*side*out})}return pts}
+}
+
+// scene
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x87a8c8);
+scene.fog=new THREE.Fog(0xe8b689,180,560);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.5,1500);
+const sun=new THREE.DirectionalLight(0xffb866,2.6);
+sun.position.set(-220,90,130);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-90;sun.shadow.camera.right=90;
+sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;
+scene.add(sun,sun.target);
+scene.add(new THREE.HemisphereLight(0x9db8e0,0xc08a55,1.5));
+scene.add(new THREE.AmbientLight(0xffe0c0,0.35));
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(1400,900),
+ new THREE.MeshLambertMaterial({color:0xc99a68}));
+ground.rotation.x=-Math.PI/2;ground.position.y=-2.3;ground.receiveShadow=true;
+scene.add(ground);
+
+// dirt floor ribbon + pool water
+function buildFloor(poolOn){
+ const g=new THREE.Group();
+ const pos=[],col=[],idx=[];
+ const dry=new THREE.Color(0xc9a06c),wet=new THREE.Color(0x6b4e30),mud=new THREE.Color(0x3e3a2c);
+ for(let i=0;i<=200;i++){const arc=i*2,sm=sampleAt(arc);
+  for(let li=0;li<=12;li++){const l=-15+li*2.5;
+   const x=sm.x+sm.tz*l,z=sm.z-sm.tx*l;
+   const depth=poolOn?poolDepth(arc-POOL_ARC,l):0;
+   const y=sm.h-.02-depth+(Math.abs(l)>7?(Math.abs(l)-7)*.12:0);
+   pos.push(x,y,z);
+   const c=dry.clone();if(depth>.02)c.lerp(mud,clamp(depth/.35,0,1)*.8);
+   else if(poolOn&&Math.abs(arc-POOL_ARC)<17&&Math.abs(l)<10)c.lerp(wet,.5);
+   const v=.92+noise(x/3.1,z/3.1,41)*.16;col.push(c.r*v,c.g*v,c.b*v);
+  }}
+ for(let i=0;i<200;i++)for(let li=0;li<12;li++){
+  const a=i*13+li,b=a+13;idx.push(a,b,a+1,b,b+1,a+1)}
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+ geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+ geo.setIndex(idx);geo.computeVertexNormals();
+ const floor=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true}));
+ floor.receiveShadow=true;floor.name='canyon-floor';g.add(floor);
+ if(poolOn){
+  const sm=sampleAt(POOL_ARC);
+  const wgeo=new THREE.PlaneGeometry(31,18,31,18);wgeo.rotateX(-Math.PI/2);
+  const cols=[];const pa=wgeo.getAttribute('position');
+  const shallow=new THREE.Color(0x6e8562),deep=new THREE.Color(0x26584a);
+  for(let i=0;i<pa.count;i++){const s=pa.getX(i),l=pa.getZ(i);
+   const d=poolDepth(s,l);const c=shallow.clone().lerp(deep,clamp(d/.35,0,1));
+   cols.push(c.r,c.g,c.b,d<=.005?0:.55+clamp((d-.05)/.3,0,1)*.37)}
+  wgeo.setAttribute('color',new THREE.Float32BufferAttribute(cols,4));
+  const water=new THREE.Mesh(wgeo,new THREE.MeshStandardMaterial({
+   vertexColors:true,transparent:true,depthWrite:false,roughness:.14,
+   metalness:0,emissive:0x14362e,emissiveIntensity:.5}));
+  water.position.set(sm.x,sm.h-.02,sm.z);
+  water.rotation.y=-Math.atan2(sm.tz,sm.tx);
+  water.name='canyon-pool';g.add(water);
+ }
+ return g;
+}
+
+let seed=20261227,paletteIdx=0,poolOn=true,lodMode='auto',viewIdx=0;
+let canyon=null,floor=null;
+const VIEWS=[
+ {name:'Bend',cam:[-112,11,-20],look:[16,4,8]},
+ {name:'Straight',cam:[-192,7,-18],look:[-70,5,-17]},
+ {name:'Narrow',cam:[24,9,14],look:[120,5,28]},
+ {name:'Pool',cam:[80,8,16],look:[140,1,28]},
+ {name:'Rim',cam:[-60,95,-130],look:[40,0,20]},
+];
+function rebuild(){
+ if(canyon){scene.remove(canyon.group);scene.remove(floor)}
+ canyon=new Canyon(seed,paletteIdx,poolOn);
+ floor=buildFloor(poolOn);
+ scene.add(canyon.group,floor);
+ window.__canyon=canyon;
+}
+rebuild();
+let yaw=0,pitch=0,dragging=false,lx=0,ly=0;
+addEventListener('pointerdown',e=>{dragging=true;lx=e.clientX;ly=e.clientY});
+addEventListener('pointerup',()=>dragging=false);
+addEventListener('pointermove',e=>{if(!dragging)return;
+ yaw-=(e.clientX-lx)*.004;pitch=clamp(pitch-(e.clientY-ly)*.003,-.5,.6);
+ lx=e.clientX;ly=e.clientY});
+const $=id=>document.getElementById(id);
+$('bSeed').onclick=()=>{seed=(Math.random()*1e9)|0;rebuild()};
+$('bPalette').onclick=()=>{paletteIdx=(paletteIdx+1)%PALETTES.length;rebuild()};
+$('bPool').onclick=e=>{poolOn=!poolOn;e.target.textContent='Pool: '+(poolOn?'On':'Off');rebuild()};
+$('bLod').onclick=e=>{lodMode=lodMode==='auto'?'near':lodMode==='near'?'mid':lodMode==='mid'?'far':'auto';
+ e.target.textContent='LOD: '+lodMode[0].toUpperCase()+lodMode.slice(1)};
+$('bView').onclick=e=>{viewIdx=(viewIdx+1)%VIEWS.length;yaw=0;pitch=0;
+ e.target.textContent='View: '+VIEWS[viewIdx].name};
+let frames=0,fpsT=performance.now(),fps=0;
+function tick(){
+ requestAnimationFrame(tick);
+ const v=VIEWS[viewIdx];
+ camera.position.set(...v.cam);
+ const look=new THREE.Vector3(...v.look);
+ const dir=look.clone().sub(camera.position)
+  .applyAxisAngle(new THREE.Vector3(0,1,0),yaw);
+ dir.y+=pitch*60;
+ camera.lookAt(camera.position.clone().add(dir));
+ canyon.updateLod(camera.position.x,camera.position.z,
+  lodMode==='auto'?undefined:lodMode==='near'?0:lodMode==='mid'?1:2);
+ renderer.render(scene,camera);
+ frames++;const now=performance.now();
+ if(now-fpsT>500){fps=Math.round(frames*1000/(now-fpsT));frames=0;fpsT=now;
+  const i=canyon.info;
+  $('stats').textContent=
+   `seed ${seed}  palette ${paletteIdx+1}/3  pool ${poolOn?'on':'off'}\n`+
+   `chunk tris near ${i.chunkNear} mid ${i.chunkMid} far ${i.chunkFar}\n`+
+   `visible walls ${i.visibleTris} tris / ${i.draws} draws\n`+
+   `sections ${i.sections} swaps ${i.swaps}  scene ${renderer.info.render.triangles} tris / ${renderer.info.render.calls} draws\n`+
+   `FPS ${fps}  (drag to look)`;
+ }
+}
+tick();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
