@@ -1,0 +1,1007 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#131326">
+<title>ORVANA — Comet GT</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--coral:#ff7863;--gutter:clamp(20px,4.05vw,90px)}
+body{margin:0;overflow:hidden;background:linear-gradient(#211c44,#eb8a84 42%,#202035 56%,#0c0c18);color:#fff;font-family:Arial,Helvetica,sans-serif;user-select:none}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;position:fixed;inset:0}
+canvas:active{cursor:grabbing}
+#shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,#07072152,transparent 21%,transparent 68%,#05061399 100%),radial-gradient(ellipse at center,transparent 56%,#06051b36)}
+header,footer{position:fixed;z-index:2;left:var(--gutter);right:var(--gutter);display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+header{top:clamp(22px,5.3vh,65px)}
+#brand{width:clamp(147px,14.2vw,260px);filter:drop-shadow(0 2px 10px #160c2a45)}
+#meters{display:flex;align-items:center;gap:clamp(15px,2.35vw,46px);font-variant-numeric:tabular-nums}
+.stat{display:flex;flex-direction:column;align-items:flex-end;gap:5px;position:relative}
+.stat+.stat:before{content:"";position:absolute;left:clamp(-23px,-1.16vw,-7px);top:8%;height:85%;width:1px;background:#d9d8ff47;transform:skewX(-12deg)}
+.stat b{font:600 clamp(16px,1.36vw,26px)/1 'Consolas','Courier New',monospace;letter-spacing:-.04em}
+.stat span,.kicker,.paint-title,#hint,button:after{font:600 10px/1.2 Arial,sans-serif;letter-spacing:.17em;text-transform:uppercase}
+.stat span{font-size:clamp(8px,.62vw,12px);color:#f1eeffcc}
+#fps:before{content:"";background:#80f4c5;border-radius:50%;box-shadow:0 0 8px #80f4c565;width:5px;height:5px;display:inline-block;margin:0 7px 3px 0}
+footer{bottom:clamp(24px,5.55vh,78px);align-items:flex-end}
+.kicker{font-size:clamp(9px,.73vw,13px);letter-spacing:.29em;display:flex;align-items:center;gap:11px;margin:0 0 13px 5px;color:#f2edff}
+.kicker i{width:23px;height:10px;transform:skewX(-27deg);background:linear-gradient(90deg,var(--coral) 24%, transparent 24% 38%,var(--coral) 38% 62%,transparent 62% 76%,var(--coral) 76%)}
+#name{width:clamp(192px,20vw,395px);display:block}
+.tools,.paints,.toggles{display:flex;align-items:center}
+.tools{gap:clamp(20px,2.4vw,50px);pointer-events:auto}
+.paints{gap:clamp(11px,1.15vw,23px)}
+.paint-title{font-size:10px;letter-spacing:.2em;color:#d4d1e1;margin:0 0 14px 1px}
+.paint-title strong{font-weight:600;color:white}
+.paint-title span{display:inline-block;margin:0 10px;color:var(--coral)}
+.toggles{gap:9px;border-left:1px solid #ccc4f937;padding-left:clamp(20px,2.4vw,50px)}
+button{position:relative;color:white;cursor:pointer;border:none;display:grid;place-items:center;background:none;padding:0;transition:color .18s,background-color .18s,transform .18s;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid #fff;outline-offset:6px}
+.paint{width:clamp(26px,2.18vw,42px);aspect-ratio:1;border-radius:50%;background:linear-gradient(150deg,#ffffff42 15%,transparent 47%,#06042942 75%),var(--chip);box-shadow:0 0 0 1px #ffffff3b inset,0 3px 10px #07041d99}
+.paint:before{content:"";position:absolute;inset:-5px;border:2px solid transparent;border-radius:50%}
+.paint[aria-pressed=true]:before{border-color:white}
+.toggle{width:clamp(44px,3.65vw,64px);aspect-ratio:1;border:1px solid #ded9ff40;border-radius:12px;background:#18192c9c;backdrop-filter:blur(10px)}
+.toggle svg{width:49%;height:49%;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.toggle[aria-pressed=true]{background:#ff796229;border-color:var(--coral);color:#ff947e}
+button:after{content:attr(aria-label);position:absolute;bottom:calc(100% + 12px);white-space:nowrap;padding:8px 10px;background:#0c0d1bf5;font-size:9px;letter-spacing:.1em;border-radius:6px;color:white;opacity:0;transform:translateY(3px);pointer-events:none;transition:.18s}
+.paint:after{bottom:calc(100% + 41px)}
+@media(hover:hover){button:hover{transform:translateY(-2px)}button:hover:after{opacity:1;transform:translateY(0)}.toggle:hover{border-color:#ffffffa0}}
+button:focus-visible:after{opacity:1}
+#hint{position:fixed;bottom:7.2vh;left:43%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;font-size:9px;letter-spacing:.21em;color:#e8e4ffad;pointer-events:none;transition:opacity .5s}
+#status{position:fixed;left:50%;top:50%;max-width:80vw;transform:translate(-50%,-50%);text-align:center;line-height:1.6;font-size:13px;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 1px 6px #110e21}
+@media(max-width:1050px){#hint{display:none}}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ header{top:4vh}#brand{width:clamp(106px,26vw,168px)}#meters{gap:14px}
+ .stat b{font-size:14px}.stat span{font-size:7px;letter-spacing:.11em}.stat+.stat:before{left:-7px}
+ footer{bottom:5vh;display:block}.tools{justify-content:space-between;gap:10px;margin-top:4.8vh}.toggles{gap:6px;padding-left:0;border:none}
+ #name{width:clamp(180px,43vw,280px)}.kicker{margin-bottom:9px}
+ .paint{width:clamp(22px,5.7vw,32px)}.paint-title{font-size:8px}.toggle{width:clamp(37px,10vw,48px)}
+ .toggles button:last-child:after{right:0}
+}
+@media(max-height:560px) and (orientation:landscape){header{top:5vh}footer{display:flex;bottom:5vh}#name{width:155px}.kicker{font-size:7px;margin-bottom:6px}.paint-title,#hint{display:none}.paint{width:22px}.toggle{width:36px}.stat b{font-size:14px}.stat span{font-size:7px}.tools{margin:0;gap:24px}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<canvas aria-label="Interactive 3D view of the ORVANA Comet. Drag to orbit, scroll or pinch to zoom."></canvas>
+<div id="shade"></div>
+<header>
+<svg id="brand" viewBox="0 0 251 30" role="img" aria-label="Orvana">
+<g fill="#ff7966"><path d="M0 16 12 2h25l-6 7H15l-6 7 5 6h7l7-8h10L25 29H11Z"/><path d="M17 17 28 4h7L24 17Z"/></g>
+<g fill="#fff" transform="translate(52 5) skewX(-11)">
+<path fill-rule="evenodd" d="M5 0h16q5 0 5 5v10q0 5-5 5H5q-5 0-5-5V5q0-5 5-5Zm2 5q-1 0-1 1v8q0 1 1 1h12q1 0 1-1V6q0-1-1-1Z"/>
+<path fill-rule="evenodd" d="M35 20V0h20q5 0 5 5v4q0 4-5 4l7 7h-8l-7-7h-6v7ZM41 5v4h12q1 0 1-1V6q0-1-1-1Z"/>
+<path d="M66 0h7l8 14 8-14h7L84 20h-7ZM94 20l12-20h7l12 20h-7l-2-4h-13l-2 4Zm11.5-8h8L109.5 5Z" fill-rule="evenodd"/>
+<path d="M131 20V0h6l15 13V0h6v20h-6L137 7v13Z"/><path fill-rule="evenodd" d="m165 20 12-20h7l12 20h-7l-2-4h-13l-2 4Zm11.5-8h8L180.5 5Z"/>
+</g></svg>
+<div id="meters"><div class="stat"><b id="tris">—</b><span>Triangles</span></div><div class="stat"><b id="calls">—</b><span>Draw calls</span></div><div class="stat"><b id="fps">—</b><span>FPS</span></div></div>
+</header>
+<footer>
+<div><div class="kicker"><i></i>Grand Tourer</div>
+<svg id="name" viewBox="0 0 348 50" role="img" aria-label="Comet"><text x="6" y="42" font-family="Arial,Helvetica,sans-serif" font-size="46" font-weight="800" font-style="italic" letter-spacing="3" fill="white" transform="skewX(-8)">COMET</text></svg>
+</div>
+<div class="tools">
+<div><div class="paint-title">Paint<span>/</span><strong id="finish"></strong></div><div class="paints" role="group" aria-label="Paint color"></div></div>
+<div class="toggles" role="group" aria-label="Viewer controls">
+<button class="toggle" id="orbit" aria-label="Auto-rotate" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20 8c1.6 1 2.5 2.1 2.5 3.5C22.5 14.5 18 17 12 17S1.5 14.5 1.5 11.5C1.5 8.5 6 6 12 6h3m-3-3 3 3-3 3"/><path d="m8 14-3 2 1 3"/></svg></button>
+<button class="toggle" id="drive" aria-label="Spin &amp; steer" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.4"/><path d="m12 9.5 2-6.7m.4 8.6 7 .2m-8 2.4 2 6.7m-5-6.9L5 18.5m5-7.5L4 7"/></svg></button>
+<button class="toggle" id="wire" aria-label="Wireframe" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m12 1.8 9 5.1v10.2l-9 5.1-9-5.1V6.9L12 1.8Zm0 20.4V12l9-5.1M12 12 3 6.9m0 10.2L12 1.8l9 15.3"/></svg></button>
+</div></div>
+</footer>
+<div id="hint"><svg width="15" height="20" viewBox="0 0 15 20" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="1" width="13" height="18" rx="6.5"/><path d="M7.5 5v4"/></svg>Drag to orbit</div>
+<div id="status" role="status">Loading Comet</div>
+<script>
+  // The ES module can fail before its first line when the CDN is offline.
+  window.addEventListener('error',function(event){
+    const status=document.getElementById('status');
+    if(!status.hidden && event.target instanceof HTMLScriptElement)
+      status.textContent='Three.js could not load. Check your connection and reload.';
+  },true);
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+const TAU = Math.PI * 2, { sin, cos, sqrt, abs, max, min, pow, exp, atan2 } = Math;
+const V = (x,y,z) => new THREE.Vector3(x,y,z);
+const mix = (a,b,t)=>a+(b-a)*t, sat = x=>max(0,min(1,x));
+const smooth = (a,b,x)=>{const t=sat((x-a)/(b-a)); return t*t*(3-2*t)};
+const bell = (x,r)=>exp(-(x*x)/(r*r));
+const $ = id=>document.getElementById(id);
+function randomSource(seed){
+  return ()=>{seed=(1664525*seed+1013904223)>>>0; return seed/4294967296};
+}
+// Shape-preserving cubic Hermite profiles. The local slopes vanish at extrema.
+function profile(points){
+  const slopes=points.slice(1).map(([x,y],i)=>(y-points[i][1])/(x-points[i][0]));
+  const d=points.map((_,i)=>{
+    const a=slopes[i-1]??slopes[0], b=slopes[i]??slopes.at(-1);
+    return a*b<=0?0:2*a*b/(a+b);
+  });
+  return x=>{
+    let i=0; while(i+2<points.length && x>points[i+1][0]) ++i;
+    const [a,y]=points[i], [b,z]=points[i+1], t=sat((x-a)/(b-a));
+    return mix(y,z,t*t*(3-2*t))+(b-a)*t*(1-t)*(d[i]*(1-t)-d[i+1]*t);
+  };
+}
+const samples = n=>Array.from({length:n+1},(_,i)=>i/n);
+
+// One indexed buffer per finish. A grid shares its normals internally. Splitting
+// grids at panel boundaries preserves deliberate creases and machined edges.
+class Batch {
+  constructor(){this.p=[];this.c=[];this.f=[];this.uv=[];this.index=[]}
+  vertex(pos, colour, finish, u=0,v=0){
+    this.p.push(pos.x,pos.y,pos.z);
+    this.c.push(colour.r,colour.g,colour.b);
+    this.f.push(...finish); this.uv.push(u,v);
+    return this.p.length/3-1;
+  }
+  grid(U,W,fn,color=0xffffff,finish=[.36,.5],reverse=false){
+    if(typeof U==='number')U=samples(U);
+    if(typeof W==='number')W=samples(W);
+    const start=this.p.length/3, N=W.length, solid=new THREE.Color(color);
+    for(let i=0;i<U.length;i++)for(let j=0;j<N;j++){
+      this.vertex(fn(U[i],W[j],i,j),solid,finish,U[i],W[j]);
+      if(i&&j){
+        const a=start+i*N+j,b=a-1,c=a-N,d=c-1;
+        if(reverse)this.index.push(d,b,c,b,a,c);
+        else this.index.push(d,c,b,c,a,b);
+      }
+    }
+  }
+  // Extrude a small round seal or a trim line along an arbitrary 3D curve.
+  pipe(path,r,color,n=5,finish,ref=V(0,1,0)){
+    const rings=path.map((p,i)=>{
+      const tangent=path[min(path.length-1,i+1)].clone().sub(path[max(0,i-1)]).normalize();
+      const axis=abs(tangent.dot(ref))>.995?V(0,0,1):ref;
+      const u=axis.clone().cross(tangent).normalize(), v=tangent.clone().cross(u);
+      const radius=typeof r==='function'?r(i/(path.length-1)):r;
+      return t=>p.clone().addScaledVector(u,radius*cos(t*TAU)).addScaledVector(v,radius*sin(t*TAU));
+    });
+    this.grid(path.map((_,i)=>i),n,(i,t)=>rings[i](t),color,finish);
+  }
+  ellipsoid(center,radii,color,finish,nu=14,nv=7,tilt=0){
+    this.grid(nu,nv,(a,b)=>{
+      const t=(b-.5)*Math.PI;
+      return V(cos(a*TAU)*cos(t)*radii.x,sin(t)*radii.y,sin(a*TAU)*cos(t)*radii.z)
+        .applyAxisAngle(V(0,1,0),tilt).add(center);
+    },color,finish);
+  }
+  build(){
+    const g=new THREE.BufferGeometry();
+    for(const [key,values,size] of [['position',this.p,3],['color',this.c,3],['finish',this.f,2],['uv',this.uv,2]])
+      g.setAttribute(key,new THREE.Float32BufferAttribute(values,size));
+    // Discard collapsed triangles at poles and at the tips of tapered parts.
+    const faces=[],a=V(),b=V(),c=V(),p=g.attributes.position;
+    for(let i=0;i<this.index.length;i+=3){
+      const j=this.index[i],k=this.index[i+1],l=this.index[i+2];
+      a.fromBufferAttribute(p,j); b.fromBufferAttribute(p,k); c.fromBufferAttribute(p,l);
+      if(b.sub(a).cross(c.sub(a)).lengthSq()>1e-19)faces.push(j,k,l);
+    }
+    g.setIndex(faces); g.computeVertexNormals(); g.computeBoundingSphere();
+    return g;
+  }
+  mesh(name,material,parent){
+    const mesh=new THREE.Mesh(this.build(),material);
+    mesh.name=name; mesh.castShadow=true; mesh.receiveShadow=true;
+    parent.add(mesh); return mesh;
+  }
+}
+
+function flakes(){
+  const size=256, data=new Uint8Array(size*size*4), rand=randomSource(711);
+  for(let i=0;i<data.length;i+=4){
+    data[i]=data[i+1]=data[i+2]=Math.floor(115+140*rand());
+    data[i+3]=255;
+  }
+  const t=new THREE.DataTexture(data,size,size);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping; t.magFilter=THREE.LinearFilter;
+  t.minFilter=THREE.LinearMipmapLinearFilter; t.generateMipmaps=true; t.needsUpdate=true;
+  return t;
+}
+// Metal, rubber and carbon share a shader. Two vertex channels carry PBR
+// coefficients. Only tyre vertices get the negative metalness sentinel.
+function hardwareMaterial(){
+  const mat=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,envMapIntensity:1.18});
+  mat.onBeforeCompile=shader=>{
+    const vary='varying vec2 vFinish; varying vec2 vWheelUV; varying vec3 vAxis;\n';
+    shader.vertexShader='attribute vec2 finish;\n'+vary+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n vFinish=finish; vWheelUV=uv; vAxis=normalMatrix[2];');
+    shader.fragmentShader=vary+shader.fragmentShader
+      .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=vFinish.x;')
+      .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n metalnessFactor=max(vFinish.y,0.0);')
+      .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      if(vFinish.y < 0.0){
+        float a = vWheelUV.x, w = vWheelUV.y;
+        float across=abs(w-.5);
+        float cut = sin(6.283185*(a*64.+across*4.2));
+        float tread=(smoothstep(.70,.98,cut)+.85*smoothstep(.90,1.,cos(6.283185*(w-.5)*10.)))
+                     *(1.-smoothstep(.145,.225,across));
+        float ridges=smoothstep(.735,.79,w)*sin(a*6.283185*132.);
+        diffuseColor.rgb *= 1.0-.32*tread+.036*ridges;
+        vec3 tangent=normalize(cross(normal,vAxis));
+        if(across<.21) normal=normalize(normal+tangent*(cut*.046+tread*.053));
+      }`);
+  };
+  return mat;
+}
+
+
+// Model space is in metres. Forward is -X, up is +Y, axles run along Z.
+// No scene state or renderer required. Attach the returned group to any scene
+// with an environment, then rotate wheelFL / FR about Y and their rotors about Z.
+// To extract the model, take the Three.js import, helpers and builder above
+// the scene section. Example: car.getObjectByName('wheelFL_spin').rotation.z += dt.
+function createCometCar(){
+  const car=new THREE.Group(); car.name='Comet';
+  const paint=new THREE.MeshPhysicalMaterial({
+    name:'Lacquer',color:0x058dba,metalness:.61,roughness:.325,roughnessMap:flakes(),
+    clearcoat:1,clearcoatRoughness:.105,envMapIntensity:1.25,side:THREE.DoubleSide
+  });
+  const glass=new THREE.MeshPhysicalMaterial({
+    name:'Smoked glass',color:0x040d18,metalness:.53,roughness:.145,
+    clearcoat:.82,clearcoatRoughness:.11,envMapIntensity:.65,side:THREE.DoubleSide
+  });
+  const metal=hardwareMaterial();
+  const emit=new THREE.MeshStandardMaterial({
+    name:'LED · emission',color:0x000000,emissive:0xffffff,envMapIntensity:0,
+    vertexColors:true,toneMapped:false,side:THREE.DoubleSide,fog:false
+  });
+  emit.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',
+      'totalEmissiveRadiance = vColor.rgb;');
+  };
+  const shell=new Batch(), windows=new Batch(), trim=new Batch(), lamps=new Batch();
+  const black=0x080a11, carbon=0x171a23, gun=0x383e4c, alloy=0xc0c8d4;
+  const satin=[.32,.74], polished=[.17,.92], soft=[.64,.05], dark=[.39,.26];
+  const nose=-2.435, tail=2.355, front=-1.475, rear=1.435, hubY=.385, archR=.438;
+  const width=profile([[nose,.982],[-1.95,1.044],[front,1.061],[-.76,.987],[-.15,.97],
+    [.52,.991],[rear,1.086],[1.86,1.075],[tail,1.007]]);
+  const bonnet=profile([[nose,.666],[-2.19,.723],[-1.57,.795],[-.9,.856],[-.2,.872],
+    [.76,.891],[1.62,.927],[2.06,.906],[tail,.876]]);
+  const shoulder=profile([[nose,.634],[-2.10,.765],[front,.889],[-.80,.796],[-.13,.778],
+    [.52,.819],[rear,.915],[1.95,.873],[tail,.795]]);
+  const plan=(x,q)=>x+.294*pow(q,3.35)*smooth(-1.92,nose,x)-.218*pow(q,3.5)*smooth(1.88,tail,x);
+  const bump=x=>max(bell(x-front,.58),bell(x-rear,.64));
+  const belt=(x,q)=>{
+    const deck=bonnet(x), edge=shoulder(x), peak=deck+.014+.081*bump(x)+.028*bell(x-rear,.7);
+    const ridge=.016*(1-smooth(-1.14,-.69,x))*smooth(nose,-2.03,x);
+    const inner=deck-.026*smooth(0,.64,q)+ridge*(bell(q-.47,.05)-.56*bell(q-.56,.04));
+    const rise=mix(inner,peak,smooth(.55,.858,q));
+    return mix(rise,edge,pow(sat((q-.855)/.145),2.33));
+  };
+  const top=(x,q,s=1,dy=0)=>V(plan(x,q),belt(x,q)+dy,s*q*width(x));
+  const qs=[0,.13,.285,.406,.452,.47,.49,.535,.57,.62,.68,.74,.795,.835,.868,.90,.932,.959,.98,.993,1];
+  // Non-uniform longitudinal stations trace each opening with equal angles.
+  const stations=[], spans=[];
+  function span(a,b,n){
+    const xs=samples(n).map(t=>mix(a,b,t)); spans.push(xs); stations.push(...xs.slice(0,-1));
+  }
+  function archXs(cx){return samples(24).map(t=>cx-archR*cos(Math.PI*t))}
+  span(nose,front-archR,7); stations.push(...archXs(front).slice(0,-1));
+  span(front+archR,rear-archR,21);stations.push(...archXs(rear).slice(0,-1));
+  span(rear+archR,tail,7);stations.push(tail);
+  const bottom=x=>{
+    const d=min(abs(x-front),abs(x-rear));
+    return hubY+sqrt(max(0,archR*archR-d*d));
+  };
+  const waist=(x,y)=>{
+    const t=sat((shoulder(x)-y)/.63);
+    const archDist=Math.hypot(min(abs(x-front),abs(x-rear)),max(0,y-hubY));
+    const surround=smooth(.714,.423,archDist);
+    const carve=.068*bell(x-.03,1.12)*bell(y-.371-.056*x,.158);
+    return width(x)-(.085*pow(t,1.55)+carve+.012*bell(t-.22,.061))*(1-.93*surround)
+      +(.023*surround+.013*bell(t-.14,.1))*smooth(0,.087,t)+.016*bell(y-.204,.058);
+  };
+  const side=(x,y,s,dz=0)=>V(plan(x,1),y,s*(waist(x,y)+dz));
+  const panel=(x,t,s,dz=0)=>side(x,mix(shoulder(x),bottom(x),t),s,dz);
+  const lower=(x,t,s,dz=0)=>side(x,mix(hubY,.16,t),s,dz);
+  const upperRows=[0,.095,.185,.26,.33,.43,.525,.67,.83,1], lowerRows=[0,.34,.66,.88,1];
+  for(const s of [-1,1]){
+    shell.grid(stations,qs,(x,q)=>top(x,q,s),undefined,undefined,s<0);
+    shell.grid(stations,upperRows,(x,t)=>panel(x,t,s),undefined,undefined,s<0);
+    for(const xs of spans)shell.grid(xs,lowerRows,(x,t)=>lower(x,t,s),undefined,undefined,s<0);
+    // Rolled arch lips, inner returns and shadowed liners.
+    for(const cx of [front,rear]){
+      const path=[.16,.26,.34].map(y=>[cx-archR,y]);
+      for(const x of archXs(cx))path.push([x,bottom(x)]);
+      for(const y of [.34,.26,.16])path.push([cx+archR,y]);
+      const lip=(i,dr,dz)=>{
+        const [x,y]=path[i], a=atan2(max(0,y-hubY),x-cx);
+        return side(x+dr*cos(a),y+dr*sin(a),s,dz);
+      };
+      shell.grid(path.map((_,i)=>i),[0,1,2,3],(i,k)=>
+        lip(i,[-.006,0,.018,.042][k],[-.013,.006,.008,0][k]));
+      trim.grid(path.map((_,i)=>i),[0,1,2],(i,j)=>lip(i,-.006-j*.002,-.012-[0,.057,.36][j]),black,soft);
+      trim.grid(path.map((_,i)=>i),1,(i,t)=>lip(i,0,-.31).lerp(V(cx,.33,s*.63),t),black,soft);
+    }
+    // Rockers fold outwards along the sill, with a raised blade at each end.
+    const sillX=samples(16).map(t=>mix(front+archR,rear-archR,t));
+    const sill=(x,k)=>{
+      const edge=pow(abs((x+.02)/1.018),5);
+      return side(x,[.241+.047*edge,.184+.032*edge,.138,.109,.105][k],s,
+        [-.012,.025,.061,.057,-.132][k]);
+    };
+    shell.grid(sillX,[0,1,2],sill);
+    trim.grid(sillX,[2,3],sill,carbon,satin);
+    trim.grid(sillX,[3,4],sill,black,soft);
+    // Close the exposed section at either end with matte carbon.
+    for(const x of [sillX[0],sillX.at(-1)]){
+      trim.grid([0,1,2,3,4],1,(j,k)=>sill(x,j).lerp(side(x,.206,s,-.107),k),black,soft);
+    }
+    // The seam follows the same curved surface as the door skin.
+    // Project the door seam into the exact piecewise-planar side surface,
+    // including the transition from the upper sheet to the lower return.
+    function skin(x,y,offset){
+      const xs=spans[1], i=max(0,xs.findIndex(k=>k>=x)-1);
+      const a=xs[i],b=xs[i+1],u=sat((x-a)/(b-a));
+      const p=y>hubY?panel:lower, ts=y>hubY?upperRows:lowerRows;
+      const topY=mix(p(a,0,s).y,p(b,0,s).y,u);
+      const v=sat((topY-y)/(topY-p(a,1,s).y));
+      const j=max(0,ts.findIndex(k=>k>=v)-1),lo=ts[j],hi=ts[j+1];
+      const w=(v-lo)/(hi-lo);
+      const z=mix(mix(p(a,lo,s).z,p(a,hi,s).z,w),mix(p(b,lo,s).z,p(b,hi,s).z,w),u);
+      return V(x,y,z+s*offset);
+    }
+    const seam=[[-.699,shoulder(-.699)],[-.759,.742],[-.798,.658],[-.802,.549],
+      [-.791,.429],[-.764,.321],[-.717,.262],[-.622,.238],[-.36,.23],[-.1,.231],[.24,.237],
+      [.515,.254],[.61,.29],[.68,.378],[.734,.46],[.79,.542],[.816,.624],[.823,.733],[.799,shoulder(.799)]];
+    const door=[];
+    for(let j=0;j<seam.length-1;j++){
+      const a=seam[j],b=seam[j+1];
+      for(const f of [0,.5])door.push(skin(mix(a[0],b[0],f),mix(a[1],b[1],f),.003));
+    }
+    for(const q of [.99,.972,.948,.919,.88])door.unshift(top(-.699,q,s,.003));
+    for(const q of [1,.99,.972,.948,.919,.891])door.push(top(.799,q,s,.003));
+    trim.pipe(door,.0039,black,4,dark,V(0,0,1));
+    const ornament=(x,y,l,h,color,offset)=>{
+      trim.grid(10,2,(a,b)=>side(x+l*a,y+.023*a+h*(b-.5)*pow(sin(Math.PI*a),.36),s,offset),color,satin);
+    };
+    ornament(.458,.695,.22,.033,black,.005);
+    ornament(.468,.698,.19,.013,alloy,.012);
+    // A tapered brake outlet aft of the front wheel.
+    const vent=(t,k,d=.006)=>skin(-.996+.046*(1-k)+(.038+.097*k)*t,
+      .369+.312*k+.048*t*(1-k)-.013*t*k,d);
+    trim.grid(5,10,(t,k)=>vent(t,k),black,dark);
+    for(let i=0;i<4;i++){
+      const k=.33+.17*i;
+      trim.pipe([vent(.09,k,.015),vent(.52,k+.012,.016),vent(.91,k+.021,.013)],.0065,gun,4,satin);
+    }
+    // Splitter extensions turn into the front and rear wheel openings.
+    for(const [a,b] of [[nose,front-archR],[rear+archR,tail]]){
+      trim.grid(range(a,b,7),[0,1,2,3],(x,k)=>{
+        const p=side(x,.16,s,[-.015,.018,.014,-.221][k]);
+        p.y=[.171,.142,.109,.115][k];
+        return p;
+      },carbon,dark);
+    }
+    // Pinched hood ridges run into the windscreen.
+    trim.pipe(samples(18).map(t=>top(mix(-2.27,-.86,t),.588+.05*t,s,.001)),.003,carbon,3,dark);
+  }
+  trim.grid(2,2,(a,b)=>V(mix(-2.16,2.16,a),.146,mix(-.807,.807,b)),black,soft);
+  // Aperture grid over the cabin. Rails are swept back with the screen,
+  // and roll into the compound-curved side windows above the belt line.
+  const cx=profile([[0,-1.045],[.37,.124],[.53,.595],[.68,.986],[1,1.917]]);
+  const rx=profile([[0,-.758],[.37,.198],[.53,.607],[.68,.989],[1,1.655]]);
+  const roofY=profile([[0,bonnet(-1.045)],[.11,1.008],[.275,1.235],[.39,1.32],[.51,1.345],
+    [.595,1.334],[.70,1.286],[.87,1.078],[1,bonnet(1.917)]]);
+  const edgeY=profile([[0,belt(-.758,.842)],[.103,.991],[.26,1.19],[.377,1.263],[.507,1.287],
+    [.60,1.276],[.72,1.214],[.884,1.047],[1,belt(1.655,.843)]]);
+  const railZ=profile([[0,.842*width(-.758)],[.105,.785],[.355,.652],[.54,.648],
+    [.67,.69],[.895,.836],[1,.843*width(1.655)]]);
+  const camber=q=>q*q*.74+.26*pow(q,6);
+  function screenFoot(t,q){
+    const x=mix(cx(t),rx(t),q*q);
+    return belt(x,q*railZ(t)/width(x))-mix(roofY(t),edgeY(t),camber(q));
+  }
+  const cap=(a,q,s)=>{
+    const x=mix(cx(a),rx(a),q*q), y=mix(roofY(a),edgeY(a),camber(q));
+    let v=V(x,y,s*q*railZ(a));
+    // Fit the feet of both screens exactly to the crowns of the fenders.
+    if(a<.12)v.y+=screenFoot(0,q)*smooth(.12,0,a);
+    if(a>.88)v.y+=screenFoot(1,q)*smooth(.88,1,a);
+    return v;
+  };
+  const cabinSide=(a,t,s)=>{
+    const rail=cap(a,1,s), x=rx(a)-.058*sin(a*TAU);
+    const base=top(x,.842+.06*pow(sin(Math.PI*a),.7),s,-.007);
+    const p=rail.lerp(base,t);
+    p.z+=s*.026*sin(Math.PI*t)*sin(Math.PI*a);
+    return p;
+  };
+  function range(a,b,n){return samples(n).map(k=>mix(a,b,k))}
+  for(const s of [-1,1]){
+    for(const [a,b,n,part] of [[0,.024,2,trim],[.024,.362,12,windows],[.362,.379,1,trim],
+        [.379,.663,10,shell],[.663,.68,1,trim],[.68,.966,11,windows],[.966,1,2,trim]]){
+      const rail=part===shell?1:.968;
+      part.grid(range(a,b,n),range(0,rail,9),(t,q)=>cap(t,q,s),part===trim?black:0xffffff,dark,s<0);
+      if(rail<1)shell.grid(range(a,b,n),[rail,1],(t,q)=>cap(t,q,s),undefined,undefined,s<0);
+    }
+    for(const [a,b,n,part] of [[0,.048,3,shell],[.048,.06,1,trim],[.06,.602,20,windows],
+      [.602,.63,2,trim],[.63,.811,8,windows],[.811,.832,1,trim],[.832,1,8,shell]]){
+      const at=range(a,b,n), fn=(a,t)=>cabinSide(a,t,s);
+      part.grid(at,[.095,.22,.47,.73,.952],fn,part===trim?black:0xffffff,dark,s<0);
+      shell.grid(at,[0,.058],fn,undefined,undefined,s<0);
+      trim.grid(at,[.058,.095],fn,black,dark);
+      trim.grid(at,[.952,1],fn,black,satin);
+    }
+    trim.pipe(range(.048,.832,28).map(a=>cabinSide(a,.976,s)),.008,gun,4,polished);
+    trim.pipe(range(.061,.81,28).map(a=>cabinSide(a,.078,s)),.007,black,4,dark);
+    for(const a of [.024,.362,.68,.966]){
+      trim.pipe(range(0,.972,11).map(q=>cap(a,q,s)),.008,black,4,dark);
+    }
+    for(const [start,end] of [[.024,.362],[.68,.966]])
+      trim.pipe(range(start,end,12).map(a=>cap(a,.964,s)),.012,black,4,dark);
+    // Mirror arm, painted aero housing, dark underside and recessed lens.
+    trim.pipe([V(-.592,.877,s*.865),V(-.575,.925,s*.981),V(-.531,.956,s*1.072)],.024,carbon,7,satin);
+    const at=V(-.526,.975,s*1.106);
+    trim.ellipsoid(at,V(.088,.054,.14),black,dark,14,6,-s*.28);
+    shell.ellipsoid(at.clone().add(V(-.012,.017,0)),V(.088,.05,.143),0xffffff,satin,14,6,-s*.28);
+    trim.ellipsoid(at.clone().add(V(.064,-.002,0)),V(.018,.041,.108),alloy,polished,10,5,-s*.28);
+  }
+
+
+  // End caps have a distinct rolled nose, chin, recessed waist and kick-up.
+  // Insets and lighting are evaluated on these very surfaces, including the
+  // corner sweep, so they wrap around the nose and tail when seen in profile.
+  for(const fore of [true,false]){
+    const X=fore?nose:tail, dir=fore?-1:1;
+    const relief=fore?profile([[.16,.036],[.22,.064],[.4,.006],[.52,.044],[.60,.038],[.695,0]]):
+      profile([[.16,-.044],[.34,.028],[.49,.058],[.63,.014],[.735,-.015],[.826,.018],[.916,0]]);
+    function face(q,y,out=0){
+      const a=abs(q), topY=belt(X,a), fall=smooth(topY,topY-.09,y);
+      const inset=relief(y)*fall*(1-pow(a,4));
+      const z=mix(width(X),waist(X,y),pow(a,3)*smooth(shoulder(X),shoulder(X)-.08,y));
+      return V(plan(X,a)+dir*(inset+out),y,q*z+Math.sign(q)*out*pow(a,3));
+    }
+    const Q=[...qs.slice(1).reverse().map(q=>-q),...qs];
+    shell.grid(Q,[0,.055,.12,.20,.28,.365,.44,.53,.655,.78,.9,1],
+      (q,t)=>face(q,mix(belt(X,abs(q)),.16,t)),undefined,undefined,fore);
+    // A swept inset bounded by independent top and bottom splines.
+    function inset(s,lo,hi,color,out=.009,n=12,m=3,finish=dark,batch=trim){
+      const edge=pts=>{const q=profile(pts.map((p,i)=>[i/(pts.length-1),p[0]])),
+        y=profile(pts.map((p,i)=>[i/(pts.length-1),p[1]]));return t=>[q(t),y(t)]};
+      const a=edge(lo), b=edge(hi);
+      batch.grid(n,m,(t,k)=>{
+        const p=a(t),r=b(t);
+        return face(s*mix(p[0],r[0],k),mix(p[1],r[1],k),out);
+      },color,finish);
+    }
+    function line(s,points,r,color,out=.025,batch=trim,sides=4,finish=satin){
+      const pts=points.map(([q,y])=>face(s*q,y,out));
+      batch.pipe(pts,r,color,sides,finish,V(1,0,0));
+    }
+    const splitter=(q,k)=>{
+      const f=face(q,.16),a=abs(q);
+      f.y=(fore?[.167,.127,.101,.107]:[.207,.148,.118,.124])[k]+.023*pow(a,4);
+      f.x+=dir*([-.048,.058,.056,-.164][k]-.026*a);
+      f.z*=1+[.008,.06,.059,-.02][k];
+      return f;
+    };
+    const rimQ=Q.filter((_,i)=>i%2===0);
+    trim.grid(rimQ,[0,1,2],splitter,carbon,satin);
+    trim.grid(rimQ,[2,3],splitter,black,soft);
+    for(const q of [-1,1])trim.grid([0,1,2,3],1,(i,t)=>
+      splitter(q,i).lerp(side(X,.158,q,-.15),t),black,soft);
+    for(const s of [-1,1]){
+      if(fore){
+        // Swept-back headlamp masks with a broken lower light signature.
+        inset(s,[[.393,.564],[.49,.516],[.692,.529],[.876,.552],[.977,.626]],
+          [[.393,.565],[.476,.6],[.69,.635],[.904,.664],[.977,.652]],0x090f1e,.012,17,4,polished);
+        const drl=[[.439,.565],[.482,.586],[.565,.6],[.665,.615],[.762,.627],[.852,.639],[.92,.646],[.964,.647]];
+        line(s,drl,.018,0x43667b,.028,trim);
+        line(s,drl,.0105,0xd0faff,.043,lamps,6);
+        for(let i=0;i<3;i++){
+          const q=.615+i*.093;
+          line(s,[[q,.554+i*.008],[q+.05,.561+i*.008],[q+.067,.58+i*.008]],.007,0x95eaff,.042,lamps);
+        }
+        // Central trapezoidal intake with horizontal vanes and a perimeter lip.
+        inset(s,[[0,.183],[.263,.191],[.484,.201],[.59,.235]],
+          [[0,.46],[.206,.459],[.371,.45],[.457,.432]],black,.012,15,6,soft);
+        line(s,[[0,.47],[.199,.469],[.37,.46],[.464,.443],[.546,.317],[.598,.235]],.012,gun,.024);
+        for(let i=0;i<5;i++){
+          const y=.221+i*.046,q=.533-.026*i;
+          line(s,range(0,q,6).map(t=>[t,y+.007*t]),.0065,0x303645,.025,trim,3);
+        }
+        inset(s,[[.633,.205],[.771,.201],[.903,.229],[.966,.276]],
+          [[.531,.449],[.663,.469],[.83,.481],[.965,.509]],0x090c13,.014,13,5,soft);
+        for(let i=0;i<3;i++){
+          const y=.255+i*.064;
+          line(s,[[.688-.033*i,y],[.794,y+.008],[.918,y+.035]],.011,gun,.037);
+        }
+        line(s,[[.596,.198],[.721,.176],[.856,.194],[.959,.232],[.989,.269]],.015,carbon,.029);
+        line(s,[[.91,.59],[.955,.609]],.006,0xffaa53,.043,lamps);
+        // Tiny original twin-fin badge on the nose.
+        line(s,[[.061,.576],[.038,.545],[0,.551]],.008,alloy,.018);
+      }else{
+        inset(s,[[0,.64],[.36,.641],[.73,.63],[.923,.623],[.981,.675]],
+          [[0,.787],[.386,.79],[.706,.789],[.922,.774],[.981,.762]],black,.009,17,4,polished);
+        const bar=[[0,.742],[.281,.742],[.52,.742],[.706,.739],[.831,.734],[.931,.729],[.972,.719]];
+        line(s,bar,.026,0x851225,.023,trim,5);
+        line(s,bar,.0135,0xff203e,.044,lamps,6);
+        line(s,[[.622,.682],[.757,.68],[.878,.675],[.923,.696]],.009,0xff3343,.041,lamps);
+        inset(s,[[0,.148],[.33,.153],[.786,.174],[.97,.206]],[[0,.37],[.373,.377],[.619,.45],[.91,.411]],black,.012,15,6,soft);
+        line(s,[[0,.357],[.28,.356],[.453,.378],[.61,.438],[.792,.432],[.916,.4]],.012,gun,.023);
+        line(s,[[.742,.515],[.902,.509]],.009,0xf3223d,.018,lamps);
+        // Hollow, rolled oval exhaust tips with dark inner tubes.
+        const port=face(.747*s,.302,.033);
+        const ring=(a,b)=>port.clone().add(V([-.05,.025,.043,.043,-.071][b],
+          sin(a*TAU)*[.074,.075,.069,.054,.046][b],cos(a*TAU)*[.123,.124,.117,.102,.094][b]));
+        trim.grid(24,[0,1,2,3],ring,alloy,polished);
+        trim.grid(24,[3,4],ring,black,soft);
+        trim.grid(24,1,(a,t)=>ring(a,4).lerp(port.clone().add(V(-.067,0,0)),t),black,soft);
+        for(let j=0;j<3;j++){
+          const z=s*(.094+.171*j);
+          trim.grid(3,[0,1,2,3],(u,k)=>V(2.035+.4*u,[.14,.082,.082,.14][k]+u*u*[.123,.016,.016,.123][k],
+            z+(k>1?.012:-.012)),carbon,dark);
+        }
+      }
+    }
+    if(!fore){
+      // Inset registration tablet carrying a miniature geometric monogram.
+      inset(1,[[-.246,.427],[.246,.427]],[[-.246,.583],[.246,.583]],carbon,.016,8,2,satin);
+      for(const s of [-1,1])line(s,[[.077,.541],[.036,.475],[0,.475]],.009,alloy,.039);
+    }
+  }
+  // A low, curved bridge spoiler with a cambered section.
+  for(const s of [-1,1]){
+    trim.grid(4,[0,1,2,3,4],(u,j)=>V(2.057+.106*u+[0,.104,.104,0,0][j],.876+u*.139,
+      s*(.635+[0,0,.034,.034,0][j])),carbon,satin);
+  }
+  const aero=(q,j)=>V(2.09-.184*q*q+[0,.077,.178,.191,.084,0][j]*(1-.29*abs(q)),
+    1.005+.022*pow(q,4)+[0,.019,.027,.003,-.009,0][j],q*.945);
+  shell.grid(range(-1,1,26),[0,1,2,3],aero);
+  trim.grid(range(-1,1,26),[3,4,5],aero,carbon,satin);
+  shell.mesh('Sculpted body',paint,car);
+  windows.mesh('Panoramic glazing',glass,car);
+  trim.mesh('Intakes · trim · aero',metal,car);
+  lamps.mesh('LED signatures',emit,car);
+
+
+  // Each wheel has one rotating draw and one fixed caliper draw. Both move
+  // with steering. The front and rear axles share geometry on each side.
+  for(const s of [-1,1]){
+    const wheel=new Batch(), brake=new Batch();
+    const radial=(a,r,z)=>V(r*cos(a),r*sin(a),s*z);
+    function lathe(section,n,col,pbr,uv=null){
+      const rows=uv||samples(section.length-1);
+      wheel.grid(n,rows,(u,_,i,j)=>radial(u*TAU,...section[j]),col,pbr,s>0);
+    }
+    lathe([[.285,-.129],[.334,-.132],[.37,-.112],[.382,-.094],[.385,-.071],
+      [.385,.071],[.382,.094],[.368,.118],[.344,.131],[.314,.134],[.286,.129]],56,
+      0x222329,[.69,-1],[0,.08,.17,.26,.328,.672,.74,.82,.89,.94,1]);
+    lathe([[.295,-.123],[.294,.123],[.276,.128],[.267,.109],[.269,-.115]],52,gun,satin);
+    lathe([[.28,.125],[.293,.13],[.301,.126]],56,alloy,polished);
+    lathe([[.245,.05],[.243,.074],[.126,.074],[.117,.055]],44,0x646775,[.43,.79]);
+    lathe([[.001,.098],[.101,.098],[.127,.072]],28,carbon,satin);
+    // Cross-drilled rotor dots, concentric sidewall embossing and centre lock.
+    for(let i=0;i<36;i++){
+      const a=i*TAU/36, r=i%2?.211:.226;
+      wheel.grid(4,1,(u,t)=>radial(a,r,.075).add(radial(TAU*u,t*.007,0)),0x272833,soft);
+    }
+    lathe([[.321,.132],[.324,.135],[.326,.132]],48,0x34363c,soft);
+    lathe([[.001,.146],[.045,.146],[.06,.134],[.076,.102]],24,gun,satin);
+    lathe([[.037,.148],[.044,.149],[.046,.144]],20,alloy,polished);
+    // Split forged spokes taper in depth, with a diamond-cut leading face.
+    function spoke(a,r0,r1,w0,w1,sweep,z0,z1){
+      function facet(t,k){
+        const h=mix(w0,w1,t), b=a+sweep*t;
+        const p=radial(b,mix(r0,r1,t),mix(z0,z1,t)+[-.034,-.006,0,0,-.009,-.034][k]);
+        return p.add(radial(b+Math.PI/2,h*[-1,-1,-.65,.75,1,1][k],0));
+      }
+      wheel.grid(1,[0,1,2,3,4,5],facet,0x394150,satin);
+      wheel.grid(1,[2,3],(t,k)=>facet(t,k).add(V(0,0,.001*s)),0xeaf1f6,[.235,.82]);
+    }
+    for(let j=0;j<5;j++){
+      const a=TAU*j/5+.24;
+      spoke(a,.043,.146,.034,.026,.076,.133,.153);
+      spoke(a+.029,.136,.281,.019,.013,-.176,.153,.126);
+      spoke(a+.131,.136,.281,.019,.014,.264,.152,.126);
+      wheel.ellipsoid(radial(a+.63,.062,.135),V(.012,.012,.013),alloy,polished,6,3);
+    }
+    const shoe=(u,j)=>radial(mix(-.46,.43,u),
+      [.161,.16,.176,.24,.259,.259,.16][j]-.016*pow(2*u-1,4),
+      [.044,.083,.093,.093,.081,.029,.044][j]);
+    brake.grid(9,[0,1,2,3,4,5,6],shoe,0xff4d2d,[.29,.43]);
+    for(const u of [0,1])brake.grid(1,6,(t,v,_,j)=>shoe(u,j).lerp(radial(u?.43:-.46,.21,.065),t),0xc12a15,satin);
+    const rimGeo=wheel.build(), brakeGeo=brake.build();
+    for(const isFront of [true,false]){
+      const id='wheel'+(isFront?'F':'R')+(s===1?'L':'R');
+      const pivot=new THREE.Group(); pivot.name=id;
+      pivot.position.set(isFront?front:rear,hubY,s*(isFront?.925:.948));
+      const rotor=new THREE.Mesh(rimGeo,metal); rotor.name=id+'_spin';
+      const caliper=new THREE.Mesh(brakeGeo,metal); caliper.name=id+'_caliper';
+      rotor.castShadow=true; rotor.receiveShadow=true;
+      pivot.add(rotor,caliper); car.add(pivot);
+    }
+  }
+  // Dynamic controls are kept out of the geometry builder.
+  car.userData.setPaint=hex=>paint.color.set(hex);
+  car.userData.setWireframe=enabled=>{
+    for(const material of [paint,metal,glass,emit])material.wireframe=enabled;
+  };
+  return car;
+}
+window.createCometCar=createCometCar;
+
+
+// Dusk studio and the coast use the same sun azimuth. Broad bands in the
+// reflection probe simulate the bright horizon and sky above the promenade.
+const viewYaw=.748, sunYaw=.94;
+const facing=(angle,r=1)=>V(r*sin(angle),0,-r*cos(angle));
+const skyVS=`varying vec3 vRay;
+void main(){
+  vRay=position;
+  gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);
+  gl_Position.z=gl_Position.w;
+}`;
+const noiseGLSL=`
+float hash(vec2 p){
+  vec3 p3=fract(p.xyx*.1031);
+  p3+=dot(p3,p3.yzx+33.33);
+  return fract((p3.x+p3.y)*p3.z);
+}
+float noise(vec2 p){
+  vec2 i=floor(p), f=fract(p);
+  vec2 u=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),u.x),mix(hash(i+vec2(0,1)),hash(i+1.),u.x),u.y);
+}
+float fbm(vec2 p){return .52*noise(p)+.275*noise(p*2.07+7.)+.14*noise(p*4.34)+.065*noise(p*9.1);}
+float gauss(float x){return exp(-x*x);}
+`;
+const probeFS=`
+varying vec3 vRay;
+void main(){
+  vec3 d=normalize(vRay);
+  float y=d.y, a=atan(d.x,-d.z);
+  vec3 light=mix(vec3(1.58,.45,.23),vec3(.36,.26,.64),smoothstep(.02,.35,y));
+  light=mix(light,vec3(.17,.24,.47),smoothstep(.34,1.,y));
+  float sunset=pow(max(0.,dot(d,normalize(vec3(.77,.08,-.64)))),18.);
+  light+=sunset*vec3(4.7,1.23,.44);
+  light=mix(vec3(.037,.038,.074)+.06*max(0.,y+1.),light,smoothstep(-.045,.035,y));
+  light+=vec3(1.,.78,.62)*1.28*exp(-abs(y-.075)*37.);
+  // Soft ribbon reflections and rim lights. Pre-filtered once by PMREM.
+  float strip=abs(y-.44-.105*sin(2.*a));
+  light+=vec3(1.67,2.12,3.25)*(1.-smoothstep(.031,.093,strip))*smoothstep(-.55,.55,d.z);
+  light+=vec3(2.45,2.52,2.92)*(1.-smoothstep(.056,.134,abs(y-.74+.151*d.z)))*smoothstep(.04,.32,-d.x);
+  light+=vec3(.65,.81,1.27)*smoothstep(.91,.96,y);
+  light+=vec3(1.0,.22,.105)*smoothstep(.94,.99,d.x)*2.5;
+  gl_FragColor=vec4(light,1.);
+}`;
+function skyDome(fragmentShader){
+  const mat=new THREE.ShaderMaterial({vertexShader:skyVS,fragmentShader,side:THREE.BackSide,
+    depthWrite:false,toneMapped:false});
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(60,10,6),mat);
+  dome.frustumCulled=false; return dome;
+}
+function makeProbe(renderer){
+  const env=new THREE.Scene(), dome=skyDome(probeFS);
+  env.add(dome);
+  const pmrem=new THREE.PMREMGenerator(renderer);
+  const rt=pmrem.fromScene(env,.017,.1,100);
+  pmrem.dispose(); dome.geometry.dispose(); dome.material.dispose();
+  return rt.texture;
+}
+// Sky, distant headlands and sea are calculated in angular coordinates.
+// Only the distant backdrop gets an artistic drop of the horizon.
+const panoramaFS=`
+varying vec2 vCoord;
+${noiseGLSL}
+float ridge(float a,float i){
+  float f=fbm(vec2(a*19.,i));
+  float peaks=.04+.72*gauss((a-.422)/.172)+.47*gauss((a-1.183)/.139)+.353*gauss((a-.64)/.135);
+  return (.032+.092*f)*peaks;
+}
+void main(){
+  float a=(vCoord.x-.5)*6.2831853, y=vCoord.y*.41-.135, dy=y-.03;
+  float dx=mod(a-${sunYaw.toFixed(4)}+3.141593,6.283186)-3.141593;
+  float r=length(vec2(dx,dy));
+  // Work in display space for a predictable gradient and a white solar disc.
+  vec3 col=mix(vec3(1.,.645,.458),vec3(.896,.381,.506),smoothstep(.00,.102,y));
+  col=mix(col,vec3(.354,.286,.562),smoothstep(.034,.144,y));
+  col=mix(col,vec3(.074,.081,.225),smoothstep(.10,.221,y));
+  col=mix(col,vec3(.037,.056,.141),smoothstep(.38,.95,y));
+  float clouds=fbm(vec2(sin(a*.5)*17.,y*123.+3.3*noise(vec2(sin(a)*5.,2.))));
+  float veil=smoothstep(.47,.79,clouds)*(1.-smoothstep(2.86,3.14,abs(a)))*smoothstep(.018,.078,y)*(1.-smoothstep(.148,.32,y));
+  col+=veil*vec3(.19,.092,.064);
+  col+=vec3(.157,.093,.026)*gauss(dx/.22)*gauss((y-.05)/.15);
+  col+=vec3(.27,.219,.105)*exp(-r*16.)+vec3(.174,.12,.10)*exp(-r*45.);
+  col=mix(col,vec3(1.,.975,.813),1.-smoothstep(.0208,.0216,r));
+  vec2 skyPx=vec2(a,y)*500.;
+  col+=.38*step(.997,hash(floor(skyPx)))*(1.-smoothstep(.05,.36,length(fract(skyPx)-.5)))*smoothstep(.115,.23,y);
+  if(y<.0){
+    float p=-y;
+    vec2 uv=vec2(a*74.,log(.013+p)*104.);
+    float wave=fbm(uv+12.)-.48;
+    col=mix(vec3(.646,.378,.554),vec3(.099,.126,.304),smoothstep(0.,.076,p));
+    col+=vec3(.126,.107,.124)*wave+vec3(.24,.033,.022)*gauss(dx/.34);
+    float sunpath=exp(-abs(dx+wave*.058)*25.);
+    col+=vec3(.75,.44,.213)*sunpath*(.39+1.36*smoothstep(.0,.24,wave));
+    col+=vec3(.19,.1,.13)*smoothstep(.21,.41,wave);
+  }
+  if(y<.15){
+    for(int j=0;j<3;j++){
+      float k=float(j),shift=a+.014*k;
+      float low=-.0005-.0035*k;
+      float h=ridge(shift,19.+37.*k)*(.997-.19*k)-.008*k;
+      float land=(1.-smoothstep(h-.0003,h+.001,y))*smoothstep(low-.0005,low,y);
+      vec3 rock=mix(vec3(.626,.355,.49),vec3(.165,.159,.303),k*.5);
+      rock+=.11*gauss(dx/.213);
+      col=mix(col,rock,land);
+      vec2 cell=vec2(a*640.,y*1450.);
+      float lit=step(.81,hash(floor(cell)))*(1.-smoothstep(.09,.46,length(fract(cell)-.5)));
+      if(j==2 && y<.002 && h>.002)col+=land*lit*vec3(.81,.47,.24);
+    }
+  }
+  gl_FragColor=vec4(col+(hash(gl_FragCoord.xy)-.5)/255.,1.);
+}`;
+// Cache the expensive angular sky and sea noise in a narrow panorama once.
+function coast(scene,renderer){
+  const size=min(renderer.capabilities.maxTextureSize,innerWidth>950?8192:6144);
+  const buffer=new THREE.WebGLRenderTarget(size,Math.round(size*.071),{
+    depthBuffer:false,wrapS:THREE.RepeatWrapping,minFilter:THREE.LinearFilter
+  });
+  const bake=new THREE.Scene(), lens=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+  const plane=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({
+    vertexShader:'varying vec2 vCoord; void main(){vCoord=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader:panoramaFS,depthTest:false,depthWrite:false
+  }));
+  bake.add(plane);renderer.setRenderTarget(buffer);renderer.render(bake,lens);renderer.setRenderTarget(null);
+  plane.material.dispose();plane.geometry.dispose();
+  const sky=skyDome(`
+    varying vec3 vRay; uniform sampler2D panorama;
+    void main(){
+      vec3 d=normalize(vRay);
+      vec2 uv=vec2(.5+atan(d.x,-d.z)/6.2831853,(d.y+.162)/.41);
+      vec3 c=texture2D(panorama,uv).rgb;
+      c=mix(c,vec3(.044,.052,.149),smoothstep(.22,.31,d.y));
+      gl_FragColor=vec4(c,1.);
+    }`);
+  sky.material.uniforms.panorama={value:buffer.texture};
+  sky.renderOrder=3;scene.add(sky);
+
+  // Generate split palm fronds at high resolution. A shared alpha atlas
+  // keeps the distant silhouettes at just two triangles per palm.
+  const atlas=document.createElement('canvas'),ctx=atlas.getContext('2d');
+  atlas.width=1536;atlas.height=768;
+  const rand=randomSource(234);
+  function tree(seed){
+    ctx.save();ctx.translate(seed*512,0);
+    ctx.beginPath();ctx.rect(0,0,512,768);ctx.clip();
+    const tipX=[213,262,323][seed],tipY=184;
+    ctx.fillStyle='#171429';ctx.beginPath();ctx.moveTo(244,768);
+    ctx.quadraticCurveTo(255,431,tipX-6,tipY);ctx.lineTo(tipX+6,tipY);
+    ctx.quadraticCurveTo(267,438,272,768);ctx.fill();
+    ctx.translate(tipX,tipY);
+    for(let i=0;i<12;i++){
+      ctx.save();
+      const sign=(i%2)*2-1,t=i/12;
+      ctx.scale(sign,1);ctx.rotate(-1.31+2.25*t+rand()*.21);
+      const L=127+rand()*58;
+      ctx.strokeStyle=ctx.fillStyle=i%4?'#141328':'#201930';ctx.lineWidth=3.7;
+      ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(L*.64,-L*.42,L,L*.36);ctx.stroke();
+      for(let j=0;j<37;j++){
+        const u=j/37;
+        ctx.save();ctx.translate(L*(1.28*u-.28*u*u),L*(-.84*u+1.2*u*u));
+        ctx.rotate(atan2(-.84+2.4*u,1.28-.56*u));
+        for(const s of [-1,1]){
+          const length=(.055+rand()*.117)*L*pow(sin(u*Math.PI),.55);
+          ctx.beginPath();ctx.moveTo(-3,0);
+          ctx.quadraticCurveTo(4,s*length*.67,length*(.68+rand()*.45),s*length);
+          ctx.lineTo(3,0);ctx.fill();
+        }
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  for(let i=0;i<3;i++)tree(i);
+  const map=new THREE.CanvasTexture(atlas);map.colorSpace=THREE.SRGBColorSpace;
+  const plants=new Batch();
+  function palm(angle,dist,h,lean,seed){
+    const foot=facing(angle,dist),right=facing(angle+Math.PI/2);
+    plants.grid([seed/3+.0002,(seed+1)/3-.0002],[0,1],(u,v,i)=>
+      foot.clone().addScaledVector(right,h*((i-.5)*.88+lean*v)).setY(-.44+v*h*1.315));
+  }
+  palm(.267,17.8,5.28,.08,1);palm(.311,19.2,2.85,.03,2);
+  palm(1.222,19.8,5.04,-.11,1);palm(1.176,19.1,2.85,-.1,0);
+  palm(-.93,19.5,6.11,.13,1);palm(-1.051,21.2,4.09,-.075,2);palm(2.38,18.7,5.3,.16,0);
+  const leaves=plants.mesh('Promenade palms',new THREE.MeshBasicMaterial({
+    map,alphaTest:.38,alphaToCoverage:true,side:THREE.DoubleSide,toneMapped:false,fog:false
+  }),scene);
+  leaves.castShadow=leaves.receiveShadow=false;
+}
+
+// Shadow receiver with a procedural aggregate grain, a low grazing sheen,
+// brush marks, embedded edge bands and soft contact occlusion under the tyres.
+function promenade(scene){
+  const mat=new THREE.ShadowMaterial({transparent:false,depthWrite:true});
+  // A tiling grain lookup avoids evaluating multiple octaves per road pixel.
+  const rng=randomSource(8752),texels=new Uint8Array(256*256);
+  for(let i=0;i<texels.length;i++)texels[i]=rng()*256;
+  const grainTex=new THREE.DataTexture(texels,256,256,THREE.RedFormat);
+  grainTex.wrapS=grainTex.wrapT=THREE.RepeatWrapping;
+  grainTex.magFilter=THREE.LinearFilter;
+  grainTex.generateMipmaps=true;grainTex.minFilter=THREE.LinearMipmapLinearFilter;
+  grainTex.needsUpdate=true;
+  mat.onBeforeCompile=s=>{
+    s.vertexShader='varying vec3 vRoad;\n'+s.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n vRoad=(modelMatrix*vec4(position,1.)).xyz;');
+    s.uniforms.grainTex={value:grainTex};
+    s.fragmentShader='uniform sampler2D grainTex; varying vec3 vRoad; float gauss(float x){return exp(-x*x); }\n'+
+      s.fragmentShader.replace('gl_FragColor = vec4( color, opacity * ( 1.0 - getShadowMask() ) );',`
+      vec2 p=vRoad.xz;
+      float dist=length(p);
+      float grain=texture2D(grainTex,p*.472).r*.64+texture2D(grainTex,p*.131).r*.36;
+      float aggregate=texture2D(grainTex,p*.012).r;
+      float stones=.54+.68*grain+.24*aggregate;
+      float shadow=getShadowMask();
+      vec3 outgoingLight=mix(vec3(.016,.019,.038),vec3(.045,.040,.068),shadow)*stones;
+      float line=1.-smoothstep(.048,.065,abs(dist-12.68));
+      line+=.55*(1.-smoothstep(.018,.042,abs(dist-12.88)));
+      outgoingLight+=line*.26*vec3(1.,.776,.57)*stones;
+      vec2 seam=abs(mod(p+vec2(3.,2.),vec2(6.,4.))-vec2(3.,2.));
+      float joint=1.-smoothstep(.003,.012,min(seam.x,seam.y));
+      outgoingLight*=1.-.34*joint;
+      vec3 eyeDir=normalize(vRoad-cameraPosition);
+      float az=atan(eyeDir.x,-eyeDir.z);
+      float sun=gauss((az-.94+(grain-.5)*.15)/.22);
+      float sheen=pow(1.-abs(eyeDir.y),4.);
+      vec3 pool=mix(vec3(.025,.032,.089),vec3(.325,.093,.055),sun);
+      outgoingLight+=pool*sheen*(.125+1.12*grain*grain+.31*aggregate)*(.38+.62*shadow);
+      outgoingLight+=vec3(.009,.031,.059)*gauss((p.x+2.64)/.4)*gauss((abs(p.y)-.73)/.39);
+      outgoingLight+=vec3(.075,.003,.004)*gauss((p.x-2.44)/.39)*gauss((abs(p.y)-.49)/.64);
+      float d=length(max(abs(p)-vec2(1.68,.594),vec2(0.)));
+      float ao=.96*gauss(d/.53);
+      vec2 w=abs(p-vec2(-.02,0.))-vec2(1.455,.932);
+      float contact=gauss(length(w*vec2(3.1,4.3)));
+      outgoingLight*=(1.-ao)*(1.-.92*contact);
+      gl_FragColor=vec4(outgoingLight,1.);`);
+  };
+  const ground=new THREE.Mesh(new THREE.CircleGeometry(15.4,160),mat);
+  // Submit after the opaque car so the depth test rejects hidden asphalt.
+  ground.renderOrder=2;
+  ground.name='Coastal turnout';ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+  const kerb=new Batch(), markers=new Batch();
+  const rim=(t,r,y)=>facing(t,r).setY(y);
+  kerb.grid(104,[0,1,2,3,4],(t,i)=>rim(t*TAU,[14.79,14.79,14.83,15.4,15.4][i],[-.24,.086,.12,.12,-.32][i]),0x424054);
+  for(let j=0;j<96;j++){
+    const a=j*TAU/96;
+    markers.grid(1,1,(u,v)=>rim(a+.019*u,14.777,.032+.024*v),j%3===0?0xff8059:0xffd0b0);
+  }
+  kerb.mesh('Sea wall',new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide}),scene).castShadow=false;
+  markers.mesh('Reflectors',new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false,side:THREE.DoubleSide}),scene).castShadow=false;
+}
+
+function launch(){
+  const renderer=new THREE.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:true,alpha:false,powerPreference:'high-performance'});
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.02;
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=THREE.PCFShadowMap;
+  renderer.shadowMap.autoUpdate=false;
+  renderer.shadowMap.needsUpdate=true;
+  const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(30,1,.09,100);
+  scene.fog=new THREE.FogExp2(0x8e718c,.010);
+  scene.environment=makeProbe(renderer);
+  const skyLight=new THREE.HemisphereLight(0xd6deff,0x776294,1.05);
+  const sun=new THREE.DirectionalLight(0xffb67c,2.36);
+  sun.position.copy(facing(sunYaw,7)).setY(4.87);
+  sun.castShadow=true;sun.shadow.mapSize.set(768,768);sun.shadow.radius=3.8;
+  Object.assign(sun.shadow.camera,{left:-4,right:4,top:3.4,bottom:-3.4,near:.5,far:20});
+  sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0004;sun.shadow.normalBias=.014;
+  const fill=new THREE.DirectionalLight(0xaacbff,1.14);
+  fill.position.set(-3,4,4);
+  scene.add(skyLight,sun,fill);
+  promenade(scene); coast(scene,renderer);
+  const car=createCometCar(); scene.add(car);
+  const pivots=['wheelFL','wheelFR','wheelRL','wheelRR'].map(n=>car.getObjectByName(n));
+  const rotors=pivots.map(p=>p.getObjectByName(p.name+'_spin'));
+  const controls=new OrbitControls(camera,renderer.domElement);
+  controls.target.set(-.116,.678,0);
+  camera.position.copy(facing(viewYaw,-9.45)).add(controls.target);camera.position.y=1.93;
+  controls.enablePan=false;controls.enableDamping=true;controls.dampingFactor=.077;
+  controls.autoRotateSpeed=.74;
+  controls.minDistance=4.75;controls.maxDistance=15;controls.maxPolarAngle=Math.PI/2+.012;
+  controls.minPolarAngle=.17;
+  controls.addEventListener('start',()=>{$('hint').style.opacity=0});
+  let nativeRatio=1,motionRatio=1,lastMotion=-1000;
+  function resize(){
+    const aspect=innerWidth/innerHeight;
+    nativeRatio=min(1.8,devicePixelRatio,sqrt(3.5e6/(innerWidth*innerHeight)));
+    motionRatio=nativeRatio;
+    renderer.setPixelRatio(nativeRatio);
+    renderer.setSize(innerWidth,innerHeight,false);
+    camera.aspect=aspect;
+    camera.fov=2*Math.atan(max(3.20/aspect,1.54)/9.45)*180/Math.PI;
+    camera.setViewOffset(innerWidth,innerHeight,0,aspect < 1 ? .05*innerHeight : 0,innerWidth,innerHeight);
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize',resize);resize();controls.update();
+
+  const paints=[
+    ['Lagoon',0x009bba,'#05bad4'],['Solar flare',0xe64223,'#ff573e'],
+    ['Amethyst',0x6632cd,'#9058ff'],['Pearl',0xd5deed,'#edf2fe'],['Obsidian',0x161924,'#303440']
+  ];
+  const row=document.querySelector('.paints');
+  for(const [name,hex,chip] of paints){
+    const btn=document.createElement('button');btn.className='paint';
+    btn.style.setProperty('--chip',chip);btn.setAttribute('aria-label',name);
+    btn.onclick=()=>{
+      for(const el of row.children)el.setAttribute('aria-pressed',el===btn);
+      $('finish').textContent=name;car.userData.setPaint(hex);
+    };
+    row.append(btn);
+  }
+  row.firstChild.click();
+  let driving=false, driveTime=0,lastShadow=0;
+  function toggle(id,onChange){
+    const btn=$(id);
+    btn.onclick=()=>{
+      const active=btn.getAttribute('aria-pressed')!=='true';
+      btn.setAttribute('aria-pressed',active);onChange(active);
+    };
+  }
+  toggle('orbit',on=>{controls.autoRotate=on;$('hint').style.opacity=0});
+  toggle('drive',on=>{
+    driving=on;
+    if(!on){pivots[0].rotation.y=pivots[1].rotation.y=0;driveTime=0;renderer.shadowMap.needsUpdate=true}
+  });
+  toggle('wire',on=>{car.userData.setWireframe(on)});
+
+  // Count actual car submissions in the main colour pass. Shadow casters
+  // use onBeforeShadow instead. Wireframe retains the solid topology count.
+  let triangles=0,calls=0,logged=false;
+  car.traverse(obj=>{
+    if(!obj.isMesh)return;
+    triangles+=obj.geometry.index.count/3;
+    obj.onAfterRender=(r,s,cam)=>{if(cam===camera)++calls};
+  });
+  $('tris').textContent=triangles.toLocaleString('en-US');
+  let previous=performance.now(),start=previous,frames=0,hasFps=false,lastReport=0;
+  renderer.setAnimationLoop(now=>{
+    const dt=min(.08,max(0,(now-previous)/1000));previous=now;
+    if(controls.update(dt)||driving)lastMotion=now;
+    // Drop fill cost under load during animation, restore full still quality.
+    const active=now-lastMotion<300;
+    const ratio=active?motionRatio:nativeRatio;
+    if(Math.abs(renderer.getPixelRatio()-ratio)>.01)renderer.setPixelRatio(ratio);
+    if(driving){
+      driveTime+=dt;
+      pivots[0].rotation.y=pivots[1].rotation.y=.238*sin(driveTime*1.39);
+      for(const rotor of rotors)rotor.rotation.z+=dt*5.15;
+      if(now-lastShadow>115){renderer.shadowMap.needsUpdate=true;lastShadow=now}
+    }
+    calls=0;renderer.render(scene,camera);
+    if(!logged){
+      console.info('[ORVANA] Comet | main pass | '+triangles+' triangles | '+calls+' draw calls | target 60 FPS');
+      console.info('[ORVANA] Whole scene | '+renderer.info.render.triangles+' triangles | '+renderer.info.render.calls+' draws');
+      console.assert(triangles>=25000&&triangles<=40000&&calls<=12,'Car outside budget');
+      $('status').hidden=true;logged=true;start=performance.now();
+    }
+    if($('calls').textContent!==String(calls))$('calls').textContent=calls;
+    frames++;
+    if(now-start>=900){
+      const fps=Math.round(1000*frames/(now-start));
+      $('fps').textContent=fps;
+      if(fps>3&&fps<54&&(active||motionRatio===nativeRatio)){
+        const floor=min(nativeRatio,max(.66,nativeRatio*.55));
+        motionRatio=max(floor,ratio*max(.72,sqrt(fps/60)));
+      }
+      if(!hasFps || now-lastReport>10000){
+        console.info('[ORVANA] Measured FPS:',fps,'| render scale:',ratio.toFixed(2));
+        lastReport=now;hasFps=true;
+      }
+      start=now;frames=0;
+    }
+  });
+}
+try{launch()}catch(error){
+  $('status').textContent='Unable to start WebGL 2. Check graphics acceleration and reload.';
+  console.error(error);
+}
+</script>
+</body>
+</html>
