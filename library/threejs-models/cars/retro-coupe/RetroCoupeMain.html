@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retro wedge coupe in 3D</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#a8abad}
+nav{position:fixed;bottom:16px;left:0;right:0;display:flex;gap:8px;justify-content:center}
+button{font:600 14px system-ui,sans-serif;padding:10px 16px;border:0;border-radius:6px;background:#0A0B0D;color:#fff}
+button:focus-visible{outline:3px solid #FF6A13}</style></head><body>
+<nav><button data-v="hero">3/4</button><button data-v="front">Front</button><button data-v="side">Side</button><button data-v="rear">Rear</button><button data-v="top">Top</button></nav>
+<!--
+MEASUREMENTS (metres). Estimated from one 3/4 photo (1344x756), scaled by a 0.67 m tyre (~97 px front, ~76 px rear).
+Length 4.46 | body width 1.93 | height 1.31 | wheelbase 2.58 | front overhang 0.94 | rear overhang 0.94
+Ground clearance 0.20 (splitter 0.11) | hood 1.34 | cowl x=+0.90 h=0.90 | roof x=+0.08..-0.80 h=1.26-1.31
+Fastback ends x=-1.98 h=0.97 | tyre R .335 W .26 | arch R .385 | axles x=+1.30 / -1.28 | track 1.64
+Light bar 1.52 x 0.11, centre h .62 | grille 1.20 x .18 | side stripe h .50-.53 | splitter 1.90 wide
+Skirt x +.90..-.88 h .13-.21 | spoiler 1.74 wide h 1.14 | mirrors x .70 h .96 | handle x -.45 h .74
+Rear face, diffuser, exhausts and roof plan are not visible in the photo, so they are designed to match.
+-->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z);
+const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);
+R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;document.body.appendChild(R.domElement);
+const S=new T.Scene();S.background=new T.Color(0xa8abad);
+const env=new T.Scene();env.background=new T.Color(0x3a3d40);
+[[0,8,0,9,5],[-8,3,0,2,7],[8,3,0,2,7],[0,3,-8,10,2],[0,2,8,6,3]].forEach(([x,y,z,w,h])=>{const p=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:0x767c83,side:2}));p.position.set(x,y,z);p.lookAt(0,0,0);env.add(p)});
+S.environment=new T.PMREMGenerator(R).fromScene(env,.03).texture;
+const col=h=>new T.Color(h).convertSRGBToLinear();
+const M=(c,me,ro,cc=1)=>new T.MeshPhysicalMaterial({color:col(c),metalness:me,roughness:ro,clearcoat:cc,clearcoatRoughness:.06,side:2});
+const silver=M('#6d737a',.68,.45),dark=M('#2b2e32',.55,.42),black=M('#0A0B0D',.3,.28),orange=M('#FF6A13',.2,.32),glass=M('#060b11',.12,.18),white=M('#d7dade',.45,.32),tyre=M('#0d0d0e',0,.85,0);
+silver.envMapIntensity=.7;glass.envMapIntensity=.25;glass.clearcoat=1;
+const car=new T.Group();S.add(car);
+function add(g,m,p=car){const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+function tube(pts,r,m,p){const c=new T.CatmullRomCurve3(pts.map(a=>V(...a)),false,'catmullrom',.1);add(new T.TubeGeometry(c,Math.max(8,pts.length*2),r,5),m,p);if(r>.02)[pts[0],pts[pts.length-1]].forEach(a=>add(new T.SphereGeometry(r,8,6),m,p).position.set(...a))}
+const both=f=>[-1,1].forEach(f);
+function poly(pts,m){const g=new T.BufferGeometry(),a=[];for(let i=1;i<pts.length-1;i++)a.push(...pts[0],...pts[i],...pts[i+1]);g.setAttribute('position',new T.Float32BufferAttribute(a,3));g.computeVertexNormals();add(g,m)}
+function lerp(tab,x){if(x<=tab[0][0])return tab[0].slice(1);for(let i=1;i<tab.length;i++)if(x<=tab[i][0]){const a=tab[i-1],b=tab[i],t=(x-a[0])/(b[0]-a[0]);return a.slice(1).map((v,k)=>v+(b[k+1]-v)*t)}return tab[tab.length-1].slice(1)}
+/* loft: half sections [z,y], mirrored; one mesh per material */
+function loft(xs,sec,mat){const by=new Map();
+ const rows=xs.map(x=>{const h=sec(x);return{x,n:h.length,p:h.concat(h.slice(1,-1).reverse().map(q=>[-q[0],q[1]]))}});
+ const L=rows[0].p.length,n=rows[0].n;
+ for(let i=0;i<rows.length-1;i++)for(let j=0;j<L;j++){const s=j<n-1?j:L-1-j,m=mat(s,(rows[i].x+rows[i+1].x)/2);
+  if(!by.has(m))by.set(m,{v:[],id:[],map:{}});const b=by.get(m);
+  const id=(r,k)=>{const key=r+'_'+k;if(!(key in b.map)){b.map[key]=b.v.length/3;b.v.push(rows[r].x,rows[r].p[k][1],rows[r].p[k][0])}return b.map[key]};
+  const a=id(i,j),c=id(i+1,j),d=id(i+1,(j+1)%L),e=id(i,(j+1)%L);b.id.push(a,c,d,a,d,e)}
+ by.forEach((b,m)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.v,3));g.setIndex(b.id);g.computeVertexNormals();add(g,m)});
+ return rows}
+const range=(a,b,n)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n);
+/* body stations: x, halfW, bottom, shoulder, deck */
+const ST=[[-2.22,.85,.38,.86,.92],[-2.17,.90,.33,.88,.94],[-1.8,.93,.24,.92,.97],[-1.3,.94,.20,.92,.96],[-.85,.91,.20,.89,.93],[-.5,.88,.20,.87,.91],[.2,.89,.20,.86,.90],[.8,.90,.20,.84,.90],[1.3,.92,.20,.80,.85],[1.7,.91,.20,.76,.80],[2.1,.88,.22,.70,.74],[2.2,.85,.25,.68,.71],[2.24,.81,.28,.66,.69]];
+const AX=[1.3,-1.28];
+const flare=x=>.025*Math.exp(-(((x-1.3)/.4)**2))+.035*Math.exp(-(((x+1.28)/.45)**2));
+function body(x){const[w,b,s,d]=lerp(ST,x),g=flare(x);let A=0;AX.forEach(a=>{const q=.385**2-(x-a)**2;if(q>0)A=.335+Math.sqrt(q)});
+ const c=y=>Math.max(y,A,b);
+ return[[0,b],[.6,b],[.62,c(b+.01)],[w*.95,c(b+.02)],[w*.99+g,c(b+.09)],[w+g,c(.50)],[w+g+.003,c(.53)],[w+g,c(.66)],[w*.97+g,c(s)],[w*.9+g*.5,d-.012],[w*.55,d],[0,d+.014]]}
+const rows=loft(range(-2.22,2.24,110),body,j=>j<3?black:j<5?dark:j==5?orange:silver);
+[rows[0],rows[rows.length-1]].forEach(r=>{const c=[r.x,.55,0];r.p.forEach((q,j)=>{const n=r.p[(j+1)%r.p.length];poly([c,[r.x,q[1],q[0]],[r.x,n[1],n[0]]],black)})});
+/* glasshouse: x, baseHalfW, topHalfW, baseY, topY */
+const GH=[[-1.98,.74,.62,.93,.975],[-1.4,.77,.60,.90,1.14],[-.8,.79,.62,.87,1.26],[-.35,.80,.64,.85,1.30],[.08,.80,.64,.85,1.27],[.5,.81,.70,.86,1.10],[.92,.82,.78,.87,.895]];
+const gs=x=>{const[wb,wt,yb,yt]=lerp(GH,x);return[[wb,yb],[wt+.025,yt-.05],[wt-.04,yt],[wt*.5,yt+.02],[0,yt+.028]]};
+loft(range(-1.98,.92,56),gs,(j,x)=>j>0&&x<.08&&x>-.82?silver:glass);
+const gp=(x,t,s,o=.008)=>{const p=gs(x);return[x,p[0][1]+(p[1][1]-p[0][1])*t,s*(p[0][0]+(p[1][0]-p[0][0])*t+o)]};
+both(s=>{
+ tube([.92,.5,.08,-.35,-.8,-1.4,-1.98].map(x=>gp(x,1,s)),.022,silver);
+ tube([.9,.3,-.3,-.9,-1.5,-1.96].map(x=>gp(x,.03,s)),.014,black);
+ tube([gp(-.45,0,s),gp(-.58,1,s)],.03,black);
+ for(let i=0;i<7;i++){const x=-.78-i*.13;tube([gp(x,.93,s,.022),gp(x-.11,.52,s,.022),gp(x-.21,.1,s,.022)],.024,black)}
+ poly([gp(-1.55,0,s,.014),gp(-1.98,0,s,.014),gp(-1.98,1,s,.014),gp(-1.62,.8,s,.014)],silver);
+ /* side surface helpers */
+ const q=(x,y,o=.004)=>[x,y,s*(lerp(ST,x)[0]+flare(x)+o)];
+ /* door seams, handle */
+ tube([q(.78,.82),q(.76,.6),q(.74,.3),q(.3,.27),q(-.5,.27),q(-.66,.34),q(-.66,.6),q(-.62,.86)],.005,black);
+ tube([q(-.4,.74,.012),q(-.54,.74,.012)],.017,black);
+ /* side intakes behind door */
+ [[.73,.60],[.46,.29]].forEach(([hi,lo])=>{poly([q(-.7,hi,.006),q(-.9,hi,.006),q(-.93,lo,.006),q(-.64,lo,.006)],black);tube([q(-.7,hi),q(-.9,hi),q(-.93,lo),q(-.64,lo),q(-.7,hi)],.012,dark)});
+ /* arch lips */
+ AX.forEach(a=>tube(range(-.12,Math.PI+.12,24).map(t=>q(a+Math.cos(t)*.395,.335+Math.sin(t)*.395,.006)),.022,dark));
+ /* skirt */
+ poly([[.88,.23,s*.90],[.88,.115,s*.93],[-.86,.115,s*.95],[-.86,.23,s*.92]],dark);
+ poly([[.88,.145,s*.935],[.88,.115,s*.935],[-.86,.115,s*.955],[-.86,.145,s*.955]],orange);
+ /* mirrors */
+ tube([[.68,.9,s*.84],[.7,.96,s*.98]],.022,black);
+ const m=add(new T.BoxGeometry(.09,.12,.20),black);m.position.set(.69,.98,s*1.03);
+ const mf=add(new T.BoxGeometry(.012,.095,.17),glass);mf.position.set(.64,.98,s*1.03);
+ /* splitter end fins and corner canards */
+ poly([[2.34,.11,s*.9],[1.82,.11,s*.97],[1.82,.3,s*.95],[1.98,.16,s*.96]],dark);
+ tube([[2.25,.33,s*.62],[2.36,.14,s*.72]],.018,orange);
+ /* bonnet vents */
+ [[1.25,.5],[1.55,.34]].forEach(([x,z])=>{const h=u=>lerp(ST,u)[3]+.018;poly([[x+.2,h(x+.2),s*z],[x-.1,h(x-.1),s*(z+.09)],[x-.1,h(x-.1),s*(z-.03)]],black);tube([[x+.2,h(x+.2),s*z],[x-.1,h(x-.1)+.025,s*(z+.09)]],.009,silver)});
+ /* spoiler end plates */
+ poly([[-1.82,.95,s*.87],[-2.02,1.19,s*.87],[-2.27,1.19,s*.87],[-2.2,.92,s*.87]],silver);
+ /* exhausts */
+ [.42,.58].forEach(z=>{const e=add(new T.CylinderGeometry(.065,.065,.18,20,1,true),white);e.rotation.z=Math.PI/2;e.position.set(-2.21,.31,s*z);const i=add(new T.CircleGeometry(.055,20),tyre);i.rotation.y=-Math.PI/2;i.position.set(-2.2,.31,s*z)});
+});
+/* splitter, wing, diffuser: lofted blades */
+function blade(tab,m){loft(range(tab[0][0],tab[tab.length-1][0],16),x=>{const[w,y,t]=lerp(tab,x);return[[0,y-t],[w-.02,y-t],[w,y],[w-.02,y+t],[0,y+t]]},()=>m)}
+blade([[1.8,.94,.145,.04],[2.12,.95,.14,.04],[2.3,.86,.135,.032],[2.37,.70,.13,.024]],black);
+blade([[2.18,.93,.102,.008],[2.3,.85,.10,.008],[2.375,.68,.098,.007]],orange);
+blade([[-2.3,.87,1.14,.012],[-2.18,.87,1.14,.028],[-2.02,.87,1.125,.008]],silver);
+both(s=>tube([[-2.1,.93,s*.45],[-2.17,1.13,s*.45]],.022,black));
+blade([[-2.3,.82,.20,.01],[-2.1,.86,.19,.025],[-1.8,.82,.23,.015]],black);
+[-.72,-.27,0,.27,.72].forEach(z=>tube([[-1.85,.21,z],[-2.32,.12,z]],.018,black));
+tube([[-2.31,.2,-.82],[-2.31,.2,.82]],.014,orange);
+/* front fascia: light housing, grille, stripe */
+tube([[2.245,.695,-.78],[2.245,.695,.78]],.018,silver);
+tube([[2.25,.545,-.79],[2.25,.545,.79]],.012,white);
+tube([[2.255,.515,-.82],[2.255,.515,.82]],.011,orange);
+for(let i=0;i<4;i++)tube([[2.248,.27+i*.052,-.6],[2.248,.27+i*.052,.6]],.008,dark);
+for(let z=-.6;z<=.61;z+=.1)tube([[2.246,.26,z],[2.246,.44,z]],.004,dark);
+const led=new T.MeshBasicMaterial({color:0xf4faff,toneMapped:false}),red=new T.MeshBasicMaterial({color:0xff1a10,toneMapped:false});
+function px(x,y,z,m,r){const o=new T.Mesh(new T.PlaneGeometry(.021,.022),m);o.position.set(x,y,z);o.rotation.y=r;car.add(o)}
+[[-.75,-.52],[-.47,.47],[.52,.75]].forEach(([a,b])=>{for(let z=a;z<=b;z+=.028)for(let k=0;k<4;k++)px(2.247,.578+k*.028,z,led,Math.PI/2)});
+for(let z=-.74;z<=.741;z+=.03)for(let k=0;k<3;k++)px(-2.225,.70+k*.029,z,red,-Math.PI/2);
+tube([[-2.23,.515,-.84],[-2.23,.515,.84]],.01,orange);
+/* wipers */
+[[-.45,.12],[.1,.62]].forEach(([a,b])=>{const y=x=>lerp(GH,x)[3]+.045;tube([[.9,y(.9),a],[.72,y(.72),b]],.009,black);tube([[.78,y(.78),a+.1],[.68,y(.68),b+.06]],.012,black)});
+/* wheels */
+function wheel(x,s){const w=new T.Group();w.name='wheel';w.position.set(x,.335,s*.82);if(s<0)w.rotation.y=Math.PI;car.add(w);
+ const lathe=(p,m)=>add(new T.LatheGeometry(p.map(a=>new T.Vector2(...a)),36),m,w).rotation.x=Math.PI/2;
+ lathe([[.245,-.12],[.3,-.135],[.33,-.11],[.335,-.04],[.33,0],[.335,.04],[.33,.11],[.3,.135],[.245,.12]],tyre);
+ lathe([[.245,-.11],[.22,-.1],[.22,.08],[.245,.12]],white);
+ const ring=(r,t,z,m,arc=Math.PI*2)=>{const o=add(new T.TorusGeometry(r,t,6,36,arc),m,w);o.position.z=z;return o};
+ const disc=(r0,r1,z,m)=>{add(new T.RingGeometry(r0,r1,36),m,w).position.z=z};
+ disc(0,.23,.02,black);disc(.165,.242,.115,white);ring(.243,.009,.12,white);ring(.165,.009,.118,white);
+ for(let i=0;i<30;i++){const a=i/30*Math.PI*2;tube([[Math.cos(a)*.18,Math.sin(a)*.18,.117],[Math.cos(a)*.225,Math.sin(a)*.225,.117]],.0065,black,w)}
+ for(let i=0;i<6;i++){const a=i/6*Math.PI*2;[-.09,.09].forEach(d=>tube([[Math.cos(a+d*1.5)*.05,Math.sin(a+d*1.5)*.05,.125],[Math.cos(a+d)*.165,Math.sin(a+d)*.165,.11]],.014,white,w))}
+ ring(.14,.028,.06,orange,1.3).rotation.z=s>0?2.5:-.6;
+ disc(0,.062,.132,black);ring(.062,.014,.135,orange);ring(.028,.007,.14,white)}
+AX.forEach(x=>both(s=>wheel(x,s)));
+
+/* ---- optimization: merge every mesh by material (body 8 draws, each wheel <=4) ---- */
+function mergeRoot(root,skipWheels){
+  root.updateMatrixWorld(true);
+  const inv=new T.Matrix4().getInverse(root.matrixWorld),groups=new Map(),kill=[];
+  root.traverse(o=>{
+    if(o===root)return;
+    if(skipWheels&&o.name==='wheel'){o.traverse(c=>{if(c.isMesh)c.userData.keep=1});return}
+    if(!o.isMesh||(skipWheels&&o.userData.keep))return;
+    kill.push(o);
+    let g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();
+    g.applyMatrix4(new T.Matrix4().multiplyMatrices(inv,o.matrixWorld));
+    if(!groups.has(o.material))groups.set(o.material,[]);
+    groups.get(o.material).push(g);
+  });
+  kill.forEach(o=>o.parent.remove(o));
+  groups.forEach((gs,mat)=>{
+    let n=0;gs.forEach(g=>n+=g.attributes.position.count);
+    const pos=new Float32Array(n*3),nor=new Float32Array(n*3),uv=new Float32Array(n*2);let off=0;
+    gs.forEach(g=>{
+      pos.set(g.attributes.position.array,off*3);
+      if(g.attributes.normal)nor.set(g.attributes.normal.array,off*3);
+      if(g.attributes.uv)uv.set(g.attributes.uv.array,off*2);
+      off+=g.attributes.position.count;
+    });
+    const g=new T.BufferGeometry();
+    g.setAttribute('position',new T.BufferAttribute(pos,3));
+    g.setAttribute('normal',new T.BufferAttribute(nor,3));
+    g.setAttribute('uv',new T.BufferAttribute(uv,2));
+    const m=new T.Mesh(g,mat);m.castShadow=m.receiveShadow=true;root.add(m);
+  });
+}
+mergeRoot(car,true);
+car.children.filter(o=>o.name==='wheel').forEach(w=>mergeRoot(w,false));
+let _tris=0,_draws=0;car.traverse(o=>{if(o.isMesh){_draws++;_tris+=o.geometry.attributes.position.count/3}});
+window.__stats={tris:_tris,draws:_draws};
+const hud=document.createElement('div');hud.textContent=_tris.toLocaleString()+' tris · '+_draws+' draws';
+hud.style.cssText='position:fixed;top:12px;left:12px;font:600 13px system-ui;color:#fff;background:#0A0B0D;padding:6px 10px;border-radius:6px';
+document.body.appendChild(hud);
+window.__ready=true;
+/* lights, ground */
+S.add(new T.HemisphereLight(0xffffff,0x55555a,.35));
+const L=new T.DirectionalLight(0xffffff,1.1);L.position.set(3,7,-4);L.castShadow=true;L.shadow.mapSize.set(2048,2048);L.shadow.radius=6;L.shadow.bias=-.0005;
+Object.assign(L.shadow.camera,{left:-4,right:4,top:4,bottom:-4});S.add(L);
+const floor=new T.Mesh(new T.PlaneGeometry(40,40),new T.ShadowMaterial({opacity:.28}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;S.add(floor);
+const C=new T.PerspectiveCamera(28,innerWidth/innerHeight,.1,100),O=new T.OrbitControls(C,R.domElement);O.enableDamping=true;O.maxPolarAngle=1.55;
+const VIEWS={hero:[6.4,2.2,-6],front:[9,.9,0],side:[0,.9,-9.5],rear:[-9,1.2,0],top:[0,11,-.01]};
+let cur='hero';
+function view(n){cur=n;const k=Math.max(1,1.4/C.aspect);O.target.set(0,.6,0);C.position.set(...VIEWS[n]).sub(O.target).multiplyScalar(k).add(O.target);O.update()}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>view(b.dataset.v));
+addEventListener('resize',()=>{C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();R.setSize(innerWidth,innerHeight);view(cur)});
+view('hero');
+R.setAnimationLoop(()=>{O.update();R.render(S,C)});
+</script></body></html>
