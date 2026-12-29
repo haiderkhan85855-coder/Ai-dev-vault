@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retro coupe front clip — OPTIMIZED v2 detail-restored ~25-30k</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#bdbec0;font:12px/1.5 system-ui,sans-serif}
+  canvas{display:block}
+  #hud{position:fixed;left:14px;top:12px;padding:9px 13px;background:#111c;color:#eee;border-radius:8px;border-left:3px solid #d8692c}
+  #hud b{font-size:13px}
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<div id="hud"><b>Retro Coupe Front — OPTIMIZED v2 (round/bottom detail restored)</b><br>
+Drag: orbit · Wheel: zoom · Right-drag: pan<br>
+1: reference front · 2: three-quarter · 3: low view · T: sway · L: lamps</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+
+/* ---------- renderer / scene ---------- */
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.95;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xbdbec0);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+
+/* ---------- image-space coordinate system ----------
+   Parts are authored in reference-image pixels plus a depth offset (metres).
+   P() un-projects them for a camera at distance D whose horizon is image row HZ,
+   so set-back parts still land on their measured pixels in the front view.      */
+const S = 2 / 573, CX = 505.5, HZ = 170, D = 8, CAMY = (510 - HZ) * S;
+const nose = x => {                      // plan-view curvature of the broad nose
+  const w = Math.max(0, Math.abs(x) - 0.8) / 0.2;
+  return -0.05 * x * x - 0.2 * w * w;
+};
+function P(px, py, dz = 0) {
+  const x = (px - CX) * S, z = nose(x) + dz, k = (D - z) / D;
+  return new THREE.Vector3(x * k, CAMY - (py - HZ) * S * k, z);
+}
+const lerp = THREE.MathUtils.lerp;
+const sm = (a, b, x) => { const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+function table(t, x) {                   // piecewise-linear lookup
+  if (x <= t[0][0]) return t[0][1];
+  for (let i = 1; i < t.length; i++)
+    if (x <= t[i][0]) return lerp(t[i-1][1], t[i][1], (x - t[i-1][0]) / (t[i][0] - t[i-1][0]));
+  return t[t.length - 1][1];
+}
+
+/* ---------- materials: one merged mesh per entry ---------- */
+const phys = o => new THREE.MeshPhysicalMaterial(o);
+const M = {
+  silver:  phys({ color: 0xa4a4a2, metalness: .85, roughness: .36, clearcoat: 1, clearcoatRoughness: .12 }),
+  graphite:phys({ color: 0x3b3c3f, metalness: .65, roughness: .42, clearcoat: .7, clearcoatRoughness: .25 }),
+  orange:  phys({ color: 0xc9561c, metalness: .35, roughness: .36, clearcoat: 1, clearcoatRoughness: .1 }),
+  satin:   phys({ color: 0x141517, metalness: .2, roughness: .5, envMapIntensity: .7 }),
+  cavity:  phys({ color: 0x040405, roughness: .95, envMapIntensity: .1 }),
+  mesh:    phys({ color: 0x25272a, metalness: .7, roughness: .5, envMapIntensity: .6 }),
+  chrome:  phys({ color: 0xe4e6e8, metalness: 1, roughness: .12 }),
+  brushed: phys({ color: 0x85878a, metalness: 1, roughness: .48 }),
+  rubber:  phys({ color: 0x0b0b0c, roughness: .82, envMapIntensity: .35 }),
+  led:     phys({ color: 0xffffff, emissive: 0xeef5ff, emissiveIntensity: 2.4, roughness: .3 }),
+  drl:     phys({ color: 0xbfc6cc, emissive: 0xdde9ff, emissiveIntensity: .55, roughness: .25 }),
+  amber:   phys({ color: 0x9a4a05, emissive: 0xff8500, emissiveIntensity: .35, roughness: .3 }),
+  clear:   phys({ color: 0xeaf4ff, roughness: .04, clearcoat: 1, transparent: true, opacity: .09, depthWrite: false }),
+  smoke:   phys({ color: 0x16100a, roughness: .06, clearcoat: 1, transparent: true, opacity: .52, depthWrite: false })
+};
+
+/* ---------- merge helper ----------
+   Every part is pushed, already transformed into world space, into a bucket keyed
+   by material. All are made non-indexed with only position + normal, which makes
+   attributes compatible for mergeGeometries(). One mesh is created per bucket.  */
+const buckets = {};
+function add(key, g) {
+  if (g.index) g = g.toNonIndexed();
+  for (const n of Object.keys(g.attributes)) if (n !== 'position' && n !== 'normal') g.deleteAttribute(n);
+  (buckets[key] ||= []).push(g);
+}
+function flush() {
+  for (const [key, list] of Object.entries(buckets)) {
+    const mesh = new THREE.Mesh(mergeGeometries(list, false), M[key]);
+    mesh.name = key;
+    const transparent = M[key].transparent;
+    mesh.castShadow = !transparent && key !== 'led';
+    mesh.receiveShadow = !transparent;
+    scene.add(mesh);
+    list.forEach(g => g.dispose());
+  }
+  texMeshes.forEach(m=>scene.add(m));
+}
+
+/* ---------- geometry builders ---------- */
+function fromData(pos, idx) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  return g;
+}
+/* Curved, round-edged solid running across the car between two image columns.
+   top/bot are image rows (number or function of |offset| from the centre).    */
+function band(key, pxA, pxB, top, bot, front, back, r = 2.5) {
+  const n = Math.max(3, Math.ceil(Math.abs(pxB - pxA) / 34)), pos = [], idx = [];
+  const lo = Math.min(pxA, pxB), hi = Math.max(pxA, pxB);
+  let m = 0;
+  for (let i = 0; i <= n; i++) {
+    const px = lerp(lo, hi, i / n), o = Math.abs(px - CX);
+    const t = typeof top === 'function' ? top(o) : top;
+    let b = typeof bot === 'function' ? bot(o) : bot;
+    b = Math.max(b, t + 0.8);
+    const rr = Math.max(0.1, Math.min(r, (b - t) * .45, (front - back) / S * .45)), rz = rr * S;
+    const corners = [[t + rr, front - rz, 90], [b - rr, front - rz, 0], [b - rr, back + rz, -90], [t + rr, back + rz, -180]];
+    m = 0;
+    const csteps = r >= 3 ? 2 : 1;
+    for (const [cy, cz, a0] of corners)
+      for (let s = 0; s <= csteps; s++) {
+        const a = THREE.MathUtils.degToRad(a0 - s * (90 / csteps));
+        const v = P(px, cy - rr * Math.sin(a), cz + rz * Math.cos(a));
+        pos.push(v.x, v.y, v.z); m++;
+      }
+  }
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < m; j++) {
+      const a = i*m + j, b = i*m + (j+1)%m, c = a + m, d = b + m;
+      idx.push(a, b, c, c, b, d);
+    }
+  for (let j = 1; j < m - 1; j++) idx.push(0, j+1, j, n*m, n*m+j, n*m+j+1);
+  add(key, toCreasedNormals(fromData(pos, idx), Math.PI / 5));
+}
+const both = f => { f(-1); f(1); };
+const mband = (key, o0, o1, ...rest) => both(s => band(key, CX + s*o0, CX + s*o1, ...rest));
+
+/* Bevelled polygon plate, outline given in image pixels. */
+function plate(key, pts, dz, thick) {
+  const dense = [];
+  pts.forEach((a, i) => {
+    const b = pts[(i+1) % pts.length], n = Math.max(1, Math.ceil(Math.hypot(b[0]-a[0], b[1]-a[1]) / 44));
+    for (let k = 0; k < n; k++) dense.push(new THREE.Vector2((lerp(a[0], b[0], k/n) - CX) * S, (510 - lerp(a[1], b[1], k/n)) * S));
+  });
+  const g = new THREE.ExtrudeGeometry(new THREE.Shape(dense), {
+    depth: thick, bevelThickness: .006, bevelSize: .004, bevelOffset: -.004, bevelSegments: 1 });
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const v = P(p.getX(i)/S + CX, 510 - p.getY(i)/S, dz - thick + p.getZ(i));
+    p.setXYZ(i, v.x, v.y, v.z);
+  }
+  add(key, toCreasedNormals(g, Math.PI / 5));
+}
+function tubeW(key, pts, r) {            // tube through world points, capped with spheres
+  const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+  add(key, new THREE.TubeGeometry(curve, Math.max(3,Math.ceil(pts.length*(r>=.008?.65:.4))), r, r>=.01?8:r>=.006?6:4, false));
+  if (r>=.012) for (const e of [pts[0], pts[pts.length-1]]) add(key, new THREE.SphereGeometry(r, 6, 4).translate(e.x, e.y, e.z));
+}
+function tube(key, pts, r) {             // [px,py,dz] polyline, densified to keep corners
+  const out = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i+1], n = Math.max(2, Math.ceil(Math.hypot(b[0]-a[0], b[1]-a[1]) / 18));
+    for (let k = 0; k < n; k++) out.push(P(lerp(a[0],b[0],k/n), lerp(a[1],b[1],k/n), lerp(a[2],b[2],k/n)));
+  }
+  out.push(P(...pts[pts.length-1]));
+  tubeW(key, out, r);
+}
+function box(key, px, py, dz, w, h, d, r = .002) {
+  const v = P(px, py, dz), W = w*S, H = h*S;
+  const g = new RoundedBoxGeometry(W, H, d, 1, Math.min(r, W*.45, H*.45, d*.45));
+  add(key, g.translate(v.x, v.y, v.z));
+}
+function wbox(key, x, y, z, w, h, d, r = .006) {
+  const g = Math.min(w,h,d) < .010 ? new THREE.BoxGeometry(w,h,d)
+    : new RoundedBoxGeometry(w, h, d, 1, Math.min(r, w*.45, h*.45, d*.45));
+  add(key, g.translate(x, y, z));
+}
+function screwAt(v, r = .008, down = false) {
+  const head = new THREE.CylinderGeometry(r*.85, r, .007, 8);
+  const washer = new THREE.TorusGeometry(r*1.15, r*.18, 4, 10);
+  const slotA = new THREE.BoxGeometry(r*1.2, .002, r*.24), slotB = new THREE.BoxGeometry(r*.24, .002, r*1.2);
+  slotA.translate(0, .004, 0); slotB.translate(0, .004, 0); washer.rotateX(Math.PI/2);
+  [[head,'brushed'], ...(r>=.009?[[washer,'rubber']]:[]), ...(r>=.0075?[[slotA,'cavity'],[slotB,'cavity']]:[])].forEach(([g, k]) => {
+    g.rotateX(down ? Math.PI : Math.PI/2);
+    add(k, g.translate(v.x, v.y, v.z));
+  });
+}
+const screw = (px, py, dz, r) => screwAt(P(px, py, dz), r);
+function grid(key, nu, nv, fn, flip = false) {
+  const pos = [], idx = [];
+  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const v = fn(i/nu, j/nv); pos.push(v.x, v.y, v.z); }
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
+    const a = j*(nu+1) + i, b = a+1, c = a+nu+1, d = c+1;
+    if (flip) idx.push(a, c, b, b, c, d); else idx.push(a, b, c, b, d, c);
+  }
+  const g = fromData(pos, idx); g.computeVertexNormals(); add(key, g);
+}
+
+/* =================== HOOD =================== */
+const hoodHW = v => .788 + .012*v;
+function hood(x, v) {                    // x in metres, v: 0 nose -> 1 cowl
+  const u = x / hoodHW(v), zf = nose(x) - .06, ax = Math.abs(x);
+  const bw = .35 + .11 * sm(0, .6, v);
+  let y = .719 + .215*v + .012*Math.sin(Math.PI*v) - .012*u**4;
+  y += .024 * sm(bw+.025, bw-.025, ax) * sm(.04, .3, v);                 // power bulge
+  y += .009 * Math.exp(-(((ax - (.6+.06*v))/.016)**2)) * sm(0, .15, v);  // edge creases
+  y += .0025 * Math.exp(-((x/.008)**2)) * sm(0, .2, v);                  // faint centre crease
+  return new THREE.Vector3(x, y, lerp(zf, -1.15, v));
+}
+const hoodU = (a, v) => hood((a*2-1) * hoodHW(v), v);
+grid('silver', 56, 16, hoodU);
+grid('satin', 24, 10, (a,b) => hoodU(a,b).add(new THREE.Vector3(0,-.016,0)), true);
+for (const v of [0, 1]) tubeW('silver', Array.from({length:41}, (_,i) => hoodU(i/40, v).add(new THREE.Vector3(0,-.006,0))), .006);
+both(s => {
+  const edge = Array.from({length:27}, (_,i) => hood(s*hoodHW(i/26), i/26).add(new THREE.Vector3(0,-.006,0)));
+  tubeW('silver', edge, .006);
+  tubeW('cavity', edge.map(p => p.clone().add(new THREE.Vector3(s*.011,-.022,0))), .008);
+});
+/* raised hood vents with forward-facing slots */
+function scoop(x0, x1, v0, v1, h) {
+  const top = (a, b) => {
+    const p = hood(lerp(x0,x1,a), lerp(v0,v1,b));
+    p.y += .002 + h * sm(0,.07,a) * sm(1,.93,a) * (1 - .35*b) * sm(1,.72,b);
+    return p;
+  };
+  grid('silver', 20, 12, top);
+  grid('cavity', 20, 2, (a,b) => { const t = top(a,0), l = hood(t.x, v0); return l.lerp(t, b); });
+  tubeW('silver', Array.from({length:19}, (_,i) => top(i/18, 0)), .0045);
+  const loop = [];
+  for (let i=0;i<=12;i++) loop.push(hood(lerp(x0-.012,x1+.012,i/12), v0-.012));
+  for (let i=1;i<=8;i++) loop.push(hood(x1+.012, lerp(v0-.012,v1+.012,i/8)));
+  for (let i=1;i<=12;i++) loop.push(hood(lerp(x1+.012,x0-.012,i/12), v1+.012));
+  for (let i=1;i<=8;i++) loop.push(hood(x0-.012, lerp(v1+.012,v0-.012,i/8)));
+  tubeW('rubber', loop, .0032);
+}
+scoop(-.43, -.085, .46, .71, .024);
+scoop(.085, .43, .46, .71, .024);
+/* small louvred vents near the cowl */
+both(s => {
+  const x0 = s < 0 ? -.755 : .60, x1 = x0 + .155;
+  grid('cavity', 10, 5, (a,b) => hood(lerp(x0,x1,a), lerp(.79,.9,b)).add(new THREE.Vector3(0,.003,0)));
+  for (let k=0;k<4;k++)
+    tubeW('mesh', Array.from({length:9}, (_,i) => hood(lerp(x0+.01,x1-.01,i/8), .805+k*.027).add(new THREE.Vector3(0,.007,0))), .004);
+});
+/* cowl, rear hood edge, hinges and nose latch */
+grid('satin', 40, 3, (a,b) => new THREE.Vector3((a*2-1)*.82, .925 - .02*(a*2-1)**4 + .012*b, -1.165 - .11*b));
+for (let i=-34;i<=34;i++) if (Math.abs(i) > 2) wbox('cavity', i*.021, .937, -1.22, .008, .004, .065);
+tubeW('rubber', Array.from({length:25}, (_,i) => { const u=i/12-1; return new THREE.Vector3(u*.82, .937-.02*u**4, -1.278); }), .012);
+both(s => {
+  wbox('brushed', s*.66, .895, -1.11, .075, .02, .11);
+  add('chrome', new THREE.CylinderGeometry(.014,.014,.11,16).rotateZ(Math.PI/2).translate(s*.66,.888,-1.15));
+  screwAt(new THREE.Vector3(s*.66,.882,-1.09), .01, true);
+});
+wbox('brushed', 0, .69, -.14, .13, .022, .06);
+add('chrome', new THREE.TorusGeometry(.022,.005,8,20).translate(0,.67,-.135));
+
+/* =================== FENDER SHOULDERS (short returns) =================== */
+const fTop = [[224,305],[232,303],[248,305],[262,311],[272,319],[281,332],[285,346]];
+const arch = z => { const d = z + .9, r = .38; return Math.abs(d) < r ? .28 + Math.sqrt(r*r - d*d) : 0; };
+function fender(s, a, t) {
+  const top = a <= .65, off = top ? lerp(230, 285, a/.65) : 285;
+  const p = P(CX + s*off, table(fTop, off), -.06), z = lerp(p.z, -1.15, t);
+  let y = p.y + .215*t + .012*Math.sin(Math.PI*t) + .02*Math.sin(Math.PI*Math.min(1,a/.65))*sm(0,.4,t);
+  let x = p.x;
+  if (!top) {
+    const w = (a-.65)/.35, bottom = Math.max(P(CX+s*285, 362, -.06).y, arch(z));
+    y = lerp(y, bottom, w);
+    x += s * (.012*Math.sin(Math.PI*w) + .008*w) * sm(0,.3,t);
+  }
+  return new THREE.Vector3(x, y, z);
+}
+both(s => {
+  grid('silver', 20, 20, (a,b) => fender(s,a,b), s < 0);
+  const lipPts = Array.from({length:37}, (_,i) => fender(s,1,i/36));
+  tubeW('satin', lipPts, .014);
+  tubeW('silver', lipPts.map(p => p.clone().add(new THREE.Vector3(s*.002,.022,0))), .006);
+  tubeW('silver', Array.from({length:19}, (_,i) => fender(s,i/18,1)), .007);
+  tubeW('rubber', Array.from({length:25}, (_,i) => fender(s,.33,.02+.9*i/24).add(new THREE.Vector3(0,.001,0))), .0022);
+  grid('satin', 4, 14, (a,b) => {      // inner wheel-arch liner leading edge
+    const ang = lerp(.1, 1.9, b);
+    return new THREE.Vector3(s*lerp(.82,.985,a), .28 + .375*Math.sin(ang), -.9 + .375*Math.cos(ang));
+  }, s < 0);
+});
+/* front cheeks with real gill recesses */
+const cTop = o => table(fTop, o);
+const cBot = o => Math.min(362, Math.max(cTop(o)+4, 309 + (o-240)*3.7));
+mband('silver', 229, 257, cTop, cBot, -.015, -.09, 3);
+mband('silver', 256.5, 270.5, cTop, 314, -.015, -.09, 2);
+mband('silver', 256.5, 270.5, 348, 362, -.015, -.09, 2);
+mband('silver', 270, 285, cTop, cBot, -.015, -.09, 4);
+mband('cavity', 254, 273, 310, 352, -.075, -.1, 2);
+both(s => {
+  const X = o => CX + s*o;
+  tube('satin', [[X(257),314,-.012],[X(270),317,-.012],[X(270),347,-.012],[X(258),348,-.012],[X(257),314,-.012]], .004);
+  for (let y=320; y<346; y+=7) tube('mesh', [[X(258),y,-.05],[X(269),y+3,-.05]], .0045);
+});
+
+/* =================== NOSE LIP + LAMP PANEL =================== */
+band('silver', CX-231, CX+231, 306, 311.5, -.022, -.09, 2.5);
+band('cavity', CX-250, CX+250, 303, 356, -.1, -.13);
+band('satin', CX-240, CX+240, 310.5, 320, .002, -.11, 3);
+band('satin', CX-252, CX+252, 346.5, 356.5, .004, -.11, 3);
+mband('satin', 235, 253, o => Math.max(310.5, 309 + (o-240)*3.7), 356, .003, -.11, 3);
+mband('satin', 113.5, 126, 318, 348, -.004, -.11, 2.5);
+tube('rubber', [[CX-239,310,.004],[CX+239,310,.004],[CX+253,356,.006],[CX-253,356,.006],[CX-239,310,.004]], .0042);
+
+
+/* ===== OPTIMIZED: LED + mesh as canvas textures on curved panels ===== */
+const texMeshes=[];
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+function texPanel(px0,px1,py0,py1,dz,mat,seg=28){ // curved panel in image space, 1 row
+  const pos=[],uv=[],idx=[];
+  for(let j=0;j<=1;j++)for(let i=0;i<=seg;i++){const px=lerp(px0,px1,i/seg),py=j?py1:py0,v=P(px,py,dz);
+    pos.push(v.x,v.y,v.z);uv.push(i/seg,1-j)}
+  for(let i=0;i<seg;i++){const a=i,b=i+1,c=i+seg+1,d=c+1;idx.push(a,c,b,b,c,d)}
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+  const m=new THREE.Mesh(g,mat);m.castShadow=false;m.receiveShadow=true;texMeshes.push(m);return m}
+const ledTex=cols=>canvasTex(cols*24,96,(x,w,h)=>{x.fillStyle='#17181a';x.fillRect(0,0,w,h);
+  for(let i=0;i<cols;i++)for(let j=0;j<4;j++){const cx=i*24,cy=j*24;
+    const g=x.createRadialGradient(cx+12,cy+12,2,cx+12,cy+12,11);
+    g.addColorStop(0,'#ffffff');g.addColorStop(.55,'#eef5ff');g.addColorStop(.8,'#9fb4c8');g.addColorStop(1,'#3a3f45');
+    x.fillStyle='#565b61';x.fillRect(cx+1,cy+1,22,22);x.fillStyle=g;x.fillRect(cx+4,cy+4,16,16)}});
+const meshTex=(cols,rows)=>canvasTex(cols*16,rows*16,(x,w,h)=>{x.fillStyle='#060607';x.fillRect(0,0,w,h);
+  x.strokeStyle='#33373c';x.lineWidth=3;
+  for(let i=0;i<=cols;i++){x.beginPath();x.moveTo(i*16,0);x.lineTo(i*16,h);x.stroke()}
+  for(let j=0;j<=rows;j++){x.beginPath();x.moveTo(0,j*16);x.lineTo(w,j*16);x.stroke()}});
+const ledMat=cols=>{const t=ledTex(cols);return new THREE.MeshPhysicalMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:1.15,roughness:.3,metalness:.2,side:THREE.DoubleSide})};
+const meshMat=(c,r)=>new THREE.MeshPhysicalMaterial({map:meshTex(c,r),roughness:.55,metalness:.6,side:THREE.DoubleSide});
+const amberMat=(()=>{const t=canvasTex(512,64,(x,w,h)=>{x.fillStyle='#171008';x.fillRect(0,0,w,h);
+  for(let i=0;i<8;i++){const g=x.createRadialGradient(i*64+32,32,3,i*64+32,32,26);
+    g.addColorStop(0,'#ffb347');g.addColorStop(.6,'#c96a08');g.addColorStop(1,'#2a1602');
+    x.fillStyle=g;x.fillRect(i*64+6,10,52,44)}
+  x.fillStyle='rgba(0,0,0,.35)';for(let i=0;i<w;i+=8)x.fillRect(i,0,3,h)});
+  return new THREE.MeshPhysicalMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.18,roughness:.25,side:THREE.DoubleSide})})();
+
+function lampModule(x0, x1, cols) {
+  const rows = 4, y0 = 321, y1 = 345, pw = (x1-x0)/cols, ph = (y1-y0)/rows;
+  band('brushed', x0-1, x1+1, y0-1, y1+1, -.056, -.085, 1.5);
+  texPanel(x0, x1, y0, y1, -.04, ledMat(cols)); // LED pixels = texture, was cols*4 rounded boxes
+  for (let j=1;j<rows;j++) band('satin', x0, x1, y0+j*ph-.35, y0+j*ph+.35, -.033, -.052, .2);
+  band('clear', x0-2, x1+2, y0-2, y1+2, -.01, -.014, 1);
+  tube('rubber', [[x0-3,y0-2.5,-.008],[x1+3,y0-2.5,-.008],[x1+3,y1+2.5,-.008],[x0-3,y1+2.5,-.008],[x0-3,y0-2.5,-.008]], .0045);
+}
+lampModule(CX-112, CX+112, 34);
+lampModule(CX-234, CX-127, 16);
+lampModule(CX+127, CX+234, 16);
+both(s => { for (const [o,y] of [[119.5,324],[119.5,342],[241,324],[244,344]]) screw(CX+s*o, y, .006, .0065); });
+
+/* light strip, silver rub rail, orange pinstripe */
+band('drl', CX-244, CX+244, 357, 360, .012, -.04, 1);
+const oy = o => table([[0,372],[248,372],[262,370],[273,366],[284,361]], o);
+band('silver', CX-278, CX+278, o => o < 252 ? 359.5 : 354, o => oy(o)-2.5, .03, -.08, 3);
+band('chrome', CX-264, CX+264, 365.5, 367.5, .035, .015, 1);
+band('orange', CX-284, CX+284, o => oy(o)-2.2, o => oy(o)+2.2, .042, -.05, 1.5);
+
+/* =================== BUMPER FACE =================== */
+const bumpBot = o => table([[0,417],[222,418],[240,424],[262,429],[280,428]], o);
+band('graphite', CX-280, CX+280, o => oy(o)+3, 375.5, .024, -.09, 1);
+band('graphite', CX-160, CX+160, 375, 386.5, .024, -.09, .5);
+mband('graphite', 240, 280, o => o > 270 ? oy(o)+3 : 375, 386.5, .024, -.09, .5);
+band('graphite', CX-280, CX+280, 386, bumpBot, .024, -.09, 4);
+band('satin', CX-226, CX+226, 411, 416.5, .033, .012, 2);
+tube('rubber', [[CX-262,398,.026],[CX-245,392,.026],[CX+245,392,.026],[CX+262,398,.026]], .0028);
+both(s => {
+  const X = o => CX + s*o;
+  /* indicator slot: cavity, reflector, bulbs, ribbed smoked lens, gasket */
+  band('cavity', X(158), X(242), 374, 388, -.035, -.06, 1);
+  band('chrome', X(166), X(234), 377.5, 383.5, -.024, -.036, 1);
+  texPanel(X(160), X(240), 375.5, 386, .012, amberMat, 20); // indicator = texture + real reflector/ribs
+  for (let o=164;o<239;o+=10) tube('smoke', [[X(o),376,.008],[X(o),385,.008]], .0032);
+  band('smoke', X(160), X(240), 375.5, 386, .016, .01, 1);
+  tube('rubber', [[X(160),375,.025],[X(240),375,.025],[X(240),386.5,.025],[X(160),386.5,.025],[X(160),375,.025]], .0035);
+  screw(X(153), 380.5, .028, .006); screw(X(248), 380.5, .028, .006);
+  /* panel gaps: dark channels set into the face */
+  tube('cavity', [[X(252),387,.022],[X(250),404,.022],[X(243),421,.022]], .0038);
+  /* short end wraps back toward the wheel arch */
+  const e = P(X(276), 396, -.06);
+  wbox('graphite', e.x - s*.004, e.y, -.37, .05, .19, .3, .022);
+  wbox('orange', e.x + s*.019, P(X(276),369,0).y, -.37, .01, .014, .29, .004);
+  screwAt(new THREE.Vector3(e.x - s*.01, e.y-.097, -.42), .009, true);
+});
+
+/* =================== LOWER VALANCE, INTAKES =================== */
+band('cavity', CX-246, CX+246, 388, 470, -.29, -.34);
+/* central mesh intake */
+band('cavity', CX-129, CX+129, 417, 456, -.17, -.2);
+band('satin', CX-130, CX+130, 415, 421, .004, -.17, 2);
+texPanel(CX-127, CX+127, 423, 453, -.08, meshMat(52,8)); // intake mesh = texture + real bars
+for (let y=426; y<453; y+=9) band('mesh', CX-127, CX+127, y, y+1.1, -.068, -.078, .4);
+
+band('mesh', CX-127, CX+127, 436, 439, -.06, -.09, 1);
+tube('satin', [[CX-127,421,-.02],[CX+127,421,-.02],[CX+127,452,-.02],[CX-127,452,-.02],[CX-127,421,-.02]], .009);
+band('satin', CX-130, CX+130, 453, 471, -.02, -.17, 4);
+tube('rubber', [[CX-122,462,-.017],[CX+122,462,-.017]], .0028);
+box('satin', CX, 464, .006, 9, 22, .07, .006);
+screw(CX, 458, .045, .007);
+for (const o of [-105,-55,55,105]) screw(CX+o, 465, -.015, .0055);
+
+both(s => {
+  const X = o => CX + s*o;
+  mbandOne('graphite', s, 127, 151, 416, 472, .006, -.19, 4);
+  mbandOne('graphite', s, 222, 266, o => o > 240 ? 425 : 417, 472, -.006, -.19, 6);
+  mbandOne('satin', s, 149, 224, 416, 423, .002, -.2, 2);
+  mbandOne('satin', s, 149, 224, 466, 474, .012, -.2, 2);
+  mbandOne('cavity', s, 148, 225, 420, 469, -.22, -.25, 1);
+  /* upper mesh block inside duct */
+  texPanel(X(157), X(214), 425, 444, -.11, meshMat(14,5), 18); // duct mesh = texture + real bars
+  for (let y=429; y<445; y+=10) tube('mesh', [[X(157),y,-.10],[X(214),y,-.10]], .0028);
+
+  tube('satin', [[X(155),424,-.08],[X(216),424,-.08],[X(216),445,-.08],[X(155),445,-.08],[X(155),424,-.08]], .007);
+  mbandOne('satin', s, 151, 222, 446, 450, -.025, -.2, 1.5);
+  plate('satin', [[X(151),452],[X(170),455],[X(166),466],[X(151),466]], -.07, .09);
+  plate('satin', [[X(222),450],[X(201),466],[X(222),466]], -.05, .1);
+  /* outer block vents, seam and fasteners */
+  for (let k=0;k<3;k++) tube('cavity', [[X(233),440+k*7,-.003],[X(253),440+k*7,-.003]], .004);
+  tube('rubber', [[X(225),420,-.003],[X(226),468,-.003]], .0028);
+  screw(X(232), 431, 0, .007); screw(X(139), 428, .012, .007); screw(X(139), 462, .012, .007);
+
+  /* orange-edged L-shaped splitter fin */
+  plate('satin', [[X(278),428],[X(277),473],[X(267),479],[X(145),486],[X(141),481],[X(141),444],[X(150),446],
+                  [X(153),472],[X(256),469],[X(263),458],[X(265),428]], .045, .15);
+  tube('orange', [[X(277),429,.052],[X(276),472,.052],[X(267),478,.054],[X(147),485,.054],[X(142),480,.054],[X(142),444,.052]], .0085);
+  tube('rubber', [[X(268),432,.052],[X(267),467,.052],[X(258),472,.052],[X(155),477,.052]], .0025);
+  screw(X(271),437,.054,.007); screw(X(270),465,.054,.007); screw(X(216),478,.054,.007); screw(X(161),479,.054,.007);
+});
+function mbandOne(key, s, o0, o1, ...rest) { band(key, CX+s*o0, CX+s*o1, ...rest); }
+
+/* =================== SPLITTER, UNDERSIDE, BRACKETS =================== */
+band('satin', CX-146, CX+146, 474, 485, .038, -.2, 3);
+band('rubber', CX-144, CX+144, 482.5, 486.5, .042, .0, 1.5);
+band('satin', CX-264, CX+264, 470.5, 475.5, -.1, -.55, 1.5);
+for (let o=-120;o<=120;o+=30) {
+  const v = P(CX+o, 478, -.34);
+  wbox('mesh', v.x, v.y, v.z, .014, .018, .34);
+}
+for (const o of [-246,-190,-95,0,95,190,246]) {
+  screwAt(P(CX+o, 476.5, -.18), .011, true);
+  screwAt(P(CX+o, 476.5, -.45), .011, true);
+}
+both(s => {
+  for (const o of [105, 215]) {
+    const v = P(CX+s*o, 478, -.24);
+    wbox('brushed', v.x, v.y, v.z, .07, .009, .12);
+    wbox('brushed', v.x, v.y+.075, v.z-.06, .07, .16, .012);
+    screwAt(new THREE.Vector3(v.x, v.y-.008, v.z+.025), .01, true);
+  }
+  const a = P(CX+s*225, 400, -.34);
+  wbox('brushed', a.x, a.y, a.z-.02, .1, .05, .09);
+  tubeW('brushed', [a, new THREE.Vector3(a.x-s*.04, a.y+.09, -.58)], .018);
+});
+tubeW('brushed', [new THREE.Vector3(-.82,.45,-.55), new THREE.Vector3(0,.45,-.48), new THREE.Vector3(.82,.45,-.55)], .03);
+
+flush();
+window.__scene=scene;
+window.__stats=(()=>{let tris=0,meshes=0;scene.traverse(o=>{if(o.isMesh){meshes++;const g=o.geometry;tris+=(g.index?g.index.count:g.attributes.position.count)/3}});return{tris:Math.round(tris),meshes}})();
+document.getElementById('hud').innerHTML+='<br><b>'+window.__stats.tris.toLocaleString()+' tris / '+window.__stats.meshes+' meshes</b>';
+
+/* =================== GROUND, SHADOWS, LIGHTS =================== */
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: .2 }));
+ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; scene.add(ground);
+const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+const c2 = cv.getContext('2d'), gr = c2.createRadialGradient(128,128,20,128,128,128);
+gr.addColorStop(0,'rgba(0,0,0,.55)'); gr.addColorStop(.6,'rgba(0,0,0,.28)'); gr.addColorStop(1,'rgba(0,0,0,0)');
+c2.fillStyle = gr; c2.fillRect(0,0,256,256);
+const blob = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 1.7),
+  new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false }));
+blob.rotation.x = -Math.PI/2; blob.position.set(0,.002,-.4); scene.add(blob);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x55575a, .25));
+const key = new THREE.DirectionalLight(0xffffff, 1.5);
+key.position.set(-1.2, 4.5, 2.2); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left:-2, right:2, top:2, bottom:-2, near:1, far:9 });
+key.shadow.bias = -.0002; key.shadow.normalBias = .012; key.shadow.radius = 4;
+scene.add(key);
+const rim = new THREE.DirectionalLight(0xdfe8ff, .6); rim.position.set(3, 2, -2); scene.add(rim);
+
+/* =================== CAMERA, CONTROLS, UI =================== */
+const camera = new THREE.PerspectiveCamera(15, innerWidth/innerHeight, .1, 60);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = .07;
+controls.minDistance = 2; controls.maxDistance = 16;
+let sway = true;
+const target = new THREE.Vector3(0, .53, -.35);
+function orbitTo(az, el, dist = 8.3) {
+  controls.target.copy(target);
+  camera.position.set(Math.sin(az)*Math.cos(el), Math.sin(el), Math.cos(az)*Math.cos(el)).multiplyScalar(dist).add(target);
+  controls.update();
+}
+function frame() {                       // keep the full width visible on any aspect
+  camera.aspect = innerWidth/innerHeight;
+  camera.fov = THREE.MathUtils.radToDeg(2*Math.atan(Math.max(.82, 1.42/camera.aspect)/8));
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+}
+addEventListener('resize', frame);
+controls.addEventListener('start', () => sway = false);
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (k === '1') { sway = false; controls.target.set(0,.62,-.15); camera.position.set(0, CAMY, D); controls.update(); }
+  if (k === '2') { sway = false; orbitTo(.52, .17); }
+  if (k === '3') { sway = false; orbitTo(-.65, -.04, 6.5); }
+  if (k === 't') sway = !sway;
+  if (k === 'l') {
+    const on = M.led.emissiveIntensity > 1;
+    M.led.emissiveIntensity = on ? .08 : 2.4;
+    M.drl.emissiveIntensity = on ? .03 : .55;
+    M.amber.emissiveIntensity = on ? .05 : .35;
+  }
+});
+frame();
+orbitTo(.5, .16);
+const clock = new THREE.Clock();
+let phase = 0;
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), .05);
+  if (sway) { phase += dt; orbitTo(.5 + .13*Math.sin(phase*.35), .16); }
+  else controls.update();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

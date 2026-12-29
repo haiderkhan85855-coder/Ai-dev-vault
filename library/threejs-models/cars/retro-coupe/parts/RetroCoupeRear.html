@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Retro Coupe – Rear Clip Module</title>
+<style>
+  html,body{margin:0;padding:0;overflow:hidden;height:100%;
+    background:linear-gradient(#b4b4b3 0%,#c6c6c5 55%,#d9d9d8 100%);font-family:system-ui,sans-serif}
+  canvas{display:block}
+  #ui{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;white-space:nowrap}
+  button{border:1px solid rgba(0,0,0,.18);background:rgba(255,255,255,.6);color:#222;border-radius:16px;
+    padding:6px 13px;font-size:12px;cursor:pointer}
+  button:hover{background:#fff}
+  button.on{background:#2b2b2d;color:#fff}
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<div id="ui">
+  <button data-v="rear">Rear</button>
+  <button data-v="q">Rear 3/4</button>
+  <button data-v="top">Top</button>
+  <button id="spin">Auto-rotate</button>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import * as BGU from 'three/addons/utils/BufferGeometryUtils.js';
+
+/* =====================================================================
+   MEASUREMENTS (from the 1016 x 568 rear reference, in image pixels)
+   h  = horizontal pixels from the car centreline (x = 507.5)
+   py = image row (valance bottom = row 472 = y 0)
+   Colour note: the photo shows brushed silver upper panels, a graphite
+   bumper and ORANGE ACCENT LINES (bumper pinstripe + diffuser outline),
+   not a solid orange bumper. It is reproduced as photographed.
+   ===================================================================== */
+const S              = 0.00324;              // metres per pixel
+const BASE_ROW       = 472;
+const REAR_WIDTH     = 587 * S;              // ~1.90 m
+const REAR_HEIGHT    = 270 * S;              // ~0.87 m (W:H = 2.17)
+const SPOILER        = { topRow:202, lipRow:246, topHalf:208, lipHalf:229 };
+const BAND           = { topRow:258, botRow:300, topHalf:217, tipHalf:258 };
+const DIVIDER_H      = 104;
+const PLATE          = { outerHalf:106, innerHalf:97, topRow:289, floorRow:300, botRow:345 };
+const CHROME_ROWS    = [345, 357];
+const ORANGE_ROWS    = [358, 362.5];
+const BUMPER_HALF    = 291;
+const DIFF_TOP_HALF  = 181, DIFF_BOT_HALF = 206, DIFF_TOP_ROW = 404, DIFF_BOT_ROW = 466;
+const EXHAUST        = { half:154, row:442, rOuter:16.3*S, rBore:11.5*S };
+const FIN_INNER_H    = 84;
+const FIN_OUTER      = { topHalf:110, botHalf:134 };
+const VENT           = { h0:212, h1:243, r0:415, r1:449 };
+
+const X = h => h * S;
+const Y = py => (BASE_ROW - py) * S;
+const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
+const lerp = (a,b,t) => a + (b - a) * t;
+const bend = x => -0.13 * Math.pow(clamp((Math.abs(x) - 0.52) / 0.42, 0, 1.2), 2);   // corner wrap
+const lift = z => 0.08 * clamp((-z - 0.08) / 0.62, 0, 1);                            // deck rise forward
+const V3 = (x,y,z) => new THREE.Vector3(x,y,z);
+const V2 = (x,y) => new THREE.Vector2(x,y);
+
+/* ================= RENDERER / SCENE ================= */
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(30, innerWidth/innerHeight, 0.05, 60);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.07;
+controls.minDistance = 0.8;
+controls.maxDistance = 9;
+controls.maxPolarAngle = Math.PI * 0.52;
+
+/* ================= MATERIALS ================= */
+function brushedTexture(){
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const g = c.getContext('2d');
+  g.fillStyle = '#d8d8d8'; g.fillRect(0,0,512,512);
+  let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for(let i=0;i<2600;i++){
+    const v = 170 + Math.floor(rnd()*85);
+    g.fillStyle = `rgba(${v},${v},${v},0.45)`;
+    g.fillRect(rnd()*512 - 60, rnd()*512, 40 + rnd()*200, 1);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1.3, 2.5);
+  t.anisotropy = 8;
+  return t;
+}
+function heatTexture(){
+  const c = document.createElement('canvas'); c.width = 8; c.height = 256;
+  const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0,0,0,256);
+  [[0,'#44506e'],[0.3,'#6b4f72'],[0.55,'#a57c4a'],[0.8,'#c9b78c'],[1,'#d8d8d6']].forEach(s=>gr.addColorStop(s[0],s[1]));
+  g.fillStyle = gr; g.fillRect(0,0,8,256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const brushed = brushedTexture();
+const P = o => new THREE.MeshPhysicalMaterial(o);
+const M = {
+  silver:  P({color:0x85827d, metalness:0.82, roughness:0.46, roughnessMap:brushed, clearcoat:0.55, clearcoatRoughness:0.28}),
+  spoiler: P({color:0x918e87, metalness:0.75, roughness:0.55, roughnessMap:brushed, clearcoat:0.35, clearcoatRoughness:0.35}),
+  plate:   P({color:0x8d8a85, metalness:0.8, roughness:0.55, roughnessMap:brushed, clearcoat:0.2}),
+  graphite:P({color:0x3b3b3e, metalness:0.75, roughness:0.42, clearcoat:0.7, clearcoatRoughness:0.2}),
+  orange:  P({color:0xd4581b, metalness:0.45, roughness:0.32, clearcoat:1, clearcoatRoughness:0.08}),
+  chrome:  P({color:0xd9d8d4, metalness:1, roughness:0.16, side:THREE.DoubleSide}),
+  heat:    P({color:0xffffff, map:heatTexture(), metalness:1, roughness:0.28, side:THREE.DoubleSide}),
+  gloss:   P({color:0x0b0b0d, metalness:0.2, roughness:0.16, clearcoat:1, envMapIntensity:0.6}),
+  trim:    P({color:0x151517, metalness:0.15, roughness:0.72, envMapIntensity:0.55}),
+  cavity:  new THREE.MeshStandardMaterial({color:0x040405, roughness:1, metalness:0, side:THREE.DoubleSide, envMapIntensity:0.2}),
+  mesh:    P({color:0x3a3b3e, metalness:0.85, roughness:0.45}),
+  reflect: P({color:0x7a2a2a, metalness:0.9, roughness:0.28}),
+  smokeRef:P({color:0x77777a, metalness:0.95, roughness:0.3}),
+  red:     P({color:0x6a070a, emissive:0x4a0204, emissiveIntensity:0.55, roughness:0.08, clearcoat:1,
+              transparent:true, opacity:0.82, depthWrite:false, envMapIntensity:0.55}),
+  smoked:  P({color:0x1b1214, emissive:0x1c0203, emissiveIntensity:0.45, roughness:0.05, clearcoat:1,
+              transparent:true, opacity:0.55, depthWrite:false, envMapIntensity:0.6}),
+  clear:   P({color:0xaeb2b6, roughness:0.05, clearcoat:1, transparent:true, opacity:0.34, depthWrite:false, envMapIntensity:0.7})
+};
+
+/* ================= GEOMETRY COLLECTION & BUILDERS ================= */
+const bins = {};
+function add(mat, geo, keepUV=false){
+  let g = geo.index ? geo.toNonIndexed() : geo;
+  g.scale(100,100,100);                              // finer vertex hashing for creased normals
+  g = BGU.toCreasedNormals(g, Math.PI/5);
+  g.scale(0.01,0.01,0.01);
+  const p = g.attributes.position;
+  if(!keepUV || !g.attributes.uv){
+    const uv = new Float32Array(p.count*2);
+    for(let i=0;i<p.count;i++){ uv[i*2] = p.getX(i); uv[i*2+1] = p.getY(i) - p.getZ(i); }
+    g.setAttribute('uv', new THREE.BufferAttribute(uv,2));
+  }
+  for(const k of Object.keys(g.attributes)) if(!['position','normal','uv'].includes(k)) g.deleteAttribute(k);
+  g.clearGroups();
+  (bins[mat] ||= []).push(g);
+}
+
+/* Closed loft through rings of equal length, with triangulated end caps and outward winding. */
+function loft(mat, rings, cap2d){
+  const tris = [];
+  const n = rings[0].length;
+  for(let j=0;j<rings.length-1;j++){
+    const a = rings[j], b = rings[j+1];
+    for(let i=0;i<n;i++){
+      const k = (i+1)%n;
+      tris.push([a[i],b[i],b[k]], [a[i],b[k],a[k]]);
+    }
+  }
+  [[rings[0],false],[rings[rings.length-1],true]].forEach(([ring,isEnd])=>{
+    const pts = cap2d(ring);
+    const ringSign = Math.sign(THREE.ShapeUtils.area(pts)) || 1;
+    const faces = THREE.ShapeUtils.triangulateShape(pts.slice(), []);
+    for(const f of faces){
+      const [p,q,r] = [pts[f[0]], pts[f[1]], pts[f[2]]];
+      const s = Math.sign((q.x-p.x)*(r.y-p.y) - (q.y-p.y)*(r.x-p.x));
+      let t = [ring[f[0]], ring[f[1]], ring[f[2]]];
+      if((s === ringSign) === isEnd) t = [t[0],t[2],t[1]];
+      tris.push(t);
+    }
+  });
+  let vol = 0;
+  const c = V3(0,0,0);
+  for(const t of tris) vol += t[0].dot(c.crossVectors(t[1],t[2]));
+  const arr = [];
+  for(const t of tris){
+    const o = vol < 0 ? [t[0],t[2],t[1]] : t;
+    for(const v of o) arr.push(v.x,v.y,v.z);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(arr,3));
+  add(mat,g);
+}
+const capZY = r => r.map(v=>V2(v.z, v.y));
+
+/* Sweep across the width; section(h) returns [[y, depthZ]] relative to the wrapped rear surface. */
+function sweepX(mat, h0, h1, section, wrap=true){
+  const n = Math.max(2, Math.ceil(Math.abs(h1-h0)/7));
+  const rings = [];
+  for(let j=0;j<=n;j++){
+    const h = lerp(h0,h1,j/n), x = X(h), zb = wrap ? bend(x) : 0;
+    rings.push(section(h).map(([y,d]) => V3(x, y, zb + d)));
+  }
+  loft(mat, rings, capZY);
+}
+const val = (v,h) => typeof v === 'function' ? v(h) : v;
+
+/* Bevelled panel bounded by top/bottom pixel rows. */
+function panel(mat, h0, h1, top, bot, zr, th=0.02, bev=0.004){
+  sweepX(mat, h0, h1, h=>{
+    const yt = Y(val(top,h)), yb = Y(val(bot,h)), z = val(zr,h);
+    const b = Math.min(bev, Math.abs(yt-yb)*0.3, th*0.4);
+    return [[yt,z-th],[yt,z-b],[yt-b,z],[(yt+yb)/2,z+b*0.25],[yb+b,z],[yb,z-b],[yb,z-th]];
+  });
+}
+
+/* Flat strip following a pixel polyline [h,row] (orange edging, bezels, frames). */
+function ribbon(mat, pts, wpx, zr, depth, wrap=true){
+  const d = [];
+  for(let i=0;i<pts.length-1;i++){
+    const a = V2(X(pts[i][0]), Y(pts[i][1])), b = V2(X(pts[i+1][0]), Y(pts[i+1][1]));
+    const n = Math.max(1, Math.ceil(a.distanceTo(b)/0.03));
+    for(let k=0;k<n;k++) d.push(a.clone().lerp(b,k/n));
+    if(i === pts.length-2) d.push(b);
+  }
+  const w = wpx*S/2;
+  const rings = d.map((p,i)=>{
+    const t0 = i>0 ? p.clone().sub(d[i-1]).normalize() : d[1].clone().sub(p).normalize();
+    const t1 = i<d.length-1 ? d[i+1].clone().sub(p).normalize() : t0.clone();
+    const n0 = V2(-t0.y,t0.x), n1 = V2(-t1.y,t1.x);
+    const m = n0.clone().add(n1).normalize();
+    const len = w / Math.max(0.45, m.dot(n0));
+    const q = [p.clone().addScaledVector(m,len), p.clone().addScaledVector(m,-len)];
+    const zf = v => zr + (wrap ? bend(v.x) : 0);
+    return [V3(q[0].x,q[0].y,zf(q[0])), V3(q[1].x,q[1].y,zf(q[1])),
+            V3(q[1].x,q[1].y,zf(q[1])-depth), V3(q[0].x,q[0].y,zf(q[0])-depth)];
+  });
+  loft(mat, rings, ()=>[V2(0,0),V2(1,0),V2(1,1),V2(0,1)]);
+}
+
+/* Vertical blade: side profile [[z,row]], centreline h as a function of row. */
+function blade(mat, profile, hAt, thickPx, wrap=true){
+  const ring = off => profile.map(([z,py])=>{
+    const x = X(hAt(py) + off);
+    return V3(x, Y(py), z + (wrap ? bend(x) : 0));
+  });
+  loft(mat, [ring(-thickPx/2), ring(thickPx/2)], capZY);
+}
+function box(mat, w,h,d, x,y,z, rx=0, ry=0, rz=0){
+  const g = new THREE.BoxGeometry(w,h,d);
+  g.applyMatrix4(new THREE.Matrix4().compose(V3(x,y,z),
+    new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)), V3(1,1,1)));
+  add(mat,g);
+}
+function screw(h, py, z, r=0.0065){
+  const x = X(h), y = Y(py), zz = z + bend(x);
+  const c = new THREE.CylinderGeometry(r, r*1.12, 0.006, 16);
+  c.rotateX(Math.PI/2); c.translate(x,y,zz+0.001); add('chrome',c);
+  box('cavity', r*1.4, r*0.28, 0.002, x, y, zz+0.0045, 0,0,0.6);
+  box('cavity', r*1.4, r*0.28, 0.002, x, y, zz+0.0045, 0,0,0.6+Math.PI/2);
+}
+function lathe(mat, pts, x,y,z, keepUV=false){
+  const g = new THREE.LatheGeometry(pts.map(p=>V2(p[0],p[1])), 56);
+  g.rotateX(Math.PI/2); g.translate(x,y,z); add(mat,g,keepUV);
+}
+
+/* =====================================================================
+   SECTION 1 — DECKLID TRAILING SECTION (crowned, silver)
+   ===================================================================== */
+const DECK_HALF = 224;
+const crown = h => 0.014 * (1 - Math.min(1, (h/DECK_HALF)**2));
+const deckY = (h,z) => Y(247.5) + lift(z) + crown(h);
+sweepX('silver', -DECK_HALF, DECK_HALF, h=>{
+  const rz = -0.05 + bend(X(h));
+  const zs = [rz, -0.16, -0.24, -0.34, -0.45, -0.58, -0.7, -0.74];
+  const top = zs.map(z=>[deckY(h,z), z]);
+  const under = zs.slice().reverse().map(z=>[deckY(h,z)-0.028, z]);
+  return top.concat(under);
+}, false);
+// trailing-edge face with rolled lower lip
+panel('silver', -223, 223, h=>247 - crown(h)/S, 257.3, -0.04, 0.045, 0.008);
+panel('gloss',  -218, 218, 256.8, 259.2, -0.047, 0.02, 0.001);
+// decklid shut lines
+for(const s of [-1,1]){
+  for(let i=0;i<20;i++){
+    const z0 = lerp(-0.07,-0.72,i/20), z1 = lerp(-0.07,-0.72,(i+1)/20);
+    const h = s*196, y0 = deckY(h,z0), y1 = deckY(h,z1);
+    box('cavity', 0.006, 0.003, Math.hypot(z1-z0,y1-y0)*1.04, X(h), (y0+y1)/2+0.0006, (z0+z1)/2, Math.atan2(y1-y0, z0-z1));
+  }
+}
+for(const z of [-0.43,-0.7])
+  sweepX('cavity', -196, 196, h=>{
+    const y = deckY(h,z)+0.0014;
+    return [[y,z],[y,z-0.006],[y-0.004,z-0.006],[y-0.004,z]];
+  }, false);
+
+/* =====================================================================
+   SECTION 2 — INTEGRATED SPOILER BLADE + END SUPPORTS
+   ===================================================================== */
+const spoilerProfile = [   // [row, z, half-width]
+  [209,-0.338,206],[203,-0.315,207],[201.5,-0.285,208],[207,-0.245,210],
+  [222,-0.155,218],[237,-0.065,227],[241,-0.030,229],[243.5,-0.018,229.5],
+  [246.5,-0.026,229],[247,-0.045,227],[240,-0.095,223],[228,-0.175,216],
+  [218,-0.255,210],[215,-0.320,206]
+];
+{
+  const rings = [];
+  for(let j=0;j<=64;j++){
+    const u = -1 + 2*j/64;
+    rings.push(spoilerProfile.map(([py,z,hw])=>{
+      const x = X(u*hw);
+      return V3(x, Y(py) + 0.007*(1-u*u), z + bend(x)*0.55);
+    }));
+  }
+  loft('spoiler', rings, capZY);
+}
+// thin crisp lip highlight and shadow reveal under the blade
+sweepX('silver', -228.5, 228.5, h=>{
+  const y = Y(244) + 0.007*(1-(h/229)**2), z = -0.017 - bend(X(h))*0.45;
+  return [[y+0.004,z-0.008],[y+0.003,z],[y-0.003,z],[y-0.004,z-0.008]];
+});
+// end supports blending blade into decklid and quarter shoulders
+for(const s of [-1,1]){
+  const prof = [[-0.34,214],[-0.25,213],[-0.15,229],[-0.07,240],[-0.045,247],[-0.05,252],[-0.2,246],[-0.36,234]];
+  blade('spoiler', prof, py=>s*(227 - (247-py)*0.55), 8);
+  // end cap accent seam
+  box('cavity', 0.003, 0.003, 0.2, X(s*213), Y(228), -0.19, 0.55);
+}
+
+/* =====================================================================
+   SECTION 3 — QUARTER SHOULDERS (wrap around both ends)
+   ===================================================================== */
+const quarterOutline = [
+  [215,247],[222,259],[258,293],[264,302],[266,330],[266,347],
+  [291,347],[292.5,322],[291,305],[286,290],[275,274],[254,261],[228,247]
+];
+for(const s of [-1,1]){
+  const cx = quarterOutline.reduce((a,p)=>a+X(p[0]),0)/quarterOutline.length;
+  const cy = quarterOutline.reduce((a,p)=>a+Y(p[1]),0)/quarterOutline.length;
+  const stations = [[-0.033,0.011],[-0.038,0.004],[-0.052,0],[-0.11,0],[-0.18,0],[-0.3,0],[-0.45,0],[-0.6,0],[-0.74,0]];
+  const rings = stations.map(([z,inset])=>quarterOutline.map(([h,py])=>{
+    let x = X(h), y = Y(py);
+    const d = V2(cx-x, cy-y).normalize();
+    x += d.x*inset; y += d.y*inset;
+    const f = clamp(1 - (-z-0.05)/0.3, 0, 1);
+    return V3(s*x, y + lift(z)*clamp((347-py)/100,0,1), z + bend(x)*f);
+  }));
+  loft('silver', rings, r=>r.map(v=>V2(v.x,v.y)));
+  // quarter-to-decklid shut line
+  ribbon('cavity', [[s*217,248],[s*223,259],[s*259,293],[s*265,302],[s*266.5,345]], 1.6, -0.0305, 0.008);
+  // shoulder character crease
+  for(let i=0;i<10;i++){
+    const z = -0.22 - i*0.052;
+    box('silver', 0.012, 0.006, 0.054, X(s*289), Y(292)+lift(z)*0.55, z, 0, 0, -s*0.95);
+  }
+}
+
+/* =====================================================================
+   SECTION 4 — RECESSED TAIL-LIGHT BAND
+   ===================================================================== */
+const bandTop = h => { const a=Math.abs(h); return a<=BAND.topHalf ? BAND.topRow
+    : BAND.topRow + (a-BAND.topHalf)*(36/(BAND.tipHalf-BAND.topHalf)); };
+// deep black tub
+panel('cavity', -BAND.tipHalf, BAND.tipHalf, bandTop, BAND.botRow, -0.094, 0.024, 0.002);
+// gloss bezel around the whole band
+ribbon('gloss', [[-217,259.5],[217,259.5],[256,294],[255,298.5],[108,298.5]], 3.4, -0.045, 0.05);
+ribbon('gloss', [[-108,298.5],[-255,298.5],[-256,294],[-217,259.5]], 3.4, -0.045, 0.05);
+ribbon('chrome', [[-213,261.8],[213,261.8]], 0.7, -0.047, 0.008);
+
+for(const s of [-1,1]){
+  const sw = (a,b) => s>0 ? [a,b] : [-b,-a];
+  // upper red bar (full cluster width)
+  const [r0,r1] = sw(108,228);
+  const redTop = h=>Math.max(264, bandTop(h)+4.5);
+  panel('reflect', r0, r1, h=>redTop(h)+2, 272.5, -0.082, 0.008, 0.002);
+  for(let a=112;a<224;a+=4.2){
+    const t = redTop(a)+1.5;
+    box('reflect', 0.0035, Y(t)-Y(273), 0.008, X(s*a), (Y(t)+Y(273))/2, -0.074+bend(X(a)), 0, s*0.45, 0);
+  }
+  panel('red', r0, r1, redTop, 274.5, -0.057, 0.008, 0.004);
+  ribbon('gloss', [[s*108,275.8],[s*233,275.8]], 2.2, -0.052, 0.035);
+
+  // lower segmented lenses: inner clear reverse section, then three smoked sections
+  const segs = [[112,141,'clear'],[143,176,'smoked'],[178,211,'smoked'],[213,246,'smoked']];
+  const lTop = h=>Math.max(277.5, bandTop(h)+4.5);
+  segs.forEach(([a,b,mat],i)=>{
+    const [h0,h1] = sw(a,b);
+    const ref = mat === 'clear' ? 'smokeRef' : 'reflect';
+    panel('trim', h0, h1, lTop, 295, -0.085, 0.006, 0.001);
+    for(let k=a+3;k<b-1;k+=4.6){
+      const t = lTop(k)+1.5;
+      if(t < 292) box(ref, 0.0028, Y(t)-Y(294), 0.009, X(s*k), (Y(t)+Y(294))/2, -0.079+bend(X(k)), 0, s*0.35, 0);
+    }
+    const mid = (a+b)/2, mr = (lTop(mid)+295)/2;
+    const ring = new THREE.TorusGeometry(Math.min(0.02,(295-lTop(mid))*S*0.38), 0.0032, 8, 28);
+    ring.translate(X(s*mid), Y(mr), -0.073+bend(X(mid))); add(ref, ring);
+    const bulb = new THREE.SphereGeometry(0.007, 14, 10);
+    bulb.scale(1,1,0.6); bulb.translate(X(s*mid), Y(mr), -0.074+bend(X(mid))); add(i===0?'chrome':'reflect', bulb);
+    sweepX(ref, h0, h1, ()=>[[Y(289),-0.072],[Y(289),-0.069],[Y(290.2),-0.069],[Y(290.2),-0.072]]);
+    panel(mat, h0, h1, lTop, 295.3, -0.057, 0.007, 0.004);
+    if(i<3) box('gloss', 2*S, Y(lTop(b+1))-Y(296), 0.034, X(s*(b+1)), (Y(lTop(b+1))+Y(296))/2, -0.068+bend(X(b+1)));
+  });
+  // major divider between cluster and centre section
+  panel('gloss',  s*DIVIDER_H-4.5, s*DIVIDER_H+4.5, 260.5, 298, -0.044, 0.05, 0.005);
+  panel('chrome', s*(DIVIDER_H+4)-0.6, s*(DIVIDER_H+4)+0.6, 262, 297, -0.042, 0.006, 0.001);
+  // housing fasteners
+  screw(s*DIVIDER_H, 264, -0.043, 0.0048);
+  screw(s*DIVIDER_H, 294, -0.043, 0.0048);
+  screw(s*250, 295.3, -0.050, 0.0045);
+}
+// centre section: black gloss with continuing red light line
+panel('gloss', -99.5, 99.5, 275.5, 288.5, -0.064, 0.022, 0.004);
+panel('reflect', -99.5, 99.5, 265.5, 272, -0.08, 0.006, 0.001);
+for(let h=-96; h<=96; h+=4.8) box('reflect', 0.003, 6*S, 0.007, X(h), Y(268.8), -0.072);
+panel('red', -99.5, 99.5, 263.5, 274, -0.059, 0.008, 0.003);
+
+/* =====================================================================
+   SECTION 5 — LOWER TAIL PANEL + LICENCE PLATE RECESS
+   ===================================================================== */
+for(const s of [-1,1]){
+  const a = s>0 ? [PLATE.outerHalf, 267.5] : [-267.5, -PLATE.outerHalf];
+  panel('silver', a[0], a[1], 301, 344.6, -0.04, 0.035, 0.006);
+  ribbon('chrome', [[s*109,301.3],[s*263,301.3]], 0.9, -0.038, 0.008);
+  // sloped side walls of recess
+  const w = s>0 ? [PLATE.innerHalf, PLATE.outerHalf] : [-PLATE.outerHalf, -PLATE.innerHalf];
+  const wz = h => lerp(-0.078, -0.038, clamp((Math.abs(h)-97)/9,0,1));
+  panel('silver', w[0], w[1], h=>lerp(300,289.5,clamp((Math.abs(h)-97)/9,0,1)), 344.6, wz, 0.014, 0.001);
+  ribbon('cavity', [[s*107,290],[s*107,344]], 1.3, -0.0385, 0.012);
+}
+// top & bottom recess walls
+sweepX('silver', -97, 97, ()=>[[Y(289.3),-0.038],[Y(292),-0.040],[Y(300.5),-0.078],[Y(300.5),-0.092],[Y(289.3),-0.055]]);
+sweepX('silver', -97, 97, ()=>[[Y(342.5),-0.078],[Y(344.6),-0.040],[Y(345),-0.055],[Y(345),-0.092],[Y(342.5),-0.092]]);
+panel('silver', -98, 98, 300, 343, -0.078, 0.016, 0.001);
+// blank plate, its frame, screws and hidden plate lamps
+panel('plate', -92.5, 92.5, 304, 340, -0.069, 0.008, 0.003);
+ribbon('graphite', [[-94,303],[94,303],[94,341],[-94,341],[-94,303]], 1.6, -0.067, 0.01);
+for(const h of [-72,72]) for(const py of [309,335]) screw(h, py, -0.068, 0.0052);
+for(const h of [-46,46]){
+  box('trim',  20*S, 0.010, 0.022, X(h), Y(298), -0.069);
+  box('clear', 15*S, 0.004, 0.014, X(h), Y(299.7), -0.066);
+}
+ribbon('cavity', [[-266,300],[-108,300]], 1.4, -0.040, 0.02);
+ribbon('cavity', [[108,300],[266,300]], 1.4, -0.040, 0.02);
+
+/* =====================================================================
+   SECTION 6 — BUMPER: wrap-around sweeps along one plan-view path
+   ===================================================================== */
+function bumperPath(){
+  const W = X(BUMPER_HALF), xa = W - 0.1, right = [];
+  for(let i=0;i<=46;i++){ const x = xa*i/46; right.push(V2(x, bend(x))); }
+  const slope = (bend(xa+0.001)-bend(xa-0.001))/0.002;
+  const curve = new THREE.QuadraticBezierCurve(V2(xa,bend(xa)), V2(W, bend(xa)+slope*0.1), V2(W,-0.29));
+  curve.getPoints(20).slice(1).forEach(p=>right.push(p));
+  for(const z of [-0.36,-0.45,-0.54,-0.63,-0.73]) right.push(V2(W,z));
+  const left = right.slice(1).reverse().map(p=>V2(-p.x,p.y));
+  const all = left.concat(right);   // Vector2(x, z), left -> right
+  return all.map((p,i)=>{
+    const t = all[Math.min(i+1,all.length-1)].clone().sub(all[Math.max(i-1,0)]).normalize();
+    return { x:p.x, z:p.y, nx:-t.y, nz:t.x };
+  });
+}
+const PATH = bumperPath();
+function sweepPath(mat, section, stations=PATH){
+  const rings = stations.map(s => section(s).map(([py,d]) => V3(s.x+s.nx*d, Y(py), s.z+s.nz*d)));
+  // end caps are projected on (depth, height) of the section itself
+  const flat = section(stations[0]).map(([py,d])=>V2(d, Y(py)));
+  loft(mat, rings, ()=>flat);
+}
+// ends of the accent lines sweep up slightly toward the corners, as photographed
+const rise = s => 3 * clamp((Math.abs(s.x)/S - 268)/22, 0, 1);
+// chrome rub strip
+sweepPath('chrome', s=>[[345.3,-0.04],[345.8,0.012],[347.6,0.023],[350,0.0255],[351,0.020],[353.6,0.023],[355.4,0.015],[356.2,-0.04]]
+  .map(([p,d])=>[p-rise(s),d]));
+// black rubber gasket
+sweepPath('trim', s=>[[355.8-rise(s),-0.03],[355.8-rise(s),0.012],[358.4-rise(s),0.012],[358.4-rise(s),-0.03]]);
+// orange pinstripe
+sweepPath('orange', s=>[[ORANGE_ROWS[0],-0.03],[ORANGE_ROWS[0],0.014],[359,0.018],[361.5,0.018],[ORANGE_ROWS[1],0.014],[ORANGE_ROWS[1],-0.03]]
+  .map(([p,d])=>[p-rise(s),d]));
+// graphite bumper face with highlight crease and under-cut
+sweepPath('graphite', s=>[[361-rise(s),-0.085],[361-rise(s),0.003],[367,0.008],[374,0.012],[378,0.010],[389,0.012],[394,0.006],[401,-0.022],[402.5,-0.035],[402.5,-0.085]]);
+// shadow gap between bumper and tail panel
+sweepPath('cavity', ()=>[[342,-0.10],[342,-0.06],[348,-0.06],[348,-0.10]], PATH.filter(s=>Math.abs(s.x)<0.86));
+// bumper end-cap shut lines and side-return reflectors
+for(const s of [-1,1]){
+  ribbon('cavity', [[s*263,364],[s*269,398]], 1.3, 0.0125, 0.014);
+  const x = X(s*BUMPER_HALF);
+  box('trim', 0.012, 18*S, 0.14, x+s*0.009, Y(379), -0.46);
+  box('red',  0.008, 13*S, 0.125, x+s*0.017, Y(379), -0.46);
+  box('cavity', 0.006, 56*S, 0.005, x+s*0.0115, Y(377), -0.62);
+}
+
+/* =====================================================================
+   SECTION 7 — LOWER BLACK VALANCE, CORNER VENTS WITH REAL MESH
+   ===================================================================== */
+for(const s of [-1,1]){
+  const dense = pts => {
+    const out = [];
+    pts.forEach((a,i)=>{
+      const b = pts[(i+1)%pts.length];
+      for(let k=0;k<6;k++) out.push(V2(X(s*lerp(a[0],b[0],k/6)), Y(lerp(a[1],b[1],k/6))));
+    });
+    return out;
+  };
+  const shape = new THREE.Shape(dense([[DIFF_TOP_HALF,401],[284,401],[282,428],[271,447],[274,463],[DIFF_BOT_HALF,463]]));
+  shape.holes.push(new THREE.Path(dense([[VENT.h0+4,VENT.r0],[VENT.h1,VENT.r0],[VENT.h1,VENT.r1],[VENT.h0,VENT.r1],[VENT.h0,VENT.r0+6]])));
+  const g = new THREE.ExtrudeGeometry(shape, {depth:0.075, bevelEnabled:true, bevelSize:0.005, bevelThickness:0.006, bevelSegments:2});
+  g.translate(0,0,-0.108);
+  const p = g.attributes.position;
+  for(let i=0;i<p.count;i++) p.setZ(i, p.getZ(i) + bend(p.getX(i)));
+  add('trim', g);
+  // vent frame, mesh bars and dark duct
+  ribbon('gloss', [[s*(VENT.h0+4),VENT.r0],[s*VENT.h1,VENT.r0],[s*VENT.h1,VENT.r1],[s*VENT.h0,VENT.r1],[s*VENT.h0,VENT.r0+6],[s*(VENT.h0+4),VENT.r0]], 2.4, -0.022, 0.03);
+  for(let py=VENT.r0+4; py<VENT.r1; py+=5)
+    ribbon('mesh', [[s*VENT.h0,py],[s*VENT.h1,py]], 1.1, -0.050, 0.007);
+  for(let h=VENT.h0+4; h<VENT.h1; h+=5)
+    ribbon('mesh', [[s*h,VENT.r0],[s*h,VENT.r1]], 1.1, -0.056, 0.007);
+  const a = s>0 ? [VENT.h0-3, VENT.h1+3] : [-VENT.h1-3, -VENT.h0+3];
+  panel('cavity', a[0], a[1], VENT.r0-3, VENT.r1+3, -0.13, 0.01, 0.001);
+  // styling rib outboard of vent
+  ribbon('gloss', [[s*260,411],[s*257,445]], 5, -0.022, 0.016);
+  // side return of the valance
+  const side = PATH.filter(q => s*q.x > 0.875);
+  sweepPath('trim', ()=>[[401,-0.045],[401,-0.012],[430,-0.016],[452,-0.04],[457,-0.055],[452,-0.07]], side);
+}
+
+/* =====================================================================
+   SECTION 8 — DIFFUSER: ramp, ridged centre, four fins, undertray
+   ===================================================================== */
+// ramp between outer fins (rises toward the rear)
+const ramp = t => ({ y:lerp(Y(460),Y(410),t), z:lerp(-0.45,-0.15,t) });
+sweepX('trim', -126, 126, ()=>{
+  const a = ramp(0), b = ramp(0.5), c = ramp(1);
+  return [[c.y,c.z],[b.y-0.006,b.z],[a.y,a.z],[a.y-0.016,a.z-0.008],[b.y-0.022,b.z-0.008],[c.y-0.016,c.z-0.008]];
+});
+for(let i=1;i<9;i++){                              // raised centre-section ribs
+  const t = i/9, q = ramp(t), sag = 0.006*(1-Math.abs(t-0.5)*2);
+  sweepX('mesh', -76, 76, ()=>[[q.y-sag+0.006,q.z],[q.y-sag+0.001,q.z+0.008],[q.y-sag-0.004,q.z+0.004],[q.y-sag,q.z-0.004]]);
+}
+panel('trim', -181, 181, 401, 409, -0.055, 0.12, 0.003);        // upper diffuser header
+// outer exhaust bays with slanted outer edge
+for(const s of [-1,1]){
+  const a = s>0 ? [124, 206] : [-206, -124];
+  panel('cavity', a[0], a[1], h=>Math.max(406, 406+(Math.abs(h)-181)*2.4), 464, -0.235, 0.02, 0.001);
+  // inner wall following the orange diagonal
+  blade('trim', [[-0.24,408],[-0.06,408],[-0.045,463],[-0.24,463]], py=>s*(DIFF_TOP_HALF+(py-404)*0.40+1), 4);
+}
+// fins (two vertical inner, two raked outer)
+for(const s of [-1,1]){
+  const finProfile = [[-0.46,454],[-0.17,408],[-0.075,408],[-0.040,422],[-0.016,461],[-0.022,466],[-0.46,466]];
+  blade('trim', finProfile, ()=>s*FIN_INNER_H, 7.5);
+  blade('gloss', [[-0.076,409],[-0.072,408],[-0.014,461],[-0.018,463]], ()=>s*FIN_INNER_H, 3);
+  const rake = py => s*lerp(FIN_OUTER.topHalf, FIN_OUTER.botHalf, (py-408)/62);
+  const outer = [[-0.44,452],[-0.17,407],[-0.065,407],[-0.038,424],[-0.008,466],[-0.015,470],[-0.44,468]];
+  blade('trim', outer, rake, 9);
+  blade('gloss', [[-0.066,408],[-0.062,407],[-0.006,466],[-0.010,468]], rake, 4);
+}
+// undertray / splitter with finished edge
+sweepX('trim', -273, 273, ()=>[[Y(463),-0.40],[Y(463),-0.03],[Y(465),-0.010],[Y(470),-0.010],[Y(472),-0.03],[Y(472),-0.40]]);
+sweepX('cavity', -200, 200, ()=>[[Y(459),-0.72],[Y(459),-0.39],[Y(467),-0.39],[Y(467),-0.72]], false);
+// end winglets
+for(const s of [-1,1]){
+  blade('trim', [[-0.36,459],[-0.11,448],[-0.035,449],[-0.004,468],[-0.012,472],[-0.36,472]],
+        py=>s*lerp(275,268,clamp((py-449)/20,0,1)), 7);
+  screw(s*252, 459, -0.028, 0.005);
+}
+// orange diffuser outline
+ribbon('orange', [[-275,449],[-268,466],[-DIFF_BOT_HALF,466],[-DIFF_TOP_HALF,DIFF_TOP_ROW],
+                  [DIFF_TOP_HALF,DIFF_TOP_ROW],[DIFF_BOT_HALF,466],[268,466],[275,449]], 4.6, 0.006, 0.034);
+ribbon('gloss', [[-266,461],[-210,461],[-184,408],[184,408],[210,461],[266,461]], 2.6, -0.008, 0.03);
+
+/* =====================================================================
+   SECTION 9 — TWIN ROUND EXHAUSTS
+   ===================================================================== */
+for(const s of [-1,1]){
+  const x = X(s*EXHAUST.half), y = Y(EXHAUST.row), z = bend(x) - 0.012;
+  const R = EXHAUST.rOuter, r = EXHAUST.rBore;
+  // polished outer tip with rolled lip
+  lathe('chrome', [[R*0.93,-0.205],[R*0.96,-0.19],[R*0.96,-0.04],[R,-0.022],[R*1.02,-0.008],[R*0.98,0.002],
+                   [R*0.9,0.006],[R*0.81,0.001],[r*1.04,-0.01],[r,-0.024]], x,y,z);
+  // heat-tinted band and inner throat
+  lathe('heat', [[R*0.985,-0.175],[R*0.99,-0.08],[R*0.975,-0.045]], x,y,z, true);
+  lathe('heat', [[r,-0.022],[r*0.95,-0.05],[r*0.93,-0.075]], x,y,z, true);
+  // inner pipe, dark bore and feed pipe
+  lathe('mesh',   [[r*0.82,-0.20],[r*0.82,-0.055],[r*0.78,-0.052],[r*0.73,-0.058],[r*0.73,-0.2]], x,y,z);
+  lathe('cavity', [[r*0.93,-0.074],[r*0.92,-0.22]], x,y,z);
+  lathe('cavity', [[0.0001,-0.17],[r*0.93,-0.17]], x,y,z);
+  lathe('mesh',   [[R*0.75,-0.46],[R*0.75,-0.2],[R*0.93,-0.19]], x,y,z);
+  lathe('gloss',  [[R*1.1,-0.225],[R*1.33,-0.222],[R*1.28,-0.208],[R*1.1,-0.205]], x,y,z);
+}
+
+/* =====================================================================
+   SECTION 10 — CLOSING STRUCTURE (finished from every angle)
+   ===================================================================== */
+sweepX('trim', -262, 262, ()=>[[Y(262),-0.12],[Y(262),-0.105],[Y(400),-0.105],[Y(400),-0.12]]);
+// forward mating bulkhead with flange, ribs and bolts
+panel('trim', -266, 266, 232, 400, -0.725, 0.025, 0.004);
+panel('trim', -200, 200, 398, 463, -0.60, 0.025, 0.004);
+ribbon('mesh', [[-258,240],[258,240],[262,394],[-262,394],[-258,240]], 6, -0.752, 0.014, false);
+for(const h of [-170,-85,0,85,170]) ribbon('mesh', [[h,244],[h,392]], 4, -0.752, 0.012, false);
+for(const h of [-240,-128,128,240]) for(const py of [252,382]){
+  const c = new THREE.CylinderGeometry(0.014,0.014,0.014,6);
+  c.rotateX(Math.PI/2); c.translate(X(h),Y(py),-0.766); add('chrome',c);
+}
+// inner floor closing the underside of the bumper
+for(const s of [-1,1]){
+  const a = s>0 ? [190, 280] : [-280, -190];
+  sweepX('cavity', a[0], a[1], h=>[[Y(401),-0.6],[Y(401),-0.08],[Y(406),-0.08],[Y(406),-0.6]]);
+}
+
+/* ================= MERGE: one mesh per material ================= */
+const clip = new THREE.Group();
+for(const [name, list] of Object.entries(bins)){
+  const merged = BGU.mergeGeometries(list, false);
+  const mesh = new THREE.Mesh(merged, M[name]);
+  mesh.name = 'rear_' + name;
+  const see = M[name].transparent;
+  mesh.castShadow = !see; mesh.receiveShadow = !see;
+  if(see) mesh.renderOrder = 2;
+  clip.add(mesh);
+  list.forEach(g=>g.dispose());
+}
+scene.add(clip);
+
+/* ================= GROUND & SOFT SHADOW ================= */
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(14,14), new THREE.ShadowMaterial({opacity:0.2}));
+ground.rotation.x = -Math.PI/2; ground.position.y = -0.012; ground.receiveShadow = true;
+scene.add(ground);
+{
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d');
+  const gr = g.createRadialGradient(128,128,0,128,128,128);
+  gr.addColorStop(0,'rgba(0,0,0,0.55)'); gr.addColorStop(0.55,'rgba(0,0,0,0.3)'); gr.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0,0,256,256);
+  const blob = new THREE.Mesh(new THREE.PlaneGeometry(2.7,1.6),
+    new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c), transparent:true, depthWrite:false}));
+  blob.rotation.x = -Math.PI/2; blob.position.set(0,-0.01,-0.3);
+  scene.add(blob);
+}
+
+/* ================= LIGHTING: key / fill / rim ================= */
+scene.add(new THREE.HemisphereLight(0xffffff, 0x77736e, 0.35));
+const key = new THREE.DirectionalLight(0xfff6ec, 1.7);
+key.position.set(1.2, 3.6, 1.8); key.castShadow = true;
+key.shadow.mapSize.set(2048,2048);
+Object.assign(key.shadow.camera, {left:-1.8, right:1.8, top:1.8, bottom:-1.8, near:0.5, far:8});
+key.shadow.bias = -0.0002; key.shadow.normalBias = 0.008; key.shadow.radius = 5;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xdfe8ff, 0.55); fill.position.set(-3, 1.2, 2.2); scene.add(fill);
+const rim = new THREE.DirectionalLight(0xffffff, 1.3); rim.position.set(-1.5, 2.2, -3); scene.add(rim);
+
+/* ================= VIEWS, UI, LOOP ================= */
+const target = V3(0, 0.39, -0.25);
+const views = {
+  rear: V3(0, 0.72, 3.65),
+  q:    V3(2.05, 1.25, 2.55),
+  top:  V3(0, 3.75, 0.12)
+};
+let goal = null;
+camera.position.copy(views.q);
+controls.target.copy(target);
+function fit(){
+  const a = innerWidth/innerHeight;
+  camera.aspect = a;
+  camera.zoom = Math.min(1, a/1.35);
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+}
+addEventListener('resize', fit); fit();
+const spin = document.getElementById('spin');
+controls.autoRotateSpeed = 0.9;
+spin.onclick = () => { controls.autoRotate = !controls.autoRotate; spin.classList.toggle('on', controls.autoRotate); goal = null; };
+document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
+  controls.autoRotate = false; spin.classList.remove('on');
+  goal = new THREE.Spherical().setFromVector3(views[b.dataset.v].clone().sub(target));
+});
+controls.addEventListener('start', ()=>goal = null);
+
+renderer.setAnimationLoop(()=>{
+  if(goal){
+    const cur = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+    let dt = goal.theta - cur.theta;
+    dt = Math.atan2(Math.sin(dt), Math.cos(dt));
+    cur.theta += dt*0.09;
+    cur.phi += (goal.phi - cur.phi)*0.09;
+    cur.radius += (goal.radius - cur.radius)*0.09;
+    controls.target.lerp(target, 0.09);
+    camera.position.setFromSpherical(cur).add(controls.target);
+    if(Math.abs(dt)+Math.abs(goal.phi-cur.phi)+Math.abs(goal.radius-cur.radius) < 0.002) goal = null;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
