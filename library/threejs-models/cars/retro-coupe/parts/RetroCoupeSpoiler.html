@@ -1,0 +1,91 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retro Coupe – Rear Spoiler / Wing</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#b4b4b3,#d9d9d8);font-family:system-ui}
+#ui{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px}
+button{border:1px solid #0003;background:#fffc;border-radius:16px;padding:6px 13px;cursor:pointer}
+#hud{position:fixed;left:14px;top:12px;background:#111c;color:#eee;padding:9px 13px;border-radius:8px;border-left:3px solid #d8692c;font-size:12px}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<div id="hud"><b>Retro Coupe Rear Spoiler</b><br>1.50 m wide ducktail wing · separate part<br><span id="stats"></span></div>
+<div id="ui"><button data-v="rear">Rear</button><button data-v="q">Rear 3/4</button><button data-v="side">Side</button><button data-v="top">Top</button></div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import * as BGU from 'three/addons/utils/BufferGeometryUtils.js';
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(renderer),.04).texture;
+const camera=new THREE.PerspectiveCamera(30,innerWidth/innerHeight,.05,60);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.55;
+const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');
+g.fillStyle='#d8d8d8';g.fillRect(0,0,256,256);let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+for(let i=0;i<1400;i++){const v=170+rnd()*85|0;g.fillStyle=`rgba(${v},${v},${v},.45)`;g.fillRect(rnd()*256-30,rnd()*256,40+rnd()*120,1)}
+const brushed=new THREE.CanvasTexture(cv);brushed.wrapS=brushed.wrapT=THREE.RepeatWrapping;brushed.repeat.set(2,1);
+const P=o=>new THREE.MeshPhysicalMaterial(o);
+const M={
+ silver:P({color:0x8a8781,metalness:.85,roughness:.42,roughnessMap:brushed,clearcoat:.6,clearcoatRoughness:.25}),
+ dark:P({color:0x2e2e31,metalness:.6,roughness:.45,clearcoat:.5}),
+ black:P({color:0x101012,metalness:.3,roughness:.35,clearcoat:.8}),
+ orange:P({color:0xd4581b,metalness:.4,roughness:.32,clearcoat:1}),
+ red:P({color:0x990d12,emissive:0xff1620,emissiveIntensity:1.4,roughness:.1,clearcoat:1}),
+ chrome:P({color:0xd9d8d4,metalness:1,roughness:.16})};
+const bins={};
+function add(mat,geo){let q=geo.index?geo.toNonIndexed():geo;
+ for(const k of Object.keys(q.attributes))if(!['position','normal','uv'].includes(k))q.deleteAttribute(k);
+ if(!q.attributes.uv){const n=q.attributes.position.count,uv=new Float32Array(n*2);
+  for(let i=0;i<n;i++){uv[i*2]=q.attributes.position.getX(i);uv[i*2+1]=q.attributes.position.getY(i)-q.attributes.position.getZ(i)}
+  q.setAttribute('uv',new THREE.BufferAttribute(uv,2))}
+ q.clearGroups();(bins[mat]??=[]).push(q)}
+function loft(mat,rings){const tris=[],n=rings[0].length;
+ for(let j=0;j<rings.length-1;j++)for(let i=0;i<n;i++){const k=(i+1)%n;
+  tris.push(rings[j][i],rings[j+1][i],rings[j+1][k],rings[j][i],rings[j+1][k],rings[j][k])}
+ for(const [ring,flip] of [[rings[0],1],[rings[rings.length-1],0]])
+  for(let i=1;i<n-1;i++){const t=[ring[0],ring[i],ring[i+1]];if(flip)t.reverse();tris.push(...t)}
+ const a=[];tris.forEach(v=>a.push(v.x,v.y,v.z));
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(a,3));
+ geo.computeVertexNormals();add(mat,BGU.toCreasedNormals(geo,Math.PI/5))}
+const prof=[[-.20,.020],[-.16,.045],[-.08,.062],[.02,.072],[.10,.082],[.155,.098],[.185,.118],[.195,.132],[.188,.108],[.15,.082],[.06,.052],[-.06,.030],[-.16,.008],[-.20,-.004]];
+const rings=[];
+for(let j=0;j<=48;j++){const u=-1+2*j/48,x=u*.75,sweep=.055*u*u,crown=.018*(1-u*u),taper=1-.10*Math.abs(u)**3;
+ rings.push(prof.map(([z,y])=>new THREE.Vector3(x,.16+y*taper+crown,z+sweep)))}
+loft('silver',rings);
+const lip=[];for(let j=0;j<=48;j++){const u=-1+2*j/48;lip.push(new THREE.Vector3(u*.75,.16+.126*(1-.10*Math.abs(u)**3)+.018*(1-u*u),.192+.055*u*u))}
+add('orange',new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lip),96,.0045,8));
+const brakeFrame=new THREE.BoxGeometry(.66,.022,.006);brakeFrame.translate(0,.268,.199);add('black',brakeFrame);
+const brake=new THREE.BoxGeometry(.62,.014,.008);brake.translate(0,.268,.205);add('red',brake);
+for(const s of[-1,1]){
+ const shape=new THREE.Shape([[-.22,.02],[.20,.135],[.215,.05],[.10,-.02],[-.14,-.02]].map(p=>new THREE.Vector2(p[0],p[1])));
+ const ep=new THREE.ExtrudeGeometry(shape,{depth:.016,bevelEnabled:true,bevelSize:.004,bevelThickness:.004,bevelSegments:2});
+ ep.rotateY(Math.PI/2);ep.translate(s*.735,.155,0);add('silver',ep);
+ const sup=new THREE.Shape([[-.16,-.14],[.10,-.14],[.16,.02],[-.05,.045]].map(p=>new THREE.Vector2(p[0],p[1])));
+ const sg=new THREE.ExtrudeGeometry(sup,{depth:.035,bevelEnabled:true,bevelSize:.005,bevelThickness:.005,bevelSegments:2});
+ sg.rotateY(Math.PI/2);sg.translate(s*.46,.16,0);add('dark',sg);
+ const foot=new THREE.BoxGeometry(.14,.018,.34);foot.translate(s*.46,.012,-.02);add('black',foot);
+ for(const dz of[-.13,.09])for(const dx of[-.045,.045]){
+  const sc=new THREE.CylinderGeometry(.009,.009,.008,16);sc.translate(s*.46+dx,.024,dz);add('chrome',sc)}
+}
+let tris=0,meshes=0;
+for(const[name,list]of Object.entries(bins)){const geo=BGU.mergeGeometries(list,false);
+ tris+=geo.attributes.position.count/3;meshes++;
+ const m=new THREE.Mesh(geo,M[name]);m.castShadow=m.receiveShadow=true;scene.add(m)}
+window.__stats={tris:Math.round(tris),meshes};
+document.getElementById('stats').textContent=`${Math.round(tris).toLocaleString()} tris · ${meshes} meshes`;
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(14,14),new THREE.ShadowMaterial({opacity:.2}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+scene.add(new THREE.HemisphereLight(0xffffff,0x77736e,.35));
+const key=new THREE.DirectionalLight(0xfff6ec,1.7);key.position.set(1.2,3.6,1.8);key.castShadow=true;
+key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-1.8,right:1.8,top:1.8,bottom:-1.8,near:.5,far:8});
+scene.add(key);
+const rim=new THREE.DirectionalLight(0xffffff,1.1);rim.position.set(-1.5,2.2,-3);scene.add(rim);
+const target=new THREE.Vector3(0,.15,0),views={rear:[0,.42,3.2],q:[1.9,.85,2.4],side:[3.2,.42,0],top:[0,3.4,.15]};
+let goal=null;camera.position.set(...views.q);controls.target.copy(target);
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{goal=new THREE.Vector3(...views[b.dataset.v])});
+controls.addEventListener('start',()=>goal=null);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+renderer.setAnimationLoop(()=>{if(goal){camera.position.lerp(goal,.09);controls.target.lerp(target,.09);
+ if(camera.position.distanceTo(goal)<.01)goal=null}controls.update();renderer.render(scene,camera)});
+</script></body></html>
